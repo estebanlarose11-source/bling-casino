@@ -1,0 +1,73 @@
+LE CROUPIER : ce qu'il faut pour choisir « croupière ou croupier » (Le 21, Le 21 Électrique, La Bataille)
+=========================================================================================================
+La croupière vient de TES vidéos (table Platinum VIP). Pour le croupier, il faut les mêmes vidéos avec un
+homme : je ne peux pas filmer ni fabriquer un vrai homme qui bouge. Le plus simple et le plus sûr :
+partir des images de SA table (dossier notes/croupier/), y mettre un homme, puis les animer.
+Comme ça la table, les cercles de mise et la caméra restent exactement les mêmes.
+
+Images du dossier notes/croupier/ :
+   0-le-style-du-croupier.jpg  le monsieur au fond de sa vidéo (chemise blanche, gilet noir, cravate) = le style voulu
+   1-table-ordinateur.jpg      1re image de sa vidéo de table (ordinateur, format large)
+   2-table-telephone.jpg       1re image de sa vidéo de table (téléphone, format vertical)
+   3-ouverture.jpg             début de « Bonsoir, la table est ouverte. »
+   4-gros-plan.jpg             son gros plan (quand personne ne joue)
+
+
+ÉTAPE 1 : LES 4 IMAGES DE DÉPART (outil d'image : « modifier l'image » / image to image)
+-----------------------------------------------------------------------------------------
+Pour chacune des images 1, 2, 3 et 4 : l'image + ce texte (l'anglais marche mieux avec ces outils) :
+
+   Replace the woman dealer with a male casino dealer, about 30 years old, short dark hair, short neat
+   beard, crisp white dress shirt, black waistcoat, dark tie, like the dealer in the background. Same
+   position, same pose, hands in the same place, same table, same camera angle, same framing, same
+   lighting. Change nothing else.
+
+Astuce : le MÊME homme dans les 4 images (donne la 1re image réussie comme référence pour les 3 autres,
+et 0-le-style-du-croupier.jpg si l'outil accepte une image de référence).
+
+
+ÉTAPE 2 : LES 4 VIDÉOS (image vers vidéo, en partant des images de l'étape 1)
+-------------------------------------------------------------------------------
+A. TABLE ORDINATEUR (image 1, format large), 8 secondes, avec le petit bruit des cartes
+B. TABLE TÉLÉPHONE (image 2, format vertical 9:16), 8 secondes, même texte :
+
+   Static camera, the camera does not move at all. The male dealer stands behind the blackjack table.
+   At the start his hands rest on the felt. With one hand he takes a playing card from the card box on
+   the left of the image and slides it across the felt toward the middle of the table, then his hand
+   comes back to rest. Then he takes a second card and places it on the felt just in front of him, then
+   his hands rest again. Calm, elegant, professional gestures. No text, no subtitles, no music, no voice,
+   only the soft sound of the cards.
+
+   Le rythme de la croupière : 1re carte de 0,5 s à 2,5 s, main revenue vers 4 s ; 2e carte de 4 s à
+   6,5 s ; à 8 s les mains sont posées. Pas besoin que ce soit exact.
+
+C. OUVERTURE (image 3, vertical 9:16), 2 à 4 secondes, AVEC SA VOIX :
+
+   He looks at the camera with a warm smile and says in French, with a male voice: "Bonsoir, la table
+   est ouverte." Static camera. No text, no subtitles, no music.
+
+D. GROS PLAN (image 4, vertical 9:16), 8 à 10 secondes, SANS voix :
+
+   Close-up of the male dealer behind the table, alive: he breathes, blinks, smiles slightly at the
+   camera, small natural movements, hands resting on the felt. The camera slowly moves forward. He does
+   not speak. No text, no subtitles, no music.
+
+
+IMPORTANT
+---------
+- A et B : caméra FIXE (sinon nos cartes ne peuvent pas suivre sa main).
+- Aucun texte, sous-titre, logo ou musique ajouté par l'outil.
+- S'il montre la carte, la cache ou si elle est bizarre : pas grave, j'efface les cartes de la vidéo,
+  ce sont les nôtres (les vraies cartes du jeu) qui suivent sa main.
+- Le plus grand possible (720p ou 1080p). Je m'occupe des formats et des tailles.
+
+
+CE QUE JE FAIS QUAND J'AI LES VIDÉOS
+------------------------------------
+- En arrivant à la table : un écran « Choisis ton croupier » avec les 2 (elle / lui), on touche, puis
+  son « Bonsoir, la table est ouverte. ». Le dernier choix est retenu, et un bouton permet de changer
+  entre deux mains.
+- Le croupier fait exactement comme la croupière : il sert les cartes (nos cartes suivent sa main), son
+  gros plan quand personne ne joue, sa voix, le son, téléphone et ordinateur.
+- Les textes disent « le croupier » quand c'est lui (« Le croupier joue… », « blackjack du croupier »).
+- Le 21, Le 21 Électrique et La Bataille. Les gains ne changent pas.
