@@ -44,9 +44,9 @@ for icon in ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maska
 # 4. painted game images and videos (assets/games/<id>/*.webp, *.mp4): CSS url(...) become data: URLs, and the games find the others
 #    in window.__assets (see asset() in the game files)
 amap = {}
-MIME = {'.webp': 'image/webp', '.mp4': 'video/mp4'}  # videos: the moving backgrounds (La Tournée du Père Noël)
+MIME = {'.webp': 'image/webp', '.mp4': 'video/mp4', '.png': 'image/png'}  # videos: the moving backgrounds; png: the masks (hands of the croupiers…)
 G = root / 'assets' / 'games'  # + the card pictures of each JCC series (assets/games/jcc/<serie>/*.webp)
-for img in sorted(p for p in [*G.glob('*/*'), *G.glob('jcc/*/*'), *G.glob('*/3d/*')] if p.suffix in MIME):
+for img in sorted(p for p in [*G.glob('*/*'), *G.glob('jcc/*/*'), *G.glob('*/3d/*'), *G.glob('blackjack/croupier/*')] if p.suffix in MIME):
     rel = img.relative_to(root).as_posix()
     data = f'data:{MIME[img.suffix]};base64,' + base64.b64encode(img.read_bytes()).decode()
     amap[rel] = data

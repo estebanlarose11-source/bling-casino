@@ -269,7 +269,7 @@ class LightningBJGame extends BjTableGame {
     const live = this.hands.some((h) => score(h.cards).t <= 21) && !this.dBJ() && !(this.hands.length === 1 && isBJ(this.hands[0]));
     // the croupière also finishes the hand when Bust It is on the table
     const play = !this.dBJ() && (live || this.side.bust > 0);
-    if (play) this.msg('La croupière joue…');
+    if (play) this.msg(`${this.Crp} joue…`);
     await this.wait(600);
     while (play && score(this.dealer).t < 17 && !this.dead) {
       const c = this.draw(); this.dealer.push(c);
@@ -291,7 +291,7 @@ class LightningBJGame extends BjTableGame {
       if (ps > 21) res = { k: 'lose', t: 'PERDU<small>plus de 21</small>' };
       else if (bj && !dbj) { profit = h.bet * 1.5; res = { k: 'win bj', t: 'BLACKJACK !' }; big = true; }
       else if (bj && dbj) { ret = h.bet; res = { k: 'push', t: 'ÉGALITÉ' }; }
-      else if (dbj) res = { k: 'lose', t: 'PERDU<small>blackjack de la croupière</small>' };
+      else if (dbj) res = { k: 'lose', t: `PERDU<small>blackjack ${this.deCrp}</small>` };
       else if (ds > 21 || ps > ds) { profit = h.bet; res = { k: 'win', t: 'GAGNÉ' }; }
       else if (ps === ds) { ret = h.bet; res = { k: 'push', t: 'ÉGALITÉ' }; }
       else res = { k: 'lose', t: 'PERDU' };
@@ -302,7 +302,7 @@ class LightningBJGame extends BjTableGame {
     });
     if (this.side.bust) {
       const n = this.dealer.length, k = ds > 21 ? bustPay(n) : 0;
-      this.sideRes.bust = k ? { pay: this.side.bust * (1 + k), t: `sautée en ${n} cartes ${k}:1` } : { pay: 0, t: ds > 21 ? 'sautée' : `croupière à ${ds}` };
+      this.sideRes.bust = k ? { pay: this.side.bust * (1 + k), t: `sautée en ${n} cartes ${k}:1` } : { pay: 0, t: ds > 21 ? 'sautée' : `${this.crp.split(' ')[1]} à ${ds}` };
       this.showSide('bust');
     }
     payAll += Object.values(this.sideRes).reduce((a, r) => a + r.pay, 0);
@@ -335,9 +335,9 @@ class LightningBJGame extends BjTableGame {
 
   info() {
     const lm = LM.filter((x) => x[0] > 1).map((x) => '×' + x[0]).join(', ');
-    return this.rules(`<h4>Le jeu</h4><ul class="rules"><li>Sabot de 6 jeux. Approche 21 sans dépasser : figures = 10, As = 1 ou 11.</li><li><b>Miser</b> : touche un jeton sur le tapis pour le poser sur le cercle du milieu ; touche un cercle de mise annexe pour y poser le jeton choisi.</li><li><b>Tirer</b>, <b>Rester</b>, <b>Doubler</b> (mise ×2, une carte), <b>Séparer</b> une paire (une fois).</li><li>La croupière tire jusqu’à 17 et reste sur tous les 17. Blackjack 3:2, victoire 1:1, égalité = mise rendue.</li></ul>
+    return this.rules(`<h4>Le jeu</h4><ul class="rules"><li>Sabot de 6 jeux. Approche 21 sans dépasser : figures = 10, As = 1 ou 11.</li><li><b>Miser</b> : touche un jeton sur le tapis pour le poser sur le cercle du milieu ; touche un cercle de mise annexe pour y poser le jeton choisi.</li><li><b>Tirer</b>, <b>Rester</b>, <b>Doubler</b> (mise ×2, une carte), <b>Séparer</b> une paire (une fois).</li><li>${this.Crp} tire jusqu’à 17 et reste sur tous les 17. Blackjack 3:2, victoire 1:1, égalité = mise rendue.</li></ul>
       <h4>⚡ Multiplicateurs éclair</h4><ul class="rules"><li>Avant chaque distribution, la foudre donne au hasard un multiplicateur à chacun des scores <b>17, 18, 19, 20 et 21</b> : ×1 ou ${lm}.</li><li>Si ta main <b>gagne</b> avec exactement ce score, ton gain de la manche est multiplié tout de suite (un blackjack compte comme 21).</li><li>Chaque distribution coûte la mise + <b>25 % de frais éclair</b> (non remboursés).</li></ul>
-      <h4>Mises annexes</h4><ul class="rules"><li><b>Paires Parfaites</b> (tes 2 premières cartes) : paire mixte 6:1, paire de couleur 12:1, paire parfaite 25:1.</li><li><b>21+3</b> (tes 2 cartes + la carte visible de la croupière) : couleur 5:1, suite 10:1, brelan 30:1, quinte flush 40:1, brelan couleur 100:1.</li><li><b>Bust It</b> (la croupière dépasse 21) : 3 cartes 1:1, 4 cartes 2:1, 5 cartes 9:1, 6 cartes 50:1, 7 cartes 100:1, 8 cartes ou plus 250:1.</li></ul>`);
+      <h4>Mises annexes</h4><ul class="rules"><li><b>Paires Parfaites</b> (tes 2 premières cartes) : paire mixte 6:1, paire de couleur 12:1, paire parfaite 25:1.</li><li><b>21+3</b> (tes 2 cartes + la carte visible ${this.deCrp}) : couleur 5:1, suite 10:1, brelan 30:1, quinte flush 40:1, brelan couleur 100:1.</li><li><b>Bust It</b> (${this.crp} dépasse 21) : 3 cartes 1:1, 4 cartes 2:1, 5 cartes 9:1, 6 cartes 50:1, 7 cartes 100:1, 8 cartes ou plus 250:1.</li></ul>`);
   }
 }
 

@@ -277,6 +277,10 @@ class BjTableGame extends BaseGame {
 
   /* ---------- bets & chips ---------- */
   get bet() { return this.bets ? this.bets.main : this.loadStake(); }
+  // the dealer in the texts (the filmed table: her or him, BjVideoGame)
+  get crp() { return 'la croupière'; }
+  get deCrp() { return 'de la croupière'; }
+  get Crp() { const c = this.crp; return c[0].toUpperCase() + c.slice(1); }
   set bet(v) { if (this.bets) this.bets.main = v; }
   get stake() { return this.bets?.main || 0; }
   get stakeKey() { return `bjx_stake${this.game.id === 'blackjack' ? '' : '_' + this.game.id}`; }
@@ -468,7 +472,8 @@ class BjTableGame extends BaseGame {
    main image par image (BJTRACK, sous ses doigts : masque de ses mains HAND par image), puis va à sa place. Tout est en
    pixels de la vidéo (BGEO[mode] : W × VH, la vidéo puis, sur l'ordinateur, une bande de tapis pour les jetons). */
 /* BJTRACK */ const BJTRACK = {"l":{"p":{"s":43,"f":[[172.9,284.4,48.7,-17.8],[177.3,286.8,52.2,-14.2],[182.6,288.6,55.6,-17.8],[192.7,292.8,55.6,-17.8],[204.3,295.7,55.6,-18.4],[217.5,297.8,55.6,-19.1],[231.6,299.7,55.6,-20.3],[246.3,301.4,55.6,-20.6],[261.5,303.0,55.6,-20.6],[278.4,303.7,54.7,-21.8],[293.8,304.0,52.9,-21.8],[308.9,303.9,48.0,-13.0],[323.3,303.6,46.5,0.0],[337.4,302.7,46.0,0.0],[349.6,302.4,46.0,0.0],[362.6,302.0,41.0,0.0],[375.1,301.5,38.0,0.0],[387.1,300.7,38.0,0.0],[393.1,300.4,38.0,0.0]]},"d":{"s":150,"f":[[235.2,245.8,34.0,0.0],[242.1,246.7,35.1,0.0],[248.7,247.8,36.3,0.0],[261.6,250.3,37.5,-11.3],[273.3,252.5,37.5,-11.9],[283.9,254.5,36.3,-11.9],[293.3,256.6,33.2,-11.9],[301.8,258.3,31.9,-11.9],[309.5,259.5,30.2,-11.9],[316.7,260.1,30.2,-11.8],[320.5,260.4,29.9,-11.1],[324.1,260.7,29.5,-13.0]]},"hand":{"box":[150,230,600,400],"cols":8,"rows":25,"w":225,"h":85,"idx":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192]}},"p":{"p":{"s":46,"f":[[30.0,831.5,83.3,-26.6],[40.1,836.9,99.5,-23.5],[52.7,842.1,115.8,-20.3],[79.0,850.3,136.8,-21.7],[111.9,857.8,136.8,-20.3],[149.7,862.7,136.8,-20.3],[194.4,865.3,136.8,0.0],[237.5,866.1,136.8,0.0],[279.8,866.0,136.8,0.0],[320.8,866.1,134.0,0.0],[361.8,865.8,130.6,0.0],[398.0,865.0,130.6,0.0],[436.4,863.6,119.0,0.0],[472.5,861.8,111.0,0.0],[507.3,859.6,111.0,0.0],[524.3,858.5,111.0,0.0]]},"d":{"s":151,"f":[[115.6,719.4,100.4,0.0],[134.2,721.9,100.2,-6.1],[151.3,724.4,100.1,-12.0],[183.8,729.3,100.1,-12.0],[213.3,733.3,97.4,-12.0],[239.5,737.3,96.8,-8.7],[263.3,740.7,95.1,-8.7],[285.4,743.0,87.2,-8.7],[305.8,744.1,87.2,-8.3],[316.8,744.6,86.2,-10.2],[326.9,745.2,85.1,-12.1]]},"hand":{"box":[0,700,720,1160],"cols":8,"rows":25,"w":180,"h":115,"idx":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192]}}}; /* /BJTRACK */
-const BJV = 'assets/games/blackjack/', BJVV = 2;
+/* BJTRACK_H */ const BJTRACK_H = {"p":{"hand":{"box":[0,735,720,1160],"cols":8,"rows":14,"w":180,"h":106,"idx":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110]},"arc":[[0,866.5],[24,873.8],[48,880.6],[72,886.9],[96,892.6],[120,897.9],[144,902.7],[168,906.9],[192,910.6],[216,913.9],[240,916.6],[264,918.8],[288,920.4],[312,921.6],[336,922.3],[360,922.4],[384,922.1],[408,921.3],[432,920.0],[456,918.2],[480,915.9],[504,913.1],[528,909.9],[552,906.2],[576,902.1],[600,897.5],[624,892.5],[648,887.1],[672,881.3],[696,875.0],[719,868.7]],"loop":68,"p":{"s":41,"f":[[364.4,881.3,162.6,29.2],[357.4,894.7,168.5,28.4],[344.5,922.1,176.2,28.3],[333.6,947.0,179.3,28.3],[329.9,974.8,185.8,28.3],[329.9,1002.2,185.8,23.2],[330.3,1027.2,191.0,8.1],[328.4,1045.2,190.6,0.5],[326.6,1054.0,190.8,0.2]],"up":1,"land":49,"rest":[326.7,1059.1,190.6,123.3,0.5]},"d":{"s":86,"f":[[321.1,791.8,109.1,26.6],[303.1,823.8,111.2,22.5],[284.0,857.2,111.9,17.7],[281.4,856.9,110.6,17.0],[278.2,854.7,103.7,11.5],[277.2,846.6,102.9,11.3],[277.7,843.3,101.2,11.3],[278.0,846.5,101.2,11.3],[276.9,856.8,108.7,4.1],[276.4,862.0,110.8,2.0]],"up":1,"land":95,"rest":[276.5,865.0,113.0,58.0,0.0]}}}; /* /BJTRACK_H */
+const BJV = 'assets/games/blackjack/', BJVV = 3;
 const bsrc = (n) => window.__assets?.[`${BJV}${n}`] || `${BJV}${n}?v=${BJVV}`;
 const BGEO = {
   // computer / wide screen: the video (672 × 448) and a band of felt under it for the chips and the rules
@@ -486,21 +491,43 @@ const CLIPS = { p: { a: 10, land: 61, b: 100 }, d: { a: 100, land: 161, b: 192 }
 // loop like core/videobg.js). Bets and deals go back to the table video above. IDLE_AFTER: ms without a touch before the
 // close-up comes back (bet = choosing the bet, end = the result of the last hand stays on the felt).
 const IDLE_LOOP = 370 / 30, IDLE_AFTER = { bet: 6000, end: 4000 };
-const bmode = () => (innerHeight > innerWidth && innerWidth < 900 ? 'p' : 'l');
+// The 2 dealers (owner's wish of 11 December 2026: « choisir entre un croupier ou une croupière avant de lancer le jeu », « un
+// homme en chemise classique et qui sert les cartes »): her (the videos above), or him: the owner's video made with Gemini,
+// cleaned by tools/art/blackjack/croupier.py -> assets/games/blackjack/croupier/ (table-p, hand-p, ouverture, attente) and
+// BJTRACK_H. His video exists only for a phone held upright: it is used on every screen (modes). rest: the frame of his rest
+// pose between 2 cards (his gestures start / end there); rate: his gestures are quicker than hers. The player chooses on
+// every arrival (.bjx-who), the choice is kept (spinbet_bj_dealer) and can be changed between 2 hands (.bjx-dlr).
+const BH = BJTRACK_H.p || {};
+const DEALERS = {
+  f: { id: 'f', dir: '', modes: ['l', 'p'], track: BJTRACK, clips: CLIPS, rest: 0, loop: IDLE_LOOP, rate: 1, geo: BGEO,
+    name: 'La croupière', crp: 'la croupière', de: 'de la croupière', hello: 'Bonsoir, la table est ouverte.' },
+  h: { id: 'h', dir: 'croupier/', modes: ['p'], track: BJTRACK_H, rest: 62, loop: (BH.loop || 68) / 24, rate: 0.7,
+    clips: { p: { a: 38, land: BH.p?.land || 49, b: 62 }, d: { a: 62, land: BH.d?.land || 95, b: 108 } },
+    // his table (720 × 1280): our cards in the middle box where he deals, the bet circle under it, the chips where his chip
+    // stacks were (erased), the side bets in the other boxes, Bust It next to the shoe; arc: our rules along his white arcs
+    geo: { p: { W: 720, H: 1280, VH: 1280, u: 1.5, cP: 1.0, cD: 0.86, deal: { x: 300, y: 770 }, hand: { x: 356, y: 958 }, spot: { x: 356, y: 1160, r: 50 },
+      picks: { y: 1238, dx: 118 }, txt: 0, arc: BH.arc, sides: { pp: [92, 992, 36], t3: [628, 992, 36], tie: [628, 992, 38], bust: [98, 818, 30] }, fsP: 0.457, fsD: 0.32 } },
+    name: 'Le croupier', crp: 'le croupier', de: 'du croupier', hello: 'Bonjour, bienvenue à la table.' },
+};
+const dealerSaved = () => { try { return DEALERS[localStorage.getItem('spinbet_bj_dealer')] || DEALERS.f; } catch { return DEALERS.f; } };
+const bmode = (dl = DEALERS.f) => { const m = innerHeight > innerWidth && innerWidth < 900 ? 'p' : 'l'; return dl.modes.includes(m) ? m : dl.modes[0]; };
+const dsrc = (dl, n) => bsrc(`${dl.dir}${n}`);
+const feltText = (o, dl) => (o.t2 || 'LE BLACKJACK PAIE 6 POUR 5 · {C} TIRE À 16 ET RESTE À 17').replace('{C}', dl.crp.toUpperCase());
+const WHO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c.8-4 3.8-6.2 7.5-6.2s6.7 2.2 7.5 6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 3.5l2.2 2-2.2 2M7 3.5l-2.2 2 2.2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 const vSpotHTML = (t, label, sub) => `<button class="bjv-spot bjx-spot${t === 'main' ? ' main' : ' bjv-sb'}" data-t="${t}" aria-label="Poser le jeton choisi sur ${label}"><em class="bjx-lab">${label}${sub ? `<small>${sub}</small>` : ''}</em><span class="bjv-stack"></span><b class="bjv-up bjv-amt" hidden></b><b class="bjv-up bjv-sres" hidden></b></button>`;
 
 function videoHTML(o = {}) {
-  const sides = o.sides || [], m = bmode(), g = BGEO[m];
-  return `<div class="bjv bjx bjx-${m}" data-cam="bet" data-phase="bet" style="--tilt:0deg">
-    <div class="bjx-bg" style="background-image:url('${bsrc(`table-${m}.webp`)}')"></div>
+  const sides = o.sides || [], dl = dealerSaved(), m = bmode(dl), g = dl.geo[m];
+  return `<div class="bjv bjx bjx-${m}" data-dl="${dl.id}" data-cam="bet" data-phase="bet" style="--tilt:0deg">
+    <div class="bjx-bg" style="background-image:url('${dsrc(dl, `table-${m}.webp`)}')"></div>
     <div class="bjx-vp" style="width:${g.W}px;height:${g.VH}px;--u:${g.u}">
       <video class="bjx-v" playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
       <video class="bjx-v off" playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
       <video class="bjx-idle" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
       <i class="bjx-live" aria-hidden="true"><b></b>EN DIRECT</i>
       <b class="bjx-tap" aria-hidden="true">Touche la table pour miser</b>
-      <div class="bjx-felt"><i class="bjx-t">${o.t2 || 'LE BLACKJACK PAIE 6 POUR 5 · LA CROUPIÈRE TIRE À 16 ET RESTE À 17'}</i></div>
+      <div class="bjx-felt"><i class="bjx-t">${feltText(o, dl)}</i></div>
       ${CHIP_SHADE}
       <div class="bjx-occ">
         <div class="bjv-dcards"><div class="bjv-up bjv-bub d" hidden></div></div>
@@ -515,6 +542,7 @@ function videoHTML(o = {}) {
       <button class="bjv-sq" data-act="menu" aria-label="Menu et règles"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <div class="bjv-meter"><small>Mise</small><b class="bjv-m-bet"></b></div><div class="bjv-meter"><small>Gain</small><b class="bjv-m-win"></b></div><div class="bjv-meter bjx-solde"><small>Solde</small><b class="bjx-bal"></b></div>
       <div class="bjv-state"><i></i><b>FAITES VOS JEUX</b></div>
+      <button class="bjv-sq bjx-dlr" type="button" aria-label="Changer de croupier" title="Changer de croupier">${WHO_ICON}</button>
       <button class="bjv-sq bjv-full" data-act="full" aria-label="Plein écran">⛶<span>Plein écran</span></button>
     </div>
     <div class="bjv-msg"></div>
@@ -525,6 +553,11 @@ function videoHTML(o = {}) {
       <button class="bjv-b" data-b="2"></button><button class="bjv-b" data-b="3"></button>
     </div>
     <div class="bjx-open" hidden><i class="bjx-open-bg"></i><video class="bjx-open-v" playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>
+    <div class="bjx-who" hidden><i class="bjx-who-bg" style="background-image:url('${dsrc(dl, 'ouverture.webp')}')"></i>
+      <div class="bjx-who-in"><b class="bjx-who-t">Qui te sert les cartes ?</b><small class="bjx-who-s">Choisis ton croupier pour cette table</small>
+        <div class="bjx-who-row">${Object.values(DEALERS).map((d) => `<button class="bjx-who-c" type="button" data-dl="${d.id}"><i style="background-image:url('${dsrc(d, 'ouverture.webp')}')"></i><em>Ton dernier choix</em><b>${d.name}</b><small>« ${d.hello} »</small></button>`).join('')}</div>
+      </div>
+    </div>
   </div>`;
 }
 
@@ -532,8 +565,8 @@ function videoHTML(o = {}) {
 // clips). play() calls back every frame (onFrame: our card follows her hand, the mask of her hands follows the video)
 // and resolves when the card touches the felt.
 class Donne {
-  constructor(vids, file, onFrame) {
-    this.v = vids; this.cur = 0; this.tok = 0; this.onFrame = onFrame; this.sound = false;
+  constructor(vids, file, onFrame, restF = 0) {
+    this.v = vids; this.cur = 0; this.tok = 0; this.onFrame = onFrame; this.sound = false; this.restF = restF;
     this.ok = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     vids.forEach((v) => { v.muted = true; v.playsInline = true; v.addEventListener('error', () => { this.ok = false; }); });
     this.open(file);
@@ -549,7 +582,11 @@ class Donne {
     this.ready = !this.ok ? Promise.resolve() : fetch(src).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
       .then((b) => { if (this.dead || tok !== this.ftok) return; this.url = URL.createObjectURL(b); vids.forEach((v) => { v.src = this.url; v.load(); }); })
       .catch(() => { if (!this.dead && tok === this.ftok) vids.forEach((v) => { v.src = src; }); });
-    this.ready.then(() => { if (tok === this.ftok) this.loaded = true; });
+    this.ready.then(() => {
+      if (tok !== this.ftok) return;
+      this.loaded = true;
+      if (this.restF) vids.forEach((v) => { try { v.currentTime = this.restF / 24 + 0.001; } catch { /* ignore */ } }); // his rest pose
+    });
   }
   // inside a tap of the player: both <video> may now play with their sound (iPhone)
   unlock() {
@@ -568,11 +605,11 @@ class Donne {
   }
   swap(nv) { const old = this.v[this.cur]; this.cur = this.v.indexOf(nv); nv.classList.remove('off'); old.classList.add('off'); setTimeout(() => { if (this.v[this.cur] !== old) old.pause(); }, 220); }
   frame() { return Math.round((this.v[this.cur]?.currentTime || 0) * 24); }
-  // back to her first frame (hands resting), still
+  // back to the rest pose (her first frame, his frame restF: hands resting), still
   async rest() {
     const tok = ++this.tok, nv = this.v[this.cur ^ 1];
-    nv.pause(); await this.seek(nv, 0.001);
-    if (tok === this.tok && !this.dead) { this.swap(nv); this.onFrame?.(0, null); }
+    nv.pause(); await this.seek(nv, this.restF / 24 + 0.001);
+    if (tok === this.tok && !this.dead) { this.swap(nv); this.onFrame?.(this.restF, null); }
   }
   async play(c, rate, follow) {
     if (!this.loaded) await Promise.race([this.ready, new Promise((r) => setTimeout(r, 2500))]);
@@ -608,8 +645,9 @@ class BjVideoGame extends BjTableGame {
   constructor(root, game, cfg, o = {}) {
     super(root, game, cfg, { ...o, video: true });
     this.vp = this.q('.bjx-vp'); this.occ = this.q('.bjx-occ');
+    this.dl = DEALERS[this.view.dataset.dl] || DEALERS.f;
     this.mode = this.view.classList.contains('bjx-p') ? 'p' : 'l';
-    this.donne = new Donne(this.qa('.bjx-v'), `table-${this.mode}`, (f, follow) => this.onFrame(f, follow));
+    this.donne = new Donne(this.qa('.bjx-v'), `${this.dl.dir}table-${this.mode}`, (f, follow) => this.onFrame(f, follow), this.dl.rest);
     this.sndOn = (() => { try { return localStorage.getItem('spinbet_bj_snd') !== '0'; } catch { return true; } })();
     this.donne.sound = this.sndOn && !isMuted();
     this.q('.bjx-snd').addEventListener('click', (e) => { e.stopPropagation(); this.sndOn = !this.sndOn; try { localStorage.setItem('spinbet_bj_snd', this.sndOn ? '1' : '0'); } catch { /* ignore */ } this.paintSnd(); });
@@ -617,24 +655,69 @@ class BjVideoGame extends BjTableGame {
     const board = this.q('.lbv-board'); if (board) this.vp.appendChild(board); // Le 21 Électrique: its board on the wall, left of her
     this.nd = 0; this.np = 0;
     this.geo();
-    this.onFrame(0, null);
+    this.onFrame(this.dl.rest, null);
+    this.q('.bjx-dlr').addEventListener('click', (e) => { e.stopPropagation(); this.askDealer(); });
+    this.qa('.bjx-who-c').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this.pickDealer(b.dataset.dl); }));
     addEventListener('resize', this.onRs = () => requestAnimationFrame(() => { this.swapMode(); this.fit(); }));
     requestAnimationFrame(() => this.fit());
     // her close-up while nobody plays, her opening when the player comes
     this.iv = this.q('.bjx-idle'); this.idle = false; this.lastAct = performance.now();
     if (this.donne.ok) {
       const iv = this.iv;
-      iv.poster = bsrc('attente.webp'); iv.src = bsrc('attente.mp4');
-      iv.addEventListener('timeupdate', () => { if (iv.currentTime >= IDLE_LOOP) iv.currentTime -= IDLE_LOOP; });
+      iv.poster = dsrc(this.dl, 'attente.webp'); iv.src = dsrc(this.dl, 'attente.mp4');
+      iv.addEventListener('timeupdate', () => { if (iv.currentTime >= this.dl.loop) iv.currentTime -= this.dl.loop; });
       iv.addEventListener('ended', () => { iv.currentTime = 0; if (this.idle) iv.play().catch(() => {}); });
     }
     this.view.addEventListener('pointerdown', this.onAct = (e) => this.touchTable(e), true);
     addEventListener('keydown', this.onKeyAct = (e) => { if (!e.repeat && !e.target?.closest?.('input, textarea, [contenteditable]')) this.touchTable(e); }, true);
     document.addEventListener('visibilitychange', this.onIdleVis = () => { if (document.hidden) this.iv.pause(); else if (this.idle) this.iv.play().catch(() => {}); });
     this.idleTick = setInterval(() => this.idleCheck(), 400);
-    this.openTable();
+    this.chooseDealer(true);
   }
-  get g() { return BGEO[this.mode]; }
+  get g() { return this.dl.geo[this.mode]; }
+  // his words or hers, in the games' messages and rules
+  get crp() { return this.dl?.crp || 'la croupière'; }
+  get deCrp() { return this.dl?.de || 'de la croupière'; }
+  // « Qui te sert les cartes ? »: on every arrival at the table (after the game's welcome screen), before her / his opening;
+  // the last choice is marked. ?nointro: no choice, no opening (screenshots)
+  chooseDealer(arrive) {
+    const box = this.q('.bjx-who');
+    if (!box || (arrive && new URLSearchParams(location.search).has('nointro'))) { if (arrive) this.openTable(); return; }
+    this.choosing = true; this.leaveIdle();
+    this.qa('.bjx-who-c').forEach((b) => b.classList.toggle('last', b.dataset.dl === this.dl.id));
+    box.querySelector('.bjx-who-bg').style.backgroundImage = `url('${dsrc(this.dl, 'ouverture.webp')}')`;
+    box.classList.remove('out'); box.hidden = false;
+    this.fitOpen(box);
+  }
+  pickDealer(id) {
+    if (!this.choosing || this.dead) return;
+    this.choosing = false;
+    const box = this.q('.bjx-who');
+    box.classList.add('out'); setTimeout(() => { if (!this.choosing) box.hidden = true; }, 380);
+    try { localStorage.setItem('spinbet_bj_dealer', id); } catch { /* ignore */ }
+    if (id !== this.dl.id) this.setDealer(id);
+    this.lastAct = performance.now();
+    this.openTable(true);
+  }
+  // the button of the top bar: between 2 hands only
+  askDealer() {
+    if (this.choosing || this.opening) return;
+    if (!this.betting() || this.busyHand) { this.msg('Tu pourras changer de croupier entre deux mains'); return; }
+    this.chooseDealer(false);
+  }
+  setDealer(id) {
+    const dl = DEALERS[id] || DEALERS.f;
+    this.dl = dl; this.view.dataset.dl = dl.id;
+    const m = bmode(dl); this.mode = m;
+    this.view.classList.toggle('bjx-p', m === 'p'); this.view.classList.toggle('bjx-l', m !== 'p');
+    this.q('.bjx-bg').style.backgroundImage = `url('${dsrc(dl, `table-${m}.webp`)}')`;
+    this.donne.restF = dl.rest; this.donne.tok++;
+    this.donne.open(`${dl.dir}table-${m}`); this.donne.cur = 0; this.qa('.bjx-v').forEach((v, i) => v.classList.toggle('off', i > 0));
+    if (this.donne.ok) { this.iv.pause(); this.iv.poster = dsrc(dl, 'attente.webp'); this.iv.src = dsrc(dl, 'attente.mp4'); }
+    const t = this.q('.bjx-t'); if (t) t.textContent = feltText(this.o, dl);
+    this.geo(); this.onFrame(dl.rest, null); this.fit();
+    this.dealerChanged?.();
+  }
   destroy() {
     this.donne?.destroy(); removeEventListener('resize', this.onRs);
     clearInterval(this.idleTick); clearTimeout(this.openT); clearTimeout(this.ivT); this.offUnlock?.();
@@ -646,12 +729,13 @@ class BjVideoGame extends BjTableGame {
   // « Bonsoir, la table est ouverte. »: over the whole table, once, when the player comes (after the game's welcome screen),
   // then her close-up. A tap does not skip it (owner's wish of 27 November 2026: « faut bien laisser l'animation »): it is
   // 1.8 s, and her close-up always follows it.
-  openTable() {
+  openTable(tap = false) {
     const box = this.q('.bjx-open'), v = box?.querySelector('video');
-    if (!box || !this.donne.ok || new URLSearchParams(location.search).has('nointro')) return;
-    this.opening = true; box.hidden = false;
-    box.querySelector('.bjx-open-bg').style.backgroundImage = `url('${bsrc('ouverture.webp')}')`;
-    v.muted = true; v.poster = bsrc('ouverture.webp'); v.src = bsrc('ouverture.mp4');
+    if (!box || !this.donne.ok || (!tap && new URLSearchParams(location.search).has('nointro'))) return;
+    clearTimeout(this.openT); this.offUnlock?.();
+    this.opening = true; this.openGo = false; box.hidden = false; box.classList.remove('out');
+    box.querySelector('.bjx-open-bg').style.backgroundImage = `url('${dsrc(this.dl, 'ouverture.webp')}')`;
+    v.muted = true; v.poster = dsrc(this.dl, 'ouverture.webp'); v.src = dsrc(this.dl, 'ouverture.mp4');
     const snd = () => this.sndOn && !isMuted();
     // the first touch (JOUER of the welcome screen…): she may then speak (iPhone wants a touch for a video with sound)
     const unlock = () => {
@@ -662,6 +746,7 @@ class BjVideoGame extends BjTableGame {
     };
     document.addEventListener('pointerdown', unlock, true);
     this.offUnlock = () => document.removeEventListener('pointerdown', unlock, true);
+    if (tap) unlock(); // chosen with a tap (« Qui te sert les cartes ? »): that tap lets him / her speak
     let since = 0;
     const wait = () => {
       if (this.dead || !this.opening) return;
@@ -681,8 +766,8 @@ class BjVideoGame extends BjTableGame {
   }
   // the opening inside the part of the table that the screen shows (on a phone, the bottom of the table is under the site's
   // bottom bar until the player scrolls or goes full screen): her words at the bottom of the video stay readable
-  fitOpen() {
-    const box = this.q('.bjx-open'), r = this.view.getBoundingClientRect();
+  fitOpen(box = this.q('.bjx-open')) {
+    const r = this.view.getBoundingClientRect();
     const nav = document.querySelector('.bottom-nav'), nr = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect() : null;
     const bot = Math.min(innerHeight, nr && nr.height ? nr.top : innerHeight), top = Math.max(0, document.querySelector('.top')?.getBoundingClientRect().bottom || 0);
     const cb = Math.max(0, Math.min(r.height * 0.4, r.bottom - bot)), ct = Math.max(0, Math.min(r.height * 0.3, top - r.top));
@@ -695,11 +780,11 @@ class BjVideoGame extends BjTableGame {
     this.lastAct = performance.now();
     this.goIdle();
     box.classList.add('out');
-    setTimeout(() => { if (this.dead) return; box.hidden = true; v.pause(); v.removeAttribute('src'); v.load(); }, 520);
+    setTimeout(() => { if (this.dead || this.opening) return; box.hidden = true; v.pause(); v.removeAttribute('src'); v.load(); }, 520);
   }
   // her close-up over the table (bets, cards and circles fade out); any touch brings the table back
   goIdle() {
-    if (this.idle || this.dead || this.opening || !this.donne.ok || !this.betting()) return;
+    if (this.idle || this.dead || this.opening || this.choosing || !this.donne.ok || !this.betting()) return;
     this.idle = true; this.view.classList.add('bjx-idle-on');
     clearTimeout(this.ivT); this.iv.play().catch(() => {});
   }
@@ -710,12 +795,12 @@ class BjVideoGame extends BjTableGame {
   }
   touchTable(e) {
     this.lastAct = performance.now();
-    if (this.opening) return; // her opening plays to the end, then her close-up
+    if (this.opening || this.choosing) return; // her opening plays to the end, then her close-up
     if (e?.target?.closest?.('.bjx-snd')) return; // the sound button: her close-up stays
     this.leaveIdle();
   }
   idleCheck() {
-    if (this.dead || this.opening) return;
+    if (this.dead || this.opening || this.choosing) return;
     const ph = this.betting() ? this.phase : 'play';
     if (ph !== this.idlePh) { this.idlePh = ph; this.lastAct = performance.now(); }
     if (ph === 'play') { this.leaveIdle(); return; }
@@ -732,17 +817,23 @@ class BjVideoGame extends BjTableGame {
     vp.style.width = `${g.W}px`; vp.style.height = `${g.VH}px`; vp.style.setProperty('--u', g.u);
     this.qa('.bjx-v').forEach((v) => { v.style.width = `${g.W}px`; v.style.height = `${g.H}px`; });
     const iv = this.q('.bjx-idle'); if (iv) { iv.style.width = `${g.W}px`; iv.style.height = `${this.mode === 'p' ? g.H : g.VH}px`; } // computer: her face over the whole scene
+    // his cards: their own sizes (his table is closer than hers), not tied to --u
+    vp.style.setProperty('--cp', g.cP || 0.56 * g.u); vp.style.setProperty('--cd', g.cD || 0.52 * g.u);
     const put = (el, x, y, r) => { if (!el) return; el.style.left = `${x}px`; el.style.top = `${y}px`; if (r) el.style.setProperty('--d', `${r * 2}px`); };
     put(this.q('.bjv-spot.main'), g.spot.x, g.spot.y, g.spot.r);
     for (const s of this.o.sides || []) { const p = g.sides[s.id] || g.sides.t3; put(this.q(`.bjv-spot[data-t="${s.id}"]`), p[0], p[1], p[2]); }
     this.qa('.bjv-pick').forEach((b, i) => put(b, g.W / 2 + (i - 2) * g.picks.dx, g.picks.y));
     put(this.q('.bjv-dcards'), g.deal.x, g.deal.y);
     const t = this.q('.bjx-felt'); // computer: the band under the video; phone: just the words, above the rail
-    if (this.mode === 'p') { t.style.top = `${g.txt - 14}px`; t.style.bottom = 'auto'; t.style.height = '26px'; } else { t.style.top = `${g.H - 6}px`; t.style.bottom = '0'; t.style.height = ''; }
-    const hm = BJTRACK[this.mode]?.hand;
+    this.occ.querySelector('.bjx-arc')?.remove(); t.classList.toggle('arc', !!g.arc);
+    if (g.arc) { // his table: our rules along his white arcs, where his painted ones were (under his hands: in .bjx-occ)
+      const d = `M${g.arc.map(([x, y]) => `${x} ${y + 6}`).join(' L')}`;
+      this.occ.insertAdjacentHTML('afterbegin', `<svg class="bjx-arc" viewBox="0 0 ${g.W} ${g.VH}" aria-hidden="true"><path id="bjxArc" d="${d}" fill="none"/><text><textPath href="#bjxArc" startOffset="50%" text-anchor="middle">${feltText(this.o, this.dl)}</textPath></text></svg>`);
+    } else if (this.mode === 'p') { t.style.top = `${g.txt - 14}px`; t.style.bottom = 'auto'; t.style.height = '26px'; } else { t.style.top = `${g.H - 6}px`; t.style.bottom = '0'; t.style.height = ''; }
+    const hm = this.dl.track[this.mode]?.hand;
     if (hm) {
       const [x0, y0, x1, y1] = hm.box, cw = x1 - x0, chh = y1 - y0;
-      this.occ.style.maskImage = this.occ.style.webkitMaskImage = `url('${bsrc(`hand-${this.mode}.png`)}')`;
+      this.occ.style.maskImage = this.occ.style.webkitMaskImage = `url('${dsrc(this.dl, `hand-${this.mode}.png`)}')`;
       this.occ.style.maskSize = this.occ.style.webkitMaskSize = `${hm.cols * cw}px ${hm.rows * chh}px`;
       this.hm = { ...hm, cw, chh, x0, y0 };
     } else { this.occ.style.maskImage = this.occ.style.webkitMaskImage = 'none'; this.hm = null; }
@@ -752,13 +843,13 @@ class BjVideoGame extends BjTableGame {
   }
   // phone turned: the other video, the other places (only between two hands)
   swapMode() {
-    const m = bmode();
+    const m = bmode(this.dl);
     if (m === this.mode || this.dead || !this.betting() || this.busyHand) return;
     this.mode = m;
     this.view.classList.toggle('bjx-p', m === 'p'); this.view.classList.toggle('bjx-l', m !== 'p');
-    this.q('.bjx-bg').style.backgroundImage = `url('${bsrc(`table-${m}.webp`)}')`;
-    this.donne.open(`table-${m}`); this.donne.cur = 0; this.qa('.bjx-v').forEach((v, i) => v.classList.toggle('off', i > 0));
-    this.geo(); this.onFrame(0, null);
+    this.q('.bjx-bg').style.backgroundImage = `url('${dsrc(this.dl, `table-${m}.webp`)}')`;
+    this.donne.open(`${this.dl.dir}table-${m}`); this.donne.cur = 0; this.qa('.bjx-v').forEach((v, i) => v.classList.toggle('off', i > 0));
+    this.geo(); this.onFrame(this.dl.rest, null);
   }
   // every frame of her video: the mask of her hands over our cards, and the card she pushes
   onFrame(f, follow) {
@@ -780,7 +871,7 @@ class BjVideoGame extends BjTableGame {
     const cw = v.clientWidth; if (!cw) return;
     const full = !!this.root.closest('.is-full');
     let ch = v.clientHeight;
-    const wideScreen = this.mode === 'l' && cw > 700;
+    const wideScreen = cw > 700 && (this.mode === 'l' || cw > innerHeight); // his upright video on a computer too
     if (!full) {
       const want = wideScreen ? Math.round(Math.max(520, Math.min(innerHeight - 170, (VH * Math.min(cw, 1300)) / VW + 20, 980))) : Math.round(Math.max(480, innerHeight - 150));
       if (Math.abs(ch - want) > 2) { v.style.height = `${want}px`; ch = want; }
@@ -790,9 +881,9 @@ class BjVideoGame extends BjTableGame {
     if (wideScreen) { const s1 = (ch - 16) / VH; wide = cw - VW * s1 >= 460; }
     v.classList.toggle('bjx-wide', wide);
     const top = wide ? 8 : (this.q('.bjv-top')?.offsetHeight || 44) + 10, hud = wide ? 8 : (this.q('.bjv-hud')?.offsetHeight || 64) + 6;
-    const sc = Math.min(cw / VW, (ch - top - hud) / VH);
-    vp.style.transform = `translate(${((cw - VW * sc) / 2).toFixed(1)}px, ${(top + (ch - top - hud - VH * sc) / 2).toFixed(1)}px) scale(${sc.toFixed(4)})`;
-    v.style.setProperty('--sc', sc.toFixed(4));
+    const sc = Math.min(cw / VW, (ch - top - hud) / VH), vy = top + (ch - top - hud - VH * sc) / 2;
+    vp.style.transform = `translate(${((cw - VW * sc) / 2).toFixed(1)}px, ${vy.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+    v.style.setProperty('--sc', sc.toFixed(4)); v.style.setProperty('--vy', `${vy.toFixed(1)}px`); // his messages on his vest (CSS)
   }
   paintMe() { super.paintMe(); const b = this.q('.bjx-bal'); if (b) b.textContent = fmtC(this.balC()); }
   clearTable() { super.clearTable(); this.nd = 0; this.np = 0; }
@@ -817,7 +908,8 @@ class BjVideoGame extends BjTableGame {
     if (t === 'main') this.saveStake();
     setTimeout(() => { sfx.coin?.(); this.betsChanged(); }, this.turbo ? 200 : 320);
   }
-  cw(dealer) { return 108 * (dealer ? 0.52 : 0.56) * this.g.u; }
+  cs(dealer) { const g = this.g; return dealer ? (g.cD || 0.52 * g.u) : (g.cP || 0.56 * g.u); }
+  cw(dealer) { return 108 * this.cs(dealer); }
   // card i of n in a row, in video pixels: [left, top, visual width]
   slot(i, n, row) {
     const u = this.g.u;
@@ -846,17 +938,17 @@ class BjVideoGame extends BjTableGame {
     const node = this.cardEl(c);
     row.appendChild(node);
     this.layout(row);
-    const who = to === 'd' ? 'd' : 'p', clip = CLIPS[who];
+    const who = to === 'd' ? 'd' : 'p', clip = this.dl.clips[who];
     if (to === 'd') this.nd++; else this.np++;
-    const rate = this.superT ? 3.2 : this.turbo ? 2.4 : 1.5;
-    const tr = BJTRACK[this.mode]?.[who], g = this.g;
+    const rate = (this.superT ? 3.2 : this.turbo ? 2.4 : 1.5) * this.dl.rate;
+    const tr = this.dl.track[this.mode]?.[who], g = this.g;
     const rx = parseFloat(row.style.left) || 0, ry = parseFloat(row.style.top) || 0;
     const ox = rx + parseFloat(node.style.left), oy = ry + parseFloat(node.style.top);
-    const S = (who === 'd' ? 0.52 : 0.56) * g.u, land = (who === 'd' ? 0.52 : 0.56);
+    const S = this.cs(who === 'd');
     let pose = null;
     const at = (p) => {
       const [cx, cy, w, a] = p, fs = who === 'd' ? g.fsD : g.fsP;
-      return who === 'd'
+      return who === 'd' || tr.up // upright (her own cards, all of his), or sideways (the card she slides to the player)
         ? `translate(${(cx - ox).toFixed(1)}px, ${(cy - oy).toFixed(1)}px) rotate(${a}deg) scale(1, ${fs}) scale(${(w / 108).toFixed(3)}) translate(-54px, -76px)`
         : `translate(${(cx - ox).toFixed(1)}px, ${(cy - oy).toFixed(1)}px) rotate(${a}deg) scale(1, ${fs}) rotate(90deg) scale(${(w / 152).toFixed(3)}) translate(-54px, -76px)`;
     };
@@ -877,7 +969,6 @@ class BjVideoGame extends BjTableGame {
     const t = this.turbo ? 200 : 340;
     node.style.transform = ''; node.style.scale = '';
     node.animate([{ transform: pose, scale: '1', opacity: real ? 1 : 0.4 }, { transform: 'none', scale: String(S), opacity: 1 }], { duration: t, easing: 'cubic-bezier(.25,.75,.3,1)' });
-    void land;
     sfx.click();
     if (!down) setTimeout(() => node.classList.remove('down'), t * 0.4);
     await this.wait(t + 40);

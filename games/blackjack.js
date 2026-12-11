@@ -183,7 +183,7 @@ class BlackjackGame extends BjTableGame {
     this.holeEl?.classList.remove('down');
     sfx.click();
     this.paintTotals();
-    this.msg('La croupière joue…');
+    this.msg(`${this.Crp} joue…`);
     const live = this.hands.some((h) => score(h.cards).t <= 21);
     await this.wait(650);
     while (live && score(this.dealer).t < 17 && !this.dead) {
@@ -204,7 +204,7 @@ class BlackjackGame extends BjTableGame {
       if (ps > 21) res = { k: 'lose', t: 'PERDU<small>plus de 21</small>' };
       else if (isBJ(h) && !dbj) { pay = Math.floor(h.bet * 2.2); res = { k: 'win bj', t: `BLACKJACK !<small>+${fmtC(pay - h.bet)}</small>` }; big = true; }
       else if (isBJ(h) && dbj) { pay = h.bet; res = { k: 'push', t: 'ÉGALITÉ' }; }
-      else if (dbj) res = { k: 'lose', t: 'PERDU<small>blackjack de la croupière</small>' };
+      else if (dbj) res = { k: 'lose', t: `PERDU<small>blackjack ${this.deCrp}</small>` };
       else if (ds > 21 || ps > ds) { pay = h.bet * 2; res = { k: 'win', t: `GAGNÉ<small>+${fmtC(h.bet)}</small>` }; }
       else if (ps === ds) { pay = h.bet; res = { k: 'push', t: 'ÉGALITÉ' }; }
       else res = { k: 'lose', t: 'PERDU' };
@@ -230,7 +230,7 @@ class BlackjackGame extends BjTableGame {
   }
 
   info() {
-    return this.rules(`<h4>Règles</h4><ul class="rules"><li>Sabot de 6 jeux, mélangé quand il reste moins de 60 cartes.</li><li>Le but : approcher 21 sans dépasser. Les figures valent 10, l’As 1 ou 11.</li><li><b>Miser</b> : touche un jeton sur le tapis pour le poser sur le cercle (touche-le encore pour en ajouter, ou touche le cercle). <b>Doubler</b> double ta mise, <b>Vider</b> reprend tes jetons, <b>Répéter</b> remet la mise de la main d’avant.</li><li>Pendant la main : <b>Tirer</b> une carte, <b>Rester</b>, <b>Doubler</b> (mise ×2, une seule carte), <b>Séparer</b> une paire en deux mains.</li><li>La croupière tire jusqu’à 16 et reste à 17.</li><li>Blackjack naturel : <b>6 pour 5</b>. Victoire : 1 pour 1. Égalité : mise rendue.</li></ul>`);
+    return this.rules(`<h4>Règles</h4><ul class="rules"><li>Sabot de 6 jeux, mélangé quand il reste moins de 60 cartes.</li><li>Le but : approcher 21 sans dépasser. Les figures valent 10, l’As 1 ou 11.</li><li><b>Miser</b> : touche un jeton sur le tapis pour le poser sur le cercle (touche-le encore pour en ajouter, ou touche le cercle). <b>Doubler</b> double ta mise, <b>Vider</b> reprend tes jetons, <b>Répéter</b> remet la mise de la main d’avant.</li><li>Pendant la main : <b>Tirer</b> une carte, <b>Rester</b>, <b>Doubler</b> (mise ×2, une seule carte), <b>Séparer</b> une paire en deux mains.</li><li>${this.Crp} tire jusqu’à 16 et reste à 17.</li><li>Blackjack naturel : <b>6 pour 5</b>. Victoire : 1 pour 1. Égalité : mise rendue.</li></ul>`);
   }
 }
 

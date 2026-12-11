@@ -494,12 +494,23 @@ Le site est publié depuis `main` ; adresse officielle : https://www.spinbetcaz.
   et « Touche la table pour miser » ; ordinateur = son visage en `object-fit: cover`). Tout toucher (ou touche du clavier) ramène la table
   (`touchTable`) ; le gros plan revient après `IDLE_AFTER` (6 s sans toucher en choisissant sa mise, 4 s après la fin d'une main), jamais
   pendant une main. Le nom `act` est déjà pris par Le 21 (main en cours). Gains inchangés.
-- **Croupier ou croupière (en attente)** : demande du propriétaire du 11 décembre 2026 : choisir avant de jouer entre la croupière
-  et un croupier (homme en chemise classique qui sert les cartes, comme elle). **Il manque ses vidéos** (impossible à fabriquer ici) :
-  le propriétaire a reçu `notes/croupier-a-fournir.txt` (les 4 vidéos et les textes pour son outil) et `notes/croupier/` (images de
-  départ tirées des vidéos de la croupière, pour garder la même table et la même caméra). À leur arrivée : les passer dans
-  `table.py` / `attente.py` (fichiers à part, ex. `assets/games/blackjack/croupier/`), `CLIPS`, `BJTRACK`, `IDLE_LOOP` par croupier,
-  écran de choix à l'arrivée (avant l'ouverture), choix retenu, « le croupier » dans les textes des 3 jeux.
+- **Croupière ou croupier** (Le 21, Le 21 Électrique, La Bataille ; demande du propriétaire du 11 décembre 2026 : « choisir entre un croupier
+  ou une croupière avant de lancer le jeu… un homme en chemise classique et qui sert les cartes ») : **sa vidéo** faite avec Gemini, copiée dans
+  `tools/art/blackjack/croupier.mp4` (720 × 1280, 24 images/s, 10 s, avec sa voix ; caméra fixe jusqu'à l'image 132, puis elle avance : non
+  utilisé). `python3 tools/art/blackjack/croupier.py` (`--inject` = seulement réécrire `BJTRACK_H` depuis `croupier.json`) : cartes de la vidéo
+  effacées (ses doigts restent), textes peints du tapis effacés (arcs blancs gardés), piles de jetons effacées, **carte poussée suivie image
+  par image** (joueur : images 41 → 49 ; lui : 86 → 95) et masque de ses mains par image → `assets/games/blackjack/croupier/` : `table-p.mp4`
+  (images 0 → 110, muette), `hand-p.png`, `ouverture.mp4` (« Bonjour, bienvenue à la table. », 1,7 s, sa voix), `attente.mp4` (images 0 → 34
+  en aller-retour, boucle 68 / 24 s) + affiches ; écrit `BJTRACK_H` (pistes, masque, `arc` = milieu de ses 2 arcs blancs, `loop`) dans
+  `games/bjtable.js`. Dans le jeu : `DEALERS` (`f` elle, `h` lui : dossier, pistes `track`, gestes `clips` (lui : joueur 38 → 62, sa carte 62
+  → 108), image de repos `rest` 62 (début / fin de ses gestes, `Donne.restF`), `rate` 0,7 (ses gestes sont rapides), `geo` (sa table 720 × 1280
+  sur **tous les écrans** : il n'a que la vidéo « téléphone » ; sur ordinateur les 4 boutons passent sur les côtés), `cP` / `cD` = taille de nos
+  cartes (`--cp` / `--cd`), nos règles écrites le long de ses arcs (`.bjx-arc`, dans `.bjx-occ` : cachées sous ses mains)). **À chaque arrivée**
+  sur la table : « Qui te sert les cartes ? » (`.bjx-who`, après l'écran d'accueil du jeu, avant l'ouverture, `chooseDealer` / `pickDealer`,
+  le dernier choix marqué « Ton dernier choix », gardé dans `spinbet_bj_dealer`) ; bouton de la barre du haut `.bjx-dlr` pour changer entre deux
+  mains (`askDealer`, `setDealer`). Textes au masculin ou au féminin : `this.crp`, `this.Crp`, `this.deCrp` (`BjTableGame`, redéfinis par
+  `BjVideoGame`), `{C}` dans la phrase du tapis (`feltText`). `?nointro` : ni choix ni ouverture (dernier croupier choisi). `tools/bundle.py`
+  prend aussi `blackjack/croupier/*` et les `.png` (masques des mains). Gains inchangés.
 - **La Roulette : la croupière filmée** (`games/roulette.js` → `RlVideoGame` de `games/rltable.js`, vidéos du propriétaire du 17 novembre
   2026, remplacent celle du 16 ; L'Éclair, La Double Bille et L'Éclair Online gardent la table 3D) : **ses 2 vidéos** (`tools/art/roulette/
   show-large.mp4` 672 × 448 ; `show-haut.mp4` 448 × 672 ; 12 s, **avec sa voix**) : la croupière à côté de la roue parle, lance la roue et

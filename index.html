@@ -8645,8 +8645,8 @@ html.light .snowfall i { background: radial-gradient(circle, #cbd5e1 0%, rgba(14
 .bjx-v.off { opacity: 0; }
 .bjx .bjv-dcards, .bjx .bjv-hands { z-index: 3; }
 .bjx .bjv-hands { inset: 0; }
-.bjx .bjv-card { width: 108px; height: 152px; scale: calc(.56 * var(--u)); transform-origin: 0 0; perspective: 700px; }
-.bjx .bjv-dcards .bjv-card { scale: calc(.52 * var(--u)); }
+.bjx .bjv-card { width: 108px; height: 152px; scale: var(--cp, calc(.56 * var(--u))); transform-origin: 0 0; perspective: 700px; }
+.bjx .bjv-dcards .bjv-card { scale: var(--cd, calc(.52 * var(--u))); }
 .bjx .bjv-lean, .bjx .bjv-dcards .bjv-lean { transform: none; }
 .bjx .bjv-f { box-shadow: 0 calc(2px * var(--u)) 0 #c9c6bd, 0 calc(10px * var(--u)) calc(18px * var(--u)) rgba(0, 0, 0, .55); }
 .bjx .bjv-hand.act .bjv-f { box-shadow: 0 0 0 6px #fde047, 0 0 30px rgba(253, 224, 71, .8), 0 10px 18px rgba(0, 0, 0, .5); }
@@ -8729,6 +8729,37 @@ html.light .snowfall i { background: radial-gradient(circle, #cbd5e1 0%, rgba(14
 .bjx-open-bg { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(26px) brightness(.42) saturate(1.1); pointer-events: none; }
 .bjx-open-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .bjx-live b, .bjx-idle-on .bjx-tap { animation: none; } }
+/* Croupière ou croupier (demande du propriétaire du 11 décembre 2026) : « Qui te sert les cartes ? » à chaque arrivée (.bjx-who,
+   avant l'ouverture), bouton de la barre du haut pour changer entre deux mains (.bjx-dlr) ; sa table à lui (data-dl="h") : nos
+   règles écrites le long de ses arcs blancs (.bjx-arc). games/bjtable.js DEALERS. */
+.bjx-who { position: absolute; inset: 0; z-index: 41; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #050607; transition: opacity .38s ease; }
+.bjx-who[hidden] { display: none; }
+.bjx-who.out { opacity: 0; pointer-events: none; }
+.bjx-who-bg { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(26px) brightness(.35) saturate(1.1); pointer-events: none; }
+.bjx-who-in { position: relative; width: min(94%, 620px); max-height: 100%; overflow: auto; padding: 18px 4px; text-align: center; }
+.bjx-who-t { display: block; font: 400 clamp(30px, 7vw, 46px)/1 'Bebas Neue', Archivo, sans-serif; letter-spacing: 1.5px; color: #f6dc8c; text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 0 0 22px rgba(240, 200, 100, .35); }
+.bjx-who-s { display: block; margin: 6px 0 16px; font: 600 14px/1.3 Archivo, sans-serif; color: rgba(255, 255, 255, .72); }
+.bjx-who-row { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 3vw, 20px); }
+.bjx-who-c { position: relative; display: flex; flex-direction: column; align-items: stretch; padding: 0 0 12px; border-radius: 16px; overflow: hidden; cursor: pointer; text-align: center; color: #fff;
+  border: 2px solid rgba(240, 210, 122, .45); background: linear-gradient(180deg, #1b1712, #0d0b09); box-shadow: 0 12px 30px rgba(0, 0, 0, .5); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.bjx-who-c i { display: block; aspect-ratio: 4 / 5; background: 50% 24% / cover no-repeat; }
+.bjx-who-c[data-dl="h"] i { background-position: 50% 0%; }
+.bjx-who-c b { display: block; margin-top: 10px; font: 400 clamp(22px, 5vw, 30px)/1 'Bebas Neue', Archivo, sans-serif; letter-spacing: 1px; color: #f6dc8c; }
+.bjx-who-c small { display: block; margin: 4px 8px 0; font: italic 500 12.5px/1.3 Archivo, sans-serif; color: rgba(255, 255, 255, .7); }
+.bjx-who-c em { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: none; padding: 3px 10px; border-radius: 99px; background: #f0c75e; color: #1a1206; font: 800 10.5px/1.3 Archivo, sans-serif; letter-spacing: .4px; font-style: normal; white-space: nowrap; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); }
+.bjx-who-c.last { border-color: #f0c75e; box-shadow: 0 0 0 2px rgba(240, 199, 94, .35), 0 12px 30px rgba(0, 0, 0, .5); }
+.bjx-who-c.last em { display: block; }
+.bjx-who-c:hover, .bjx-who-c:focus-visible { transform: translateY(-3px); border-color: #ffe39a; box-shadow: 0 0 0 3px rgba(255, 227, 154, .35), 0 16px 34px rgba(0, 0, 0, .55); outline: none; }
+.bjx-who-c:active { transform: scale(.98); }
+.bjv-top .bjx-dlr svg { width: 24px; height: 24px; }
+.bjx-felt.arc { display: none; }
+.bjx-arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bjx-arc text { font: 800 15.5px Archivo, sans-serif; letter-spacing: 1.6px; fill: rgba(240, 214, 130, .78); }
+.bjx[data-dl="h"].bjx-p .bjx-snd { bottom: auto; top: 560px; right: 14px; }
+/* son visage est en haut de sa vidéo : les messages sur son gilet, et la barre SÉRIE de La Bataille aussi sur téléphone */
+.bjx.bjx[data-dl="h"] .bjv-msg { top: calc(var(--vy, 60px) + 450px * var(--sc, .4)); }
+.btl .bjx[data-dl="h"]:not(.bjx-wide) .btl-serie { top: calc(var(--vy, 60px) + 575px * var(--sc, .4)); }
+
 /* ============ Néon violet et rose (demande du propriétaire du 11 novembre 2026, d'après une bannière de casino :
    nuit violette, lumières roses, boutons en pilule rose, menu en haut sur ordinateur, vitrine sur l'accueil).
    Après tout le reste de la finition : c'est ici qu'on retouche l'allure générale. ============ */
@@ -16066,6 +16097,9 @@ __mods['updates.js'] = (() => {
 const { getGame } = __mods['games/index.js'];
 
 const UPDATES = [
+  { game: 'blackjack', date: '2026-12-11', title: 'Croupière ou croupier', items: ['Avant de jouer, choisis qui te sert les cartes : la croupière ou le croupier', 'Le croupier, en chemise blanche et nœud papillon, t’accueille : « Bonjour, bienvenue à la table. »', 'Il distribue chaque carte en direct, tes vraies cartes glissent sous sa main', 'Change de croupier entre deux mains avec le bouton en haut de la table'] },
+  { game: 'lightningbj', date: '2026-12-11', title: 'Croupière ou croupier', items: ['Avant de jouer, choisis qui te sert les cartes : la croupière ou le croupier', 'Le croupier, en chemise blanche et nœud papillon, t’accueille : « Bonjour, bienvenue à la table. »', 'Il distribue chaque carte en direct, tes vraies cartes glissent sous sa main', 'Change de croupier entre deux mains avec le bouton en haut de la table'] },
+  { game: 'bataille', date: '2026-12-11', title: 'Croupière ou croupier', items: ['Avant de jouer, choisis qui te sert les cartes : la croupière ou le croupier', 'Le croupier, en chemise blanche et nœud papillon, t’accueille : « Bonjour, bienvenue à la table. »', 'Il distribue chaque carte en direct, tes vraies cartes glissent sous sa main', 'Change de croupier entre deux mains avec le bouton en haut de la table'] },
   { game: 'blackjack', date: '2026-11-27', title: 'La croupière toujours en direct', items: ['Son accueil « Bonsoir, la table est ouverte. » va maintenant jusqu’au bout', 'Elle revient en gros plan plus vite quand tu ne joues pas'] },
   { game: 'lightningbj', date: '2026-11-27', title: 'La croupière toujours en direct', items: ['Son accueil « Bonsoir, la table est ouverte. » va maintenant jusqu’au bout', 'Elle revient en gros plan plus vite quand tu ne joues pas'] },
   { game: 'bataille', date: '2026-11-27', title: 'La croupière toujours en direct', items: ['Son accueil « Bonsoir, la table est ouverte. » va maintenant jusqu’au bout', 'Elle revient en gros plan plus vite quand tu ne joues pas'] },
@@ -19633,13 +19667,13 @@ const FILES = {
   plateaulive: ['plateaulive', 'games/impl/plateaulive.js', 'PlateauLiveGame', '6ffe0b361e'],
   storm: ['storm', 'games/impl/storm.js', 'StormGame', '209ac1dbd4'],
   doublespin: ['doublespin', 'games/impl/doublespin.js', 'DoubleSpinGame', 'a2079e2117'],
-  bjtable: ['bjtable', 'games/impl/bjtable.js', 'BjTableGame', 'd9204fe404'],
-  blackjack: ['blackjack', 'games/impl/blackjack.js', 'BlackjackGame', '0bef82d927'],
-  lightningbj: ['lightningbj', 'games/impl/lightningbj.js', 'LightningBJGame', 'da5341a3eb'],
+  bjtable: ['bjtable', 'games/impl/bjtable.js', 'BjTableGame', 'ca9f84f04c'],
+  blackjack: ['blackjack', 'games/impl/blackjack.js', 'BlackjackGame', '2b55c6e038'],
+  lightningbj: ['lightningbj', 'games/impl/lightningbj.js', 'LightningBJGame', '8051f7be1f'],
   rltable: ['rltable', 'games/impl/rltable.js', 'RlTableGame', 'a572058d79'],
   roulette: ['roulette', 'games/impl/roulette.js', 'RouletteGame', '90d6df1d84'],
   echecs: ['echecs', 'games/impl/echecs.js', 'EchecsGame', '01b135d461'],
-  bataille: ['bataille', 'games/impl/bataille.js', 'BatailleGame', '0a3e6edd5d'],
+  bataille: ['bataille', 'games/impl/bataille.js', 'BatailleGame', '56b14abfde'],
   poker: ['poker', 'games/impl/poker.js', 'PokerGame', '770f58216c'],
   mines: ['mines', 'games/impl/mines.js', 'MinesGame', '4f6ae0eba7'],
   avion: ['avion', 'games/impl/avion.js', 'AvionGame', 'c403583020'],
