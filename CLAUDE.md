@@ -494,6 +494,12 @@ Le site est publié depuis `main` ; adresse officielle : https://www.spinbetcaz.
   et « Touche la table pour miser » ; ordinateur = son visage en `object-fit: cover`). Tout toucher (ou touche du clavier) ramène la table
   (`touchTable`) ; le gros plan revient après `IDLE_AFTER` (6 s sans toucher en choisissant sa mise, 4 s après la fin d'une main), jamais
   pendant une main. Le nom `act` est déjà pris par Le 21 (main en cours). Gains inchangés.
+- **Croupier ou croupière (en attente)** : demande du propriétaire du 11 décembre 2026 : choisir avant de jouer entre la croupière
+  et un croupier (homme en chemise classique qui sert les cartes, comme elle). **Il manque ses vidéos** (impossible à fabriquer ici) :
+  le propriétaire a reçu `notes/croupier-a-fournir.txt` (les 4 vidéos et les textes pour son outil) et `notes/croupier/` (images de
+  départ tirées des vidéos de la croupière, pour garder la même table et la même caméra). À leur arrivée : les passer dans
+  `table.py` / `attente.py` (fichiers à part, ex. `assets/games/blackjack/croupier/`), `CLIPS`, `BJTRACK`, `IDLE_LOOP` par croupier,
+  écran de choix à l'arrivée (avant l'ouverture), choix retenu, « le croupier » dans les textes des 3 jeux.
 - **La Roulette : la croupière filmée** (`games/roulette.js` → `RlVideoGame` de `games/rltable.js`, vidéos du propriétaire du 17 novembre
   2026, remplacent celle du 16 ; L'Éclair, La Double Bille et L'Éclair Online gardent la table 3D) : **ses 2 vidéos** (`tools/art/roulette/
   show-large.mp4` 672 × 448 ; `show-haut.mp4` 448 × 672 ; 12 s, **avec sa voix**) : la croupière à côté de la roue parle, lance la roue et
