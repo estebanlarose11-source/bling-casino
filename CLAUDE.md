@@ -761,36 +761,6 @@ Le site est publié depuis `main` ; adresse officielle : https://www.spinbetcaz.
   jeux rapides (`SPRITES`). `cd tools/render3d && npm i three@0.160.0 && node render.js` (couvertures) ou
   `node render.js --pieces` → `assets/games/<id>/…webp` (puis changer `CACHE` dans `sw.js`).
 
-## ZMBLAND : jeu de survie zombies en 3D (demande du propriétaire du 13 décembre 2026)
-
-- **Projet à part du casino** (pas dans le catalogue ni les menus) : jeu de tir à la 1re personne, survie par manches, pour PC avec
-  manette Xbox (ou clavier + souris). Le propriétaire le teste seul pour l'instant. Principe des modes zombies d'autrefois (manches,
-  points, boîte d'arme au hasard), mais **tout est à nous** : nom, carte, dessins, sons, noms des bonus (jamais les noms, l'arme à
-  rayon, les boissons ni la machine d'amélioration d'un jeu existant ; armes de 1940 = vraies armes historiques).
-- **Fichiers** : `tools/zmbland/game.js` (tout le jeu), `shell.html` (page, HUD, menus), `three.min.js` (Three.js r160, global
-  `THREE`), `build.py` → **`zmbland/index.html`** (un seul fichier de ≈ 770 Ko, s'ouvre en double-clic ou sur
-  www.spinbetcaz.com/zmbland/). **Après chaque modification : `python3 tools/zmbland/build.py`**, puis envoyer `zmbland/index.html`
-  au propriétaire. `?debug` = images/s + `window.__z` (P, G, W, BOX, `takeGun`, `setRound`, `spawnZombie`, `boxUse`).
-- **La carte** (aperçu 1) : un carrefour de ville la nuit, 2 rues de 100 m bouchées par des barrages (bus en feu, blocs de béton),
-  immeubles en briques et en béton (façades dessinées dans le code, fenêtres éclairées), une place (parking), voitures en feu
-  (`car(… { fire: true })`, feux en particules + lumière qui vacille), épaves, voiture de police retournée, lampadaires, poubelles,
-  bidons en feu, sang au sol. Seed fixe (`R`) : la carte est toujours la même. Collisions = boîtes `cols` ; zombies guidés par une
-  grille de 1 m (`buildNav`, `flow` : distances au joueur, recalculées quand il change de case).
-- **Manches** : zombies qui sortent de terre aux `SPAWNS` (loin du joueur), nombre `zCount`, vie `zHP` (150 +100 par manche, puis
-  ×1,1), marcheurs puis coureurs (`zKind`), 24 en même temps au plus, 9 s entre deux manches. **Points** : 500 au départ, +10 par
-  touche, +60 un kill, +100 à la tête, +130 au couteau. 40 dégâts par coup reçu, santé qui revient après 2,6 s.
-- **Boîte mystère** (`BOX`, 950 points, 3 places `BOX_LOCS`, faisceau bleu visible de loin) : les armes défilent 4,2 s puis une sort
-  (10 s pour la prendre, X) ; à partir de la 4e fois, 28 % de chances de tête de mort → la boîte part ailleurs (points rendus).
-  Armes `W` : M1911 (départ), au mur Thompson 1200, fusil à pompe 1500, Kar98k 200 (`wallGun`, munitions à moitié prix), dans la
-  boîte STG-44, BAR, MG42, PPSh-41, fusil double canon… et **Le Fulgurant** (arme rare à nous, éclairs bleu-violet, dégâts de zone).
-  2 armes au plus. Bonus qui tombent (3 %, 4 par manche) : munitions max, bombe, points ×2, mort instantanée.
-- **Manette** (Gamepad API, `pollInput`) : sticks, LT viser (petite aide à la visée), RT tirer, A sauter, X recharger / acheter,
-  Y changer d'arme, B / RB / R3 couteau, L3 sprint, Menu pause (croix ◀ ▶ = sensibilité) ; vibrations. Clavier : ZQSD (codes
-  physiques), souris, Maj, Espace, R, E, V, molette. Réglages gardés (`zmbland_settings`).
-- **Rendu** : arme en main dans sa propre scène (`vmScene`, dessinée par-dessus : ne rentre jamais dans les murs), modèles d'armes
-  en code (`buildGun`), particules maison (`PSys` : feu, fumée, sang), traçantes (`Lines`), une ombre (la lune qui suit le joueur).
-  Sons tous fabriqués (`SND`). Essais automatiques : Chromium + fausse manette (`navigator.getGamepads` remplacé), voir l'historique.
-
 ## Le Derby : match de foot entre amis (demande du propriétaire)
 
 - **Le jeu** (`games/foot.js`, id `foot`, catégorie Jeux rapides) : un vrai match de foot **11 contre 11 en direct**
