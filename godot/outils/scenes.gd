@@ -15,7 +15,7 @@ func _ready() -> void:
 	else: C.argent = 4820.0; C.stock = {"montre": 1, "champagne": 6, "produit": 5, "terminal": 1}; C.casses = 1
 	var ici := ""; var j: Jeu
 	for v in L.split(","):
-		var t0 := Time.get_ticks_msec(); var lieu: String = "epicerie" if v.begins_with("epi") else ("bijouterie" if v.begins_with("bij") else "planque"); var n := 14
+		var t0 := Time.get_ticks_msec(); var lieu: String = "epicerie" if v.begins_with("epi_") else ("bijouterie" if v.begins_with("bij_") else "planque"); var n := 14
 		if lieu == "planque":
 			if ici != "planque" or v == "titre" or j.etat == "titre": j = await main._monter("planque", "titre" if v == "titre" else "planque", {}, true); ici = lieu
 			if v == "bilan": j.bureau("bilan", {"lieu": "bijouterie", "ok": true, "why": "Au volant, sans se retourner.", "brut": 184300.0, "part": 21, "cash": 31200.0, "objets": {"bague": 12, "montre_or": 7, "diamants": 4}, "perdu": 0.0, "brade": 0.0, "caution": 0.0, "etoiles": 2, "nouv": 1, "bonus": 22500.0, "pris": [], "notes": ["L’enregistreur est avec toi : aucune image de vous."], "defis": [[true, "Sortir avec plus de 150 000 €"], [false, "Sans un coup de feu, sans un blessé"], [true, "Tous les coffres ouverts (hors annexe)"]], "t": 411.0})

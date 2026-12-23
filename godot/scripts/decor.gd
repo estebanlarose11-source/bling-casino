@@ -85,7 +85,7 @@ func _lumieres() -> void:
 	for l in Carte.d.lamps:
 		var o := OmniLight3D.new(); o.light_cull_mask = 2 | 4; o.position = Vector3(l.x, l.y - 0.4, l.z); o.light_color = Color(l.c[0], l.c[1], l.c[2]).linear_to_srgb(); o.omni_range = 13.0 if l.y > 8 else 7.5; o.light_energy = clampf(l.e * (0.016 if l.y > 8 else 0.02), 0.4, 5.0); o.omni_attenuation = 1.1; o.light_volumetric_fog_energy = 0.5; o.light_specular = 0.7; o.distance_fade_enabled = true; o.distance_fade_begin = 26; o.distance_fade_length = 8; add_child(o)
 	soleil.visible = lieu != "planque" and not "--sans-soleil" in OS.get_cmdline_user_args()
-	if lieu in ["epicerie", "bijouterie"]: for x in [-3.2, 3.2]: var o := OmniLight3D.new(); o.position = Vector3(x, 2.5, 1.5); o.light_color = Color(1, 0.8, 0.58); o.omni_range = 6.5; o.light_energy = 0.9; o.omni_attenuation = 0.9; o.light_specular = 0.5; add_child(o)   # lampes sous le store
+	if lieu in ["epicerie", "bijouterie"]: for x in [-3.2, 3.2]: var o := OmniLight3D.new(); o.position = Vector3(x, 2.6, 2.3); o.light_color = Color(1, 0.8, 0.58); o.omni_range = 7.5; o.light_energy = 3.2; o.omni_attenuation = 0.9; o.light_specular = 0.12; add_child(o)   # lampes sous le store
 	if lieu != "banque":
 		# de gros volumes invisibles arrêtent le soleil : les toits et les immeubles voisins
 		var om := []

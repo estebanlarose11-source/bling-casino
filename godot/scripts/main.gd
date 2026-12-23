@@ -18,6 +18,7 @@ func _ready() -> void:
 	if arg.call("--robot="): Carte.charger("banque"); Carte.construire_murs(self); add_child(load("res://outils/robot.gd").new()); return
 	if arg.call("--braqueur="): add_child(load("res://outils/braqueur.gd").new()); return
 	_carton()
+	if "--parcours" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/parcours.gd").new(self)); return
 	if arg.call("--scenes="): Campagne.essai = true; add_child(load("res://outils/scenes.gd").new(self)); return
 	if arg.call("--vues=") or arg.call("--essai"):
 		Campagne.essai = true; _dit("titre"); for i in 2: await RenderingServer.frame_post_draw

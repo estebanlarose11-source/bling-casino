@@ -249,7 +249,7 @@ func _actions() -> void:
 		var d := Vector2(q[0] - S.pl.x, q[2] - S.pl.z).length()
 		if d < 1.9 and absf(S.pl.y - q[1]) < 1.5 and j.mun[j.arme][1] < Donnees.ARMES[j.arme].res: L.append({"id": "mun", "txt": "Prendre des munitions", "dur": 1.5, "x": q[0], "y": q[1] + 0.6, "z": q[2], "d": d})
 	for q in L:
-		var v := Vector3(q.x, q.y, q.z) - o; var c := av.dot(v.normalized()); var n: float = q.d + (1 - c) * 2.2; if c < 0.2 and q.d > 1.0: continue
+		var v := Vector3(q.x, q.y, q.z) - o; var c := av.dot(v.normalized()); var n: float = q.d * 0.4 + (1 - c) * 9.0 if petit() else q.d + (1 - c) * 2.2; if c < 0.2 and q.d > 1.0: continue
 		if act != null and q.id == act.id: n -= 0.3
 		if n < bs: bs = n; b = q
 	if b == null or act == null or b.id != act.id: tenu = 0
