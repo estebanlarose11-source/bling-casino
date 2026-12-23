@@ -15,7 +15,7 @@ static func charger() -> void:
 			for i in N:
 				var o: int = (b * N + i) * 8
 				a.rotation_track_insert_key(t, c.dur * i / (N - 1), Quaternion(q.decode_s16(o), q.decode_s16(o + 2), q.decode_s16(o + 4), q.decode_s16(o + 6)).normalized())
-		var p := a.add_track(Animation.TYPE_POSITION_3D); a.track_set_path(p, NodePath("S:Bip01"))
+		var p := a.add_track(Animation.TYPE_POSITION_3D); a.track_set_path(p, NodePath("."))
 		for i in N: a.position_track_insert_key(p, c.dur * i / (N - 1), Vector3(0, c.p[i * 3 + 1], 0))
 		biblio.add_animation(n, a)
 
@@ -52,7 +52,6 @@ func equiper(decor: Node, k := "", m := "") -> Perso:
 	for n in ["Head", "Pelvis"]: os[n] = sq.find_bone("Bip01 " + n)
 	for c in ["L", "R"]:
 		for n in ["UpperArm", "Forearm", "Hand", "Thigh", "Calf", "Foot"]: os[c + n] = sq.find_bone("Bip01 %s %s" % [c, n])
-	os.base = sq.find_bone("Bip01")
 	ap.play("idle_neutral_01"); ap.advance(0)
 	if k: armer(decor, k)
 	if m:
@@ -99,7 +98,7 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	ap.speed_scale = k; ap.advance(dt)
 	if loin: return
 	if a == "kneel":
-		var p := sq.get_bone_pose_position(os.base); p.y *= 0.47 / 0.96; sq.set_bone_pose_position(os.base, p)
+		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.47 / 0.96
 		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.10, 0.10, -0.36), Vector3(s[1] * 0.1, -0.4, 1)); bras(s[0], Vector3(s[1] * 0.10, 1.17, -0.07), Vector3(s[1], 0.2, 0.15))
 	elif a == "panic": bras("L", Vector3(0.27, 1.78, 0.16), Vector3(1, -0.4, 0)); bras("R", Vector3(-0.27, 1.78, 0.16), Vector3(-1, -0.4, 0))
 	elif arme and arme.visible:

@@ -30,7 +30,8 @@ static int ray(V o,V d,F&t,F&bu,F&bv,bool ombre){V i{inv(d.x),inv(d.y),inv(d.z)}
   if(n.n){for(int k=0;k<n.n;k++){const Tri&r=T[ix[n.a+k]];V p=cross(d,r.e2);F e=dot(r.e1,p);if(fabsf(e)<1e-12f)continue;F f=1/e;V s=o-r.p;F u=dot(s,p)*f;if(u<0||u>1)continue;V w=cross(s,r.e1);F v=dot(d,w)*f;if(v<0||u+v>1)continue;F x=dot(r.e2,w)*f;if(x>1e-4f&&x<t){t=x;h=ix[n.a+k];bu=u;bv=v;if(ombre)return h;}}}
   else{F a,b;bool A=slab(N[n.a],o,i,t,a),B=slab(N[n.a+1],o,i,t,b);if(A&&B){if(a<b){st[sp++]=n.a+1;st[sp++]=n.a;}else{st[sp++]=n.a;st[sp++]=n.a+1;}}else if(A)st[sp++]=n.a;else if(B)st[sp++]=n.a+1;}}
   return h;}
-struct Tx{V p,n;int t;}; vector<Tx> X[2]; vector<int> ou[2]; vector<V> D[2],S[2],I[2],R[2];
+struct Tx{V p,n;int t;}; vector<Tx> X[2]; vector<int> ou[2]; vector<V> D[2],S[2],I[2],R[2],W[2]; // W : direction dominante x luminance
+static inline F lu(V c){return c.x*.3f+c.y*.6f+c.z*.1f;}
 const V SOL=nor({-.42f,.46f,.80f}),CS{9*1.f/(F)M_PI,9*.70f/(F)M_PI,9*.42f/(F)M_PI};
 static V ciel(V d){if(d.y<-.02f)return{.10f,.09f,.09f};F h=max(0.f,d.y),k=powf(max(0.f,dot(d,SOL)),3);V c=V{.95f,.62f,.42f}*(powf(1-h,4)*(.35f+.9f*k))+V{.32f,.44f,.74f}*(.55f+.5f*h);return c;}
 static inline uint32_t hs(uint32_t x){x^=x>>16;x*=0x7feb352d;x^=x>>15;x*=0x846ca68b;return x^(x>>16);} static inline F fr(uint32_t x){return (x>>8)*(1.f/16777216);}
@@ -48,7 +49,7 @@ int main(int c,char**v){auto t0=chrono::steady_clock::now();auto sec=[&]{return 
   ix.resize(nt);for(int i=0;i<nt;i++)ix[i]=i;N.reserve(nt*2+2);N.push_back({});bati(0,0,nt);fprintf(stderr,"arbre %zu noeuds %.1f s\n",N.size(),sec());
   for(int g=0;g<2;g++){int s=SZ[g];ou[g].assign(s*(size_t)s,-1);for(int i=0;i<nt;i++){Tri&t=T[i];if(t.g!=g)continue;F a=t.u[0][0]*s,b=t.u[0][1]*s,x1=t.u[1][0]*s-a,y1=t.u[1][1]*s-b,x2=t.u[2][0]*s-a,y2=t.u[2][1]*s-b,e=x1*y2-x2*y1;if(fabsf(e)<1e-9f)continue;int xa=max(0,(int)floorf(a+min(0.f,min(x1,x2))-.5f)),xb=min(s-1,(int)ceilf(a+max(0.f,max(x1,x2)))),ya=max(0,(int)floorf(b+min(0.f,min(y1,y2))-.5f)),yb=min(s-1,(int)ceilf(b+max(0.f,max(y1,y2))));
       for(int y=ya;y<=yb;y++)for(int x=xa;x<=xb;x++){F px=x+.5f-a,py=y+.5f-b,u=(px*y2-x2*py)/e,w=(x1*py-px*y1)/e;if(u<-.002f||w<-.002f||u+w>1.002f)continue;size_t k=y*(size_t)s+x;if(ou[g][k]>=0)continue;V n=nor(t.n[0]*(1-u-w)+t.n[1]*u+t.n[2]*w);ou[g][k]=X[g].size();X[g].push_back({t.p+t.e1*u+t.e2*w+t.ng*.004f,n,i});}}
-    fprintf(stderr,"groupe %d : %zu texels sur %d, %.1f s\n",g,X[g].size(),s*s,sec());D[g].assign(s*(size_t)s,{0,0,0});S[g]=I[g]=R[g]=D[g];}
+    fprintf(stderr,"groupe %d : %zu texels sur %d, %.1f s\n",g,X[g].size(),s*s,sec());D[g].assign(s*(size_t)s,{0,0,0});S[g]=I[g]=R[g]=W[g]=D[g];}
   long mur=0; for(int g=0;g<2;g++){int s=SZ[g];vector<int> inv_(X[g].size(),-1);
 #pragma omp parallel for schedule(static)
     for(long i=0;i<(long)s*s;i++)if(ou[g][i]>=0)inv_[ou[g][i]]=i;
@@ -56,9 +57,9 @@ int main(int c,char**v){auto t0=chrono::steady_clock::now();auto sec=[&]{return 
 #pragma omp parallel for schedule(dynamic,512) reduction(+:mur)
     for(size_t q=0;q<X[g].size();q++){Tx&x=X[g][q];int k=inv_[q];V a,b;V ng=T[x.t].ng;base(ng,a,b);int bad=0;for(int j=0;j<12;j++){F u=(j+.5f)/12,ph=j*2.39996f,rr=sqrtf(u);V d=a*(rr*cosf(ph))+b*(rr*sinf(ph))+ng*sqrtf(1-u);F t=3,bu,bv;int w=ray(x.p,d,t,bu,bv,false);if(w>=0&&dot(T[w].ng,d)>0&&!M[T[w].m].deux)bad++;}
       if(bad>=5&&!M[T[x.t].m].deux){ou[g][k]=-1;mur++;continue;}
-      V e{0,0,0};uint32_t sd=hs(k*2654435761u+g);for(auto&l:LR){V d=l.c-x.p;F l2=dot(d,d);F mx=max(max(l.p.x,l.p.y),l.p.z)/(F)(M_PI*M_PI);F R2=(l.w*l.w+l.d*l.d)*.25f;if(mx/max(.2f,l2-R2)<.0012f||d.y<=-.02f)continue;int nx=l2<60?4:2;F som=0;for(int j=0;j<nx*nx;j++){sd=hs(sd+j);V c=l.c+V{((j%nx+fr(sd))/nx-.5f)*l.w,0,((j/nx+fr(hs(sd)))/nx-.5f)*l.d};V z=c-x.p;F r2=dot(z,z),r1=sqrtf(r2),ca=dot(z,x.n)/r1,cb=z.y/r1;if(ca<=0||cb<=0||!vis(x.p,c))continue;som+=ca*cb/max(r2,.01f);}e=e+l.p*(som/(nx*nx)/(F)(M_PI*M_PI));}
-      for(auto&l:LP){V d=l.c-x.p;F l2=dot(d,d);F mx=max(max(l.p.x,l.p.y),l.p.z)/(F)(4*M_PI*M_PI);if(mx/l2<.0012f)continue;F som=0;int nn=mx/l2>.02f?6:3;for(int j=0;j<nn;j++){sd=hs(sd+j);F z=fr(sd)*2-1,ph=fr(hs(sd))*6.2832f,rr=sqrtf(1-z*z);V c=l.c+V{rr*cosf(ph),z,rr*sinf(ph)}*l.r;V w=c-x.p;F r2=dot(w,w),ca=dot(w,x.n)/sqrtf(r2);if(ca<=0||!vis(x.p,c))continue;som+=ca/max(r2,.01f);}e=e+l.p*(som/nn/(F)(4*M_PI*M_PI));}
-      D[g][k]=e;F cs=dot(x.n,SOL);if(cs>0){int n=0;for(int j=0;j<4;j++){sd=hs(sd+j);V d=nor(SOL+V{fr(sd)-.5f,fr(hs(sd))-.5f,fr(hs(sd+9))-.5f}*.02f);F t=300,u,w;if(ray(x.p,d,t,u,w,true)<0)n++;}S[g][k]=CS*(cs*n/4);}}
+      V e{0,0,0},wd{0,0,0};uint32_t sd=hs(k*2654435761u+g);for(auto&l:LR){V d=l.c-x.p;F l2=dot(d,d);F mx=max(max(l.p.x,l.p.y),l.p.z)/(F)(M_PI*M_PI);F R2=(l.w*l.w+l.d*l.d)*.25f;if(mx/max(.2f,l2-R2)<.0012f||d.y<=-.02f)continue;int nx=l2<60?4:2;F som=0;for(int j=0;j<nx*nx;j++){sd=hs(sd+j);V c=l.c+V{((j%nx+fr(sd))/nx-.5f)*l.w,0,((j/nx+fr(hs(sd)))/nx-.5f)*l.d};V z=c-x.p;F r2=dot(z,z),r1=sqrtf(r2),ca=dot(z,x.n)/r1,cb=z.y/r1;if(ca<=0||cb<=0||!vis(x.p,c))continue;F co=ca*cb/max(r2,.01f);som+=co;wd=wd+z*(co/r1*lu(l.p)/(nx*nx)/(F)(M_PI*M_PI));}e=e+l.p*(som/(nx*nx)/(F)(M_PI*M_PI));}
+      for(auto&l:LP){V d=l.c-x.p;F l2=dot(d,d);F mx=max(max(l.p.x,l.p.y),l.p.z)/(F)(4*M_PI*M_PI);if(mx/l2<.0012f)continue;F som=0;int nn=mx/l2>.02f?6:3;for(int j=0;j<nn;j++){sd=hs(sd+j);F z=fr(sd)*2-1,ph=fr(hs(sd))*6.2832f,rr=sqrtf(1-z*z);V c=l.c+V{rr*cosf(ph),z,rr*sinf(ph)}*l.r;V w=c-x.p;F r2=dot(w,w),ca=dot(w,x.n)/sqrtf(r2);if(ca<=0||!vis(x.p,c))continue;F co=ca/max(r2,.01f);som+=co;wd=wd+w*(co/sqrtf(r2)*lu(l.p)/nn/(F)(4*M_PI*M_PI));}e=e+l.p*(som/nn/(F)(4*M_PI*M_PI));}
+      D[g][k]=e;W[g][k]=wd;F cs=dot(x.n,SOL);if(cs>0){int n=0;for(int j=0;j<4;j++){sd=hs(sd+j);V d=nor(SOL+V{fr(sd)-.5f,fr(hs(sd))-.5f,fr(hs(sd+9))-.5f}*.02f);F t=300,u,w;if(ray(x.p,d,t,u,w,true)<0)n++;}S[g][k]=CS*(cs*n/4);}}
     fprintf(stderr,"direct %d %.1f s\n",g,sec());}
   fprintf(stderr,"%ld texels cachés\n",mur);
   int IT=4;for(int it=0;it<=IT;it++){int nr=it==IT?RAY:16; for(int g=0;g<2;g++){int s=SZ[g];
@@ -66,10 +67,10 @@ int main(int c,char**v){auto t0=chrono::steady_clock::now();auto sec=[&]{return 
       for(long i=0;i<(long)s*s;i++)if(ou[g][i]>=0)R[g][i]=M[T[X[g][ou[g][i]].t].m].a*(D[g][i]+S[g][i]+I[g][i]);remplit(R[g],g,2);}
     for(int g=0;g<2;g++){int s=SZ[g];
 #pragma omp parallel for schedule(dynamic,2048)
-      for(long k=0;k<(long)s*s;k++){int q=ou[g][k];if(q<0)continue; if(it<IT&&((k/s+k%s)&1))continue; Tx&x=X[g][q];V a,b;base(x.n,a,b);uint32_t sd=hs(k*747796405u+it*77+g);F r1=fr(sd),r2=fr(hs(sd));V ng=T[x.t].ng,e{0,0,0};int n=0;for(int j=0;j<nr;j++){F u=(j+r1)/nr,ph=6.2831853f*fmodf(j*.61803399f+r2,1.f),rr=sqrtf(u);V d=a*(rr*cosf(ph))+b*(rr*sinf(ph))+x.n*sqrtf(max(0.f,1-u));if(dot(d,ng)<=0)continue;n++;F t=300,bu=0,bv=0;int w=ray(x.p,d,t,bu,bv,false);if(w<0){e=e+ciel(d);continue;}Tri&z=T[w];if(z.g<0)continue;if(dot(z.ng,d)>0&&!M[z.m].deux)continue;int S_=SZ[z.g],X_=min(S_-1,max(0,(int)((z.u[0][0]*(1-bu-bv)+z.u[1][0]*bu+z.u[2][0]*bv)*S_))),Y_=min(S_-1,max(0,(int)((z.u[0][1]*(1-bu-bv)+z.u[1][1]*bu+z.u[2][1]*bv)*S_)));e=e+R[z.g][Y_*(size_t)S_+X_];}if(n)I[g][k]=e*(1.f/n);}
+      for(long k=0;k<(long)s*s;k++){int q=ou[g][k];if(q<0)continue; if(it<IT&&((k/s+k%s)&1))continue; Tx&x=X[g][q];V a,b;base(x.n,a,b);uint32_t sd=hs(k*747796405u+it*77+g);V wd{0,0,0};V e_{0,0,0};auto aj=[&](V c,V d){e_=e_+c;if(it==IT)wd=wd+d*lu(c);};F r1=fr(sd),r2=fr(hs(sd));V ng=T[x.t].ng;int n=0;for(int j=0;j<nr;j++){F u=(j+r1)/nr,ph=6.2831853f*fmodf(j*.61803399f+r2,1.f),rr=sqrtf(u);V d=a*(rr*cosf(ph))+b*(rr*sinf(ph))+x.n*sqrtf(max(0.f,1-u));if(dot(d,ng)<=0)continue;n++;F t=300,bu=0,bv=0;int w=ray(x.p,d,t,bu,bv,false);if(w<0){aj(ciel(d),d);continue;}Tri&z=T[w];if(z.g<0)continue;if(dot(z.ng,d)>0&&!M[z.m].deux)continue;int S_=SZ[z.g],X_=min(S_-1,max(0,(int)((z.u[0][0]*(1-bu-bv)+z.u[1][0]*bu+z.u[2][0]*bv)*S_))),Y_=min(S_-1,max(0,(int)((z.u[0][1]*(1-bu-bv)+z.u[1][1]*bu+z.u[2][1]*bv)*S_)));aj(R[z.g][Y_*(size_t)S_+X_],d);}if(n){I[g][k]=e_*(1.f/n);if(it==IT)W[g][k]=W[g][k]+wd*(1.f/n);}}
       if(it<IT){
 #pragma omp parallel for schedule(static)
         for(long k=0;k<(long)s*s;k++){if(ou[g][k]<0||!((k/s+k%s)&1))continue;V a{0,0,0};int n=0;for(long z:{k-1,k+1,k-s,k+s})if(z>=0&&z<(long)s*s&&ou[g][z]>=0){a=a+I[g][z];n++;}if(n)I[g][k]=a*(1.f/n);}}}
     fprintf(stderr,"rebond %d %.1f s\n",it+1,sec());}
-  for(int g=0;g<2;g++){remplit(D[g],g,5);remplit(I[g],g,5);char n[300];snprintf(n,300,"%s%d.bin",v[2],g);f=fopen(n,"wb");fwrite(D[g].data(),12,D[g].size(),f);fwrite(I[g].data(),12,I[g].size(),f);fclose(f);}
+  for(int g=0;g<2;g++){remplit(D[g],g,5);remplit(I[g],g,5);remplit(W[g],g,5);char n[300];snprintf(n,300,"%s%d.bin",v[2],g);f=fopen(n,"wb");fwrite(D[g].data(),12,D[g].size(),f);fwrite(I[g].data(),12,I[g].size(),f);fwrite(W[g].data(),12,W[g].size(),f);fclose(f);}
   fprintf(stderr,"fini %.1f s\n",sec());}

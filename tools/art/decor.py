@@ -9,7 +9,7 @@ SZ,SPP=int(sys.argv[1]),int(sys.argv[2]); ONLY=[int(sys.argv[3])] if len(sys.arg
 M=json.load(open('/tmp/map.json')); O='assets/decor/'; K=4.0
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
 TX={'marbre':('marbre',2),'moquette':('moquette',2),'tapis':('tapis',1.6),'technique':('granit',2),'beton':('beton',4),'granit':('granit',2),'granit_mur':('granit',2),'coffre_sol':('coffre_sol',2),
- 'pierre':('pierre',2.4),'platre':('platre',4),'boiserie':('boiserie',1.1),'comptoir':('bois',1.6),'plateau':('marbre_noir',2.5),'colonne':('marbre_mur',3),'cuir':('cuir',1),'metal':('metal',1.6),'blinde':('blinde',2),
+ 'pierre':('pierre',2.4),'platre':('platre',4),'boiserie':('boiserie',1.1),'comptoir':('bois',1.6),'plateau':('marbre_noir',2.5),'colonne':('marbre_mur',3),'cuir':('cuir',.5),'metal':('metal',1.6),'blinde':('blinde',2),
  'laiton':('laiton',1),'plafond':('plafond',3),'plafond_hall':('plafond',3),'beton_plafond':('beton',4),'beton_mur':('beton',4),'brique':('brique',2.2),'asphalte':('asphalte',4),'marbre_mur':('marbre_mur',3),
  'immeuble':('immeuble',18),'lampe':(None,1,(1,1,1)),'noir':(None,1,(.03,.03,.035)),'bande':(None,1,(.75,.72,.66)),'jaune':(None,1,(.8,.5,.04)),'bleu':(None,1,(.02,.035,.11)),'rideau':('rideau',2),
  'livres':('livres',1),'tableaux':('tableaux',1),'cadran':('cadran',1),'rosace':('rosace',1),'etendard':('etendard',1),'feuille':('feuille',1),'danger':('danger',1.2),'ecrans':('ecrans',1),'eau':(None,1,(.01,.02,.03)),'rouge':(None,1,(.24,.012,.014)),'zinc':(None,1,(.13,.15,.17)),
@@ -245,7 +245,7 @@ def scene():
 if SPP:
     import subprocess; scene(); subprocess.run(['nice','-n','5','/tmp/lumiere','/tmp/scene.bin','/tmp/lumiere',str(SPP)],check=True); sys.path.insert(0,'tools/lib'); import pyoidn
     for g in(0,1):
-        a=np.fromfile(f'/tmp/lumiere{g}.bin',np.float32).reshape(2,TAILLE[g],TAILLE[g],3)[:,::-1]; d,i=(np.array(pyoidn.denoise(np.ascontiguousarray(x),filter_type='RTLightmap')) for x in a); a=np.maximum(0,d+i); print('lum',g,'moy',a.mean(),'max',a.max(),'p50',np.median(a),'p95',np.percentile(a,95)); np.save(f'/tmp/lum{g}.npy',a.astype(np.float16)); e=np.clip(a/K,0,1)**(1/2.2); Image.fromarray(np.uint8(e*255+.5)).save(f'{O}lum{g}.webp',quality=93)
+        a=np.fromfile(f'/tmp/lumiere{g}.bin',np.float32).reshape(3,TAILLE[g],TAILLE[g],3)[:,::-1]; w=a[2]/np.maximum(1e-5,(a[0]+a[1])@np.array([.3,.6,.1],np.float32))[...,None]; w=np.array(pyoidn.denoise(np.ascontiguousarray(np.clip(w*.5+.5,0,1)),filter_type='RT',hdr=False)); Image.fromarray(np.uint8(np.clip(w,0,1)*255+.5)).save(f'{O}dir{g}.webp',quality=92); d,i=(np.array(pyoidn.denoise(np.ascontiguousarray(x),filter_type='RTLightmap')) for x in a[:2]); a=np.maximum(0,d+i); print('lum',g,'moy',a.mean(),'max',a.max(),'p50',np.median(a),'p95',np.percentile(a,95)); np.save(f'/tmp/lum{g}.npy',a.astype(np.float16)); e=np.clip(a/K,0,1)**(1/2.2); Image.fromarray(np.uint8(e*255+.5)).save(f'{O}lum{g}.webp',quality=93)
 for m in list(mats.values()):
     for n in [n for n in m.node_tree.nodes if n.type in('TEX_IMAGE','UVMAP')]: m.node_tree.nodes.remove(n)
 for x in list(bpy.data.objects): x.select_set(x in objs)

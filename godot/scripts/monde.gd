@@ -10,6 +10,8 @@ var P := {}
 var foule := 0
 var temps := 0.0
 var lum := 1.0
+var lum_max := 1.0
+var expo := 1.0
 var ouv := PackedFloat32Array()
 var portes := {}
 var piles: Array
@@ -89,11 +91,14 @@ func _ready() -> void:
 	rails = Node3D.new(); add_child(rails)
 	for x in [5.6, 6.4]: var m := MeshInstance3D.new(); var q := BoxMesh.new(); q.size = Vector3(0.06, 0.05, 9); var a := StandardMaterial3D.new(); a.albedo_color = Color(0.6, 0.63, 0.66); a.metallic = 1; a.roughness = 0.4; q.material = a; m.mesh = q; m.position = Vector3(x, -4.97, -1); m.layers = 2; rails.add_child(m)
 	# grand rideau des vitrines
-	rideau = MeshInstance3D.new(); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var N := 260
+	rideau = MeshInstance3D.new(); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var N := 900; var H := 9
 	for i in N + 1:
-		for y in 2: var u := float(i) / N; st.set_uv(Vector2(u * 9, (1 - y) * 2)); st.set_normal(Vector3(-cos(u * 330) * 0.6, 0, -1).normalized()); st.add_vertex(Vector3(-13 + 26 * u, 5.7 * y, 19.62 + 0.05 * sin(u * 330)))
-	for i in N: for q in [0, 1, 2, 2, 1, 3]: st.add_index(i * 2 + q)
-	rideau.mesh = st.commit(); var rm := StandardMaterial3D.new(); rm.albedo_texture = load("res://assets/tex/rideau.webp"); rm.albedo_color = Color(0.75, 0.3, 0.3); rm.roughness = 1; rm.cull_mode = BaseMaterial3D.CULL_DISABLED; rideau.material_override = rm; rideau.layers = 2; rideau.visible = false; add_child(rideau)
+		for y in H + 1:
+			var u := float(i) / N; var v := float(y) / H; var a := u * 300 + sin(u * 41) * 1.6 + sin(v * 3 + u * 60) * 0.25; var k := 0.075 + 0.045 * (1 - v)
+			st.set_uv(Vector2(u, v)); st.set_normal(Vector3(cos(a) * k * 300 / 26.0, 0, -1).normalized()); st.add_vertex(Vector3(-13 + 26 * u, 5.7 * v, 19.55 + k * sin(a)))
+	for i in N:
+		for y in H: var q := i * (H + 1) + y; for z in [q, q + 1, q + H + 1, q + H + 1, q + 1, q + H + 2]: st.add_index(z)
+	rideau.mesh = st.commit(); var rm := StandardMaterial3D.new(); rm.albedo_color = Color(0.40, 0.035, 0.05); rm.roughness = 0.78; rm.metallic_specular = 0.25; rm.rim_enabled = true; rm.rim = 0.55; rm.rim_tint = 0.9; rm.cull_mode = BaseMaterial3D.CULL_DISABLED; rideau.material_override = rm; rideau.layers = 2; rideau.visible = false; add_child(rideau)
 	# la rue : police, ambulance, barrières, hélicoptère
 	rue = Node3D.new(); add_child(rue); rue.visible = false
 	for q in [["police", -7, 33, 0.5], ["police", 5, 32, -0.6], ["police", 14, 36, 2.6], ["suv", -16, 35, 1.2], ["ambulance", -24, 43, 0.2], ["police", 0, 47, 1.7]]:
@@ -182,7 +187,8 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 	_perceuses(dt, c); _butin(dt); _rue(dt, c)
 	for q in traits_: if q[1] > 0: q[1] -= dt; q[0].visible = q[1] > 0
 	eclair.light_energy *= exp(-dt * 34); feu.pas(dt); fumee.pas(dt); secousse = maxf(0, secousse - dt * 1.6)
-	var L := 1.0 if S.courant >= 1 else 0.32; lum += (L - lum) * minf(1, dt * 6); RenderingServer.global_shader_parameter_set("courant", lum * randf_range(0.9, 1.0) if lum < 0.95 else lum)
+	var zl: String = Carte.zone(c).l; var ex: float = {"hall": 0.86, "rue": 1.0, "coffre": 1.15, "tunnel": 1.3}.get(zl, 1.3); decor.env.tonemap_exposure += (ex * expo - decor.env.tonemap_exposure) * minf(1, dt * 1.6)
+	var L := lum_max if S.courant >= 1 else 0.32 * lum_max; lum += (L - lum) * minf(1, dt * 6); RenderingServer.global_shader_parameter_set("courant", lum * randf_range(0.9, 1.0) if S.courant < 1 else lum)
 
 func _perceuses(dt: float, c: Vector3) -> void:
 	var pres := 1e9

@@ -1,0 +1,38 @@
+Une fiction. Valmère, sa banque et ses habitants n’existent pas.
+
+MODÈLES 3D (allégés pour le jeu)
+•  FPS AK-74m animations, par Cransh : AK-74M (fusil : creationwasteland, bras : DJMaesen). CC BY 4.0
+•  M4 - FPS Weapon Animations Pack (v.1), par barcodegames : Colt M4A1. CC BY 4.0
+•  Scorpion | First Person Animations (2026 Remake), par 1Matzh : CZ Scorpion Evo 3 (arme : AlexFinsher, bras : Blue-Spirit). CC BY 4.0
+•  FPS Character Animation Pack Saps-12, par Cristian David Duque Camacho (DuqueCD7) : Franchi SPAS-12. CC BY 4.0
+•  FPS pistol animations, par Cransh : Springfield XD (pistolet : raimeiyonke, bras : DJMaesen). CC BY 4.0
+•  Generic civil service vehicles pack, par Comrade1280 : ambulance. CC BY 4.0
+•  Filing Cabinet - 6MB, par Mehdi Shahsavan : armoires. CC BY 4.0
+•  Server Rack, par Spellkaze : baies de serveurs. CC BY 4.0
+•  Cash Register, par bretzel44 : caisses enregistreuses. CC BY 4.0
+•  Metal School Lockers, par Zixel : casiers. CC BY 4.0
+•  Office Chair Modern, par thethieme : chaises de bureau. CC BY 4.0
+•  Desktop Computer, par Tyler P Halterman : ordinateurs. CC BY 4.0
+•  Generic civil service vehicles pack, par Comrade1280 : voiture de police. CC BY 4.0
+•  Generic passenger car pack, par Comrade1280 : 4x4. CC BY 4.0
+
+PERSONNAGES ET ANIMATIONS
+Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox
+
+MATIÈRES
+béton, brique, métal, tôle et rideau de fer : Poly Haven (CC0), https://polyhaven.com. Les autres (marbre, bois, cuir, tapis, tableaux…) sont dessinées par le jeu.
+
+VOIX
+synthèse vocale Piper avec sherpa-onnx. Voix « siwis » (corpus SIWIS, CC BY 4.0) et « upmc » Jessica et Pierre (CC BY-SA 4.0), retravaillées. Les répliques enregistrées avec « upmc » sont partagées sous CC BY-SA 4.0.
+
+POLICES
+Bodoni Moda et Barlow Semi Condensed (SIL Open Font License)
+
+MOTEUR
+Godot Engine 4.8 (licence MIT), https://godotengine.org
+
+OUTILS
+Blender, Intel Open Image Denoise
+
+MUSIQUE, BRUITAGES, DÉCOR, ÉCLAIRAGE, SCÉNARIO
+originaux, faits pour ce jeu

@@ -16,6 +16,7 @@ const LUMINEUX := {"lampe": Color(3.4, 3.1, 2.7), "globe": Color(4.6, 3.0, 1.5),
 var env: Environment
 var soleil: DirectionalLight3D
 var objets := {}       # nom -> Array de [Mesh, Transform3D]
+var dirs: Array = []
 static var blanc: ImageTexture
 
 func _ready() -> void:
@@ -30,7 +31,7 @@ func _tex(n: String) -> Texture2D:
 
 func _banque() -> void:
 	var s: Node3D = load("res://assets/decor/banque.glb").instantiate(); s.name = "Banque"; add_child(s)
-	var lum := [load("res://assets/decor/lum0.webp"), load("res://assets/decor/lum1.webp")]
+	var lum := [load("res://assets/decor/lum0.webp"), load("res://assets/decor/lum1.webp")]; dirs = [load("res://assets/decor/dir0.webp"), load("res://assets/decor/dir1.webp")]
 	for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 		var g := 1 if mi.name.begins_with("g1") else 0
 		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.layers = 1
@@ -42,14 +43,14 @@ func _banque() -> void:
 				continue
 			if n == "verre_perle":
 				var c := StandardMaterial3D.new(); c.albedo_color = Color(0.95, 0.93, 0.9); c.metallic = 1.0; c.roughness = 0.06; c.emission_enabled = true; c.emission = Color(1, 0.8, 0.55); c.emission_energy_multiplier = 0.35; mi.set_surface_override_material(k, c); continue
-			mi.set_surface_override_material(k, matiere(n, lum[g]))
+			mi.set_surface_override_material(k, matiere(n, lum[g], dirs[g]))
 
-func matiere(n: String, lum: Texture2D) -> ShaderMaterial:
+func matiere(n: String, lum: Texture2D, dir: Texture2D) -> ShaderMaterial:
 	var q: Array = M.get(n, M["platre"]); var m := ShaderMaterial.new(); m.shader = load("res://shaders/decor2f.gdshader" if n in ["feuille", "vert", "etendard"] else "res://shaders/decor.gdshader")
 	m.set_shader_parameter("matiere", _tex(q[0]) if q[0] else blanc)
 	if q[1] > 0.0 and q[0] in RELIEFS: m.set_shader_parameter("relief", _tex(q[0] + "_n")); m.set_shader_parameter("relief_k", q[1])
 	m.set_shader_parameter("rugo", _tex(q[0] + "_r") if q[0] in RUGO else blanc)
-	m.set_shader_parameter("lumiere", lum); m.set_shader_parameter("rugosite", q[2]); m.set_shader_parameter("metal", q[3]); m.set_shader_parameter("brillant", q[4])
+	m.set_shader_parameter("lumiere", lum); m.set_shader_parameter("direction", dir); m.set_shader_parameter("rugosite", q[2]); m.set_shader_parameter("metal", q[3]); m.set_shader_parameter("brillant", q[4])
 	if q.size() > 5: m.set_shader_parameter("teinte", q[5])
 	if n == "immeuble": m.set_shader_parameter("fenetres", 0.5)
 	if n in ["feuille", "buis"]: m.set_shader_parameter("translucide", 0.35)

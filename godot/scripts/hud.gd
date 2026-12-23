@@ -30,8 +30,11 @@ var affiche := true
 static func polices() -> void:
 	if T1: return
 	T1 = load("res://assets/polices/bodoni-moda-latin-500-normal.woff2"); T2 = load("res://assets/polices/barlow-semi-condensed-latin-600-normal.woff2"); T3 = load("res://assets/polices/barlow-semi-condensed-latin-500-normal.woff2"); T4 = load("res://assets/polices/bodoni-moda-latin-500-italic.woff2")
-func _ready() -> void: polices(); set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
+func _ready() -> void: polices(); set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
 func brancher(b: Braquage) -> void: s = b; S = b.S; dit = {}; infos.clear(); b.evt.connect(_evt)
+static var voile: Texture2D
+static func _voile() -> Texture2D:
+	var g := Gradient.new(); g.set_color(0, Color.WHITE); g.set_color(1, Color(1, 1, 1, 0)); g.add_point(0.35, Color(1, 1, 1, 0.82)); g.add_point(0.7, Color(1, 1, 1, 0.28)); var t := GradientTexture2D.new(); t.gradient = g; t.width = 256; t.height = 256; t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(0.5, 0.5); t.fill_to = Vector2(1, 0.5); return t
 static func mmss(x: float) -> String: var n := maxi(0, ceili(x)); return "%d:%02d" % [n / 60, n % 60]
 
 func _evt(n: String, d: Variant) -> void:
@@ -65,6 +68,11 @@ func _bloc(x: float, y: float, w: float, h: float, al := 1.0) -> void: draw_rect
 func _draw() -> void:
 	if not s or not affiche or S.fin != null: return
 	var W := size.x; var H := size.y; var p: Dictionary = S.pl; var M := 48.0
+	# voiles sombres derrière les textes, pour les lire même devant le marbre blanc
+	if not voile: voile = Hud._voile()
+	draw_texture_rect(voile, Rect2(-420, -330, 1240, 860), false, Color(0, 0, 0, 0.62)); draw_texture_rect(voile, Rect2(W / 2 - 330, -190, 660, 400), false, Color(0, 0, 0, 0.55))
+	if S.masque: draw_texture_rect(voile, Rect2(W - 700, -300, 1100, 900), false, Color(0, 0, 0, 0.6)); draw_texture_rect(voile, Rect2(-420, H - 330, 1240, 640), false, Color(0, 0, 0, 0.62))
+	draw_texture_rect(voile, Rect2(W - 620, H - 300, 940, 560), false, Color(0, 0, 0, 0.6))
 	# vignette rouge des blessures
 	var bl := clampf((1 - p.hp / 100.0) * 0.75 + coup * 0.35, 0, 0.9)
 	if bl > 0.02: for i in 14: var e := i * 9.0; draw_rect(Rect2(e, e, W - 2 * e, H - 2 * e), Color(0.45, 0.02, 0.02, bl * (1 - i / 14.0) * 0.5), false, 10)
@@ -125,7 +133,7 @@ func _draw() -> void:
 		elif not j.vise: draw_circle(c, 2.6, Color(1, 1, 1, 0.8))
 	if touche_ > 0: var cc := Color(1, 0.3, 0.2, touche_) if touche_k == "tete" else Color(1, 1, 1, touche_); for qq: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + qq * 9, c + qq * 18, cc, 3)
 	if act != null and S.dlg == null:
-		var w: float = T2.get_string_size(act.txt, 0, -1, 24).x + 74; var x := W / 2 - w / 2; y = H * 0.62; _bloc(x, y, w, 46); draw_rect(Rect2(x, y, w * tenu, 46), Color(OR, 0.35)); draw_rect(Rect2(x + 10, y + 9, 28, 28), IVOIRE, true); _tx(T2, x + 24, y + 31, "E", 23, Color("10131f"), 1, -1, false); _tx(T2, x + 52, y + 31, act.txt, 24, IVOIRE, 0, -1, false)
+		var w: float = T2.get_string_size(act.txt, 0, -1, 24).x + 74; var x := W / 2 - w / 2; y = H * 0.62; _bloc(x, y, w, 46); draw_rect(Rect2(x, y, w * tenu, 46), Color(OR, 0.35)); draw_rect(Rect2(x + 10, y + 9, 28, 28), IVOIRE, true); _tx(T2, x + 24, y + 31, act.get("k", "E"), 23, Color("10131f"), 1, -1, false); _tx(T2, x + 52, y + 31, act.txt, 24, IVOIRE, 0, -1, false)
 	if p.down > 0: _tx(T1, W / 2, H * 0.44, "À terre", 66, ROUGE, 1); _tx(T3, W / 2, H * 0.44 + 42, "Un équipier arrive. Tiens encore %d s." % ceili(p.down), 26, IVOIRE, 1)
 	if S.sniper > 0.3: _tx(T2, W / 2, H * 0.36, "SNIPER : quitte la fenêtre", 30, ROUGE.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 20)), 1)
 	for r in reperes:
@@ -133,7 +141,7 @@ func _draw() -> void:
 		var q := j.cam.unproject_position(v); q = q.clamp(Vector2(40, 120), Vector2(W - 40, H - 200)); var cc: Color = r.c; draw_colored_polygon([q + Vector2(0, -8), q + Vector2(7, 0), q + Vector2(0, 8), q + Vector2(-7, 0)], cc); _tx(T2, q.x, q.y - 16, r.t, 18, cc, 1); _tx(T3, q.x, q.y + 26, "%d m" % roundi(r.d), 16, Color(cc, 0.8), 1)
 	# messages, paroles
 	y = H * 0.30
-	for i in infos: var o: float = minf(1, i.l); _tx(T2, M, y, i.txt, 21, Color({"ok": Color("bfe3c0"), "bad": ROUGE}.get(i.cl, IVOIRE), o)); y += 30
+	for i in infos: var o: float = minf(1, i.l); _tx(T2, M, y, i.txt, 21, Color({"ok": Color("bfe3c0"), "bad": ROUGE, "aide": OR}.get(i.cl, IVOIRE), o)); y += 30
 	if dit and S.dlg == null:
 		var o: float = minf(1, dit.l * 2); var lg := 1000.0; var ts := T3.get_multiline_string_size(dit.txt, HORIZONTAL_ALIGNMENT_CENTER, lg, 27); y = H - M - ts.y - 30; _bloc(W / 2 - minf(lg, ts.x) / 2 - 26, y - 38, minf(lg, ts.x) + 52, ts.y + 58, o * 0.8); _tx(T4, W / 2, y, dit.who, 25, Color(OR, o), 1); draw_multiline_string(T3, Vector2(W / 2 - lg / 2, y + 32), dit.txt, HORIZONTAL_ALIGNMENT_CENTER, lg, 27, -1, Color(IVOIRE, o))
 	if S.dlg != null: _dialogue(W, H)

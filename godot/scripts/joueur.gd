@@ -28,6 +28,7 @@ var cur: Dictionary = {}
 var y := 0.0
 var haut := 1.62
 var bloc := 0.0
+var court_ := false
 var fov := 78.0
 var vy := 0.0
 var pas_ := 0.0
@@ -82,7 +83,7 @@ func regarder(rel: Vector2) -> void:
 
 func bouger(dt: float, lent: float) -> void:
 	var v := Vector2.ZERO; var court := false
-	if pl.down <= 0 and bloc <= 0: v = bouge.limit_length(1); court = Input.is_physical_key_pressed(KEY_SHIFT) and v.y > 0.3 and not vise and pl.sac <= 0 and not pl.crouch
+	if pl.down <= 0 and bloc <= 0: v = bouge.limit_length(1); court = court_ and v.y > 0.3 and not vise and pl.sac <= 0 and not pl.crouch
 	var vm := (1.9 if pl.crouch else (2.2 if vise else (5.4 if court else 3.4))) * (0.72 if pl.sac > 0 else 1.0); var f := Vector3(sin(lacet), 0, cos(lacet)); var r := Vector3(-f.z, 0, f.x); var d := (f * v.y + r * v.x) * vm
 	velocity = velocity.lerp(d, 1 - exp(-dt * (11 if v else 14))); velocity.y = 0
 	if lent < 1: velocity *= lent
