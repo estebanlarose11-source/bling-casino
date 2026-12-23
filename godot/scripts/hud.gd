@@ -104,7 +104,7 @@ func _draw() -> void:
 				"down": tt = "À TERRE  %d" % ceili(c.bleed); cc = ROUGE.lerp(Color.WHITE, 0.4 + 0.4 * sin(t * 9))
 				"capture": tt = "Capturé"; cc = Color(IVOIRE, 0.4)
 				"mort": tt = "Mort"; cc = Color(IVOIRE, 0.4)
-			_tx(T2, W - M, y, c.n, 21, cc, 2); _tx(T3, W - M - 118, y, tt, 18, Color(cc, cc.a * 0.75), 2)
+			_tx(T2, W - M, y, c.n, 21, cc, 2); _tx(T3, W - M - 138, y, tt, 18, Color(cc, cc.a * 0.75), 2)
 			if c.st == "ok" and c.fat > 60: draw_circle(Vector2(W - M + 12, y - 7), 4, OR)
 			y += 27
 		y += 16

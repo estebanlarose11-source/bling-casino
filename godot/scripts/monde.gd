@@ -95,7 +95,7 @@ func _ready() -> void:
 	for i in N + 1:
 		for y in H + 1:
 			var u := float(i) / N; var v := float(y) / H; var a := u * 300 + sin(u * 41) * 1.6 + sin(v * 3 + u * 60) * 0.25; var k := 0.075 + 0.045 * (1 - v)
-			st.set_uv(Vector2(u, v)); st.set_normal(Vector3(cos(a) * k * 300 / 26.0, 0, -1).normalized()); st.add_vertex(Vector3(-13 + 26 * u, 5.7 * v, 19.55 + k * sin(a)))
+			st.set_uv(Vector2(u, v)); st.set_normal(Vector3(cos(a) * k * 300 / 26.0, 0, -1).normalized()); st.add_vertex(Vector3(-13 + 26 * u, 5.7 * v, 18.15 + k * sin(a)))
 	for i in N:
 		for y in H: var q := i * (H + 1) + y; for z in [q, q + 1, q + H + 1, q + H + 1, q + 1, q + H + 2]: st.add_index(z)
 	rideau.mesh = st.commit(); var rm := StandardMaterial3D.new(); rm.albedo_color = Color(0.40, 0.035, 0.05); rm.roughness = 0.78; rm.metallic_specular = 0.25; rm.rim_enabled = true; rm.rim = 0.55; rm.rim_tint = 0.9; rm.cull_mode = BaseMaterial3D.CULL_DISABLED; rideau.material_override = rm; rideau.layers = 2; rideau.visible = false; add_child(rideau)
@@ -187,7 +187,7 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 	_perceuses(dt, c); _butin(dt); _rue(dt, c)
 	for q in traits_: if q[1] > 0: q[1] -= dt; q[0].visible = q[1] > 0
 	eclair.light_energy *= exp(-dt * 34); feu.pas(dt); fumee.pas(dt); secousse = maxf(0, secousse - dt * 1.6)
-	var zl: String = Carte.zone(c).l; var ex: float = {"hall": 0.86, "rue": 1.0, "coffre": 1.15, "tunnel": 1.3}.get(zl, 1.3); decor.env.tonemap_exposure += (ex * expo - decor.env.tonemap_exposure) * minf(1, dt * 1.6)
+	var zl: String = Carte.zone(c).l; var ex: float = {"hall": 0.86, "rue": 1.0, "coffre": 1.6, "tunnel": 1.3}.get(zl, 1.3); decor.env.tonemap_exposure += (ex * expo - decor.env.tonemap_exposure) * minf(1, dt * 1.6)
 	var L := lum_max if S.courant >= 1 else 0.32 * lum_max; lum += (L - lum) * minf(1, dt * 6); RenderingServer.global_shader_parameter_set("courant", lum * randf_range(0.9, 1.0) if S.courant < 1 else lum)
 
 func _perceuses(dt: float, c: Vector3) -> void:
@@ -251,6 +251,7 @@ func trace(a: Vector3, b: Vector3) -> void:
 	var m: MeshInstance3D = traits_[it][0]; m.look_at_from_position((a + b) / 2, b, Vector3.UP if absf((b - a).normalized().y) < 0.99 else Vector3.RIGHT); m.scale = Vector3(1, 1, l); m.visible = true; traits_[it][1] = 0.06
 func eclat(p: Vector3, e := 6.0) -> void: eclair.position = p; eclair.light_energy = e; feu.add(p, Vector3.ZERO, 0.05, 0.42, Color(5, 3, 1.2))
 func impact(p: Vector3, n: Vector3) -> void:
+	if n.length_squared() < 0.5: return
 	etincelles(p, 5, 1.6, n.x, n.z); bouffee(p + n * 0.05, 2, 0.2, 0.7, 0.25); var u := Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT; impacts.set_instance_transform(ii % 120, Transform3D(Basis.looking_at(-n, u), p + n * 0.006)); ii += 1; impacts.visible_instance_count = mini(120, ii)
 func tir(d: Dictionary) -> void:
 	var a: Dictionary = d.a; var b: Dictionary = d.b; var p := Vector3(a.x, a.y, a.z)

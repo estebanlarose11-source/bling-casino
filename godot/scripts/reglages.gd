@@ -34,8 +34,8 @@ func garder() -> void:
 
 func appliquer(env: Environment, soleil: DirectionalLight3D, vp: Viewport) -> void:
 	var p := q()
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if p.ech < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR; vp.scaling_3d_scale = p.ech
-	vp.msaa_3d = p.msaa; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p.ech >= 1.0 else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2; vp.scaling_3d_scale = p.ech   # à 100 %, FSR2 sert seulement de lissage
+	vp.msaa_3d = Viewport.MSAA_DISABLED; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	RenderingServer.directional_shadow_atlas_set_size(p.omb, true)
 	RenderingServer.environment_set_ssao_quality(clampi(p.ssao, 0, 3), p.ssao < 3, 0.5, 2, 50, 300)
 	env.ssao_enabled = p.ssao > 0; env.ssr_enabled = p.ssr; env.volumetric_fog_enabled = p.fog; env.ssil_enabled = p.ssil; env.ssil_intensity = 0.5

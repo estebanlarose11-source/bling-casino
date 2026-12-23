@@ -99,10 +99,10 @@ for i in range(5):
 done('pile')
 # ── masque d'opéra (visage vers -y) : coque de porcelaine, fêlure et dorures
 def masque(n,larme):
-    N,K=30,34; b=bmesh.new(); V={}
+    N,K=60,72; b=bmesh.new(); V={}
     for i in range(N+1):
         for j in range(K+1):
-            u=(i/N-.5)*2; v=(j/K-.5)*2; w=.082*(1-.34*max(0,-v)**1.8-.10*max(0,v)**3); x=u*w; z=v*.118
+            u=(i/N-.5)*2; v=(j/K-.5)*2; w=.082*(1-.34*max(0,-v)**1.8-.50*max(0,v)**3.4); x=u*w; z=v*.118
             y=-.085*math.sqrt(max(0,1-(u*.93)**2))*(1-.16*abs(v)**3)
             ex=(abs(x)-.031)/.019; ez=(z-.022-(.006 if x>0 else 0))/.0105; eye=ex*ex+ez*ez
             y-=.030*math.exp(-((x/.0115)**2))*math.exp(-(((z+.018)/.030)**2)); y-=.007*math.exp(-((abs(x)-.031)/.022)**2)*math.exp(-((z-.046)/.010)**2); y+=.013*math.exp(-eye*.6)
@@ -112,10 +112,13 @@ def masque(n,larme):
     for i in range(N):
         for j in range(K):
             q=[V[i,j],V[i+1,j],V[i+1,j+1],V[i,j+1]]
-            if sum(t[1]<1 for t in q)>=3: ey.append([t[0].co.copy() for t in q]); continue
+            if sum(t[1]<1.05 for t in q)>=2: ey.append([t[0].co.copy() for t in q]); continue
             b.faces.new([t[0] for t in q])
+    b.verts.ensure_lookup_table(); bord={v for g in b.edges if len(g.link_faces)==1 for v in g.verts if abs(v.co.z-.022)<.022 and .008<abs(v.co.x)<.056}
+    for v in bord:      # contour des yeux bien net : les points du bord glissent sur l'ovale
+        cx=.031 if v.co.x>0 else -.031; cz=.022+(.006 if v.co.x>0 else 0); a=math.atan2((v.co.z-cz)/.0105,(v.co.x-cx)/.019); v.co.x=cx+.0185*math.cos(a); v.co.z=cz+.0100*math.sin(a)*(1+.25*math.cos(a)*(1 if cx>0 else -1))
     b.normal_update(); add(b,'porcelaine'); e=bmesh.new()
-    for q in ey: e.faces.new([e.verts.new(c+Vector((0,.008,0))) for c in q])
+    for q in ey: e.faces.new([e.verts.new(c+Vector((0,.006,0))) for c in q])
     add(e,'fente')
     def trait(P,r,m):
         for p,q in zip(P,P[1:]):
@@ -124,12 +127,49 @@ def masque(n,larme):
             a=Vector((p[0],surf(*p)-.0015-(p[2] if len(p)>2 else 0),p[1])) if 0 else Vector((p[0],surf(p[0],p[1])-.002,p[1])); c=Vector((q[0],surf(q[0],q[1])-.002,q[1])); d=c-a; o=cy(m,r,d.length*1.1,0,0,0,'z',6); o.location=(a+c)/2; o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
     trait([(.012,.112),(.022,.092),(.015,.078),(.03,.062),(.052,.058),(.062,.04)],.0011,'dorure'); trait([(.03,.062),(.036,.045)],.0009,'dorure'); trait([(-.05,.10),(-.044,.085),(-.056,.07)],.0009,'fente')
     if larme: trait([(-.031,.004),(-.033,-.02),(-.030,-.045),(-.034,-.06)],.0022,'dorure')
-    cu('noir',.178,.012,.016,0,.004,.03,.004); done(n)
+    done(n)
 masque('masque',False); masque('masque2',True)
-# cagoule/capuche de la Troupe : enveloppe la tête
-b=bmesh.new(); bmesh.ops.create_uvsphere(b,u_segments=22,v_segments=14,radius=.125)
-for v in b.verts: v.co.z*=1.12; v.co.x*=.86; v.co.y=v.co.y*1.0+.012
-bmesh.ops.delete(b,geom=[v for v in b.verts if v.co.y<-.085],context='VERTS'); add(b,'peinture'); done('capuche')
+# capuche de la Troupe : remplace la tête (celle du modèle est repliée). Origine = centre du masque, visage vers -y
+A['tissu']=mat('tissu',(.010,.016,.042),.95,0.); A['nuit']=mat('nuit',(.006,.006,.008),.95,0.)
+def capuche():
+    U,Vn=72,40; b=bmesh.new(); G=[]
+    def prof(t):      # t de 0 (sommet) à 1 (épaules) : hauteur, demi-largeur, avant, arrière
+        P=[(0,.166,.002,.002,.004),(.04,.164,.024,.022,.034),(.10,.156,.052,.046,.072),(.18,.138,.077,.068,.102),(.28,.108,.096,.080,.124),(.42,.055,.107,.084,.136),(.58,-.010,.105,.080,.132),(.70,-.066,.094,.074,.116),(.80,-.112,.080,.064,.096),(.88,-.146,.072,.058,.084),(.94,-.176,.072,.056,.080),(1,-.215,.078,.054,.078)]
+        for p,q in zip(P,P[1:]):
+            if t<=q[0]:
+                k=(t-p[0])/(q[0]-p[0]); k=k*k*(3-2*k) if 0 else k; return [p[i]+(q[i]-p[i])*k for i in range(1,5)]
+        return P[-1][1:]
+    for j in range(Vn+1):
+        t=j/Vn; z,w,av,ar=prof(t); L=[]
+        for i in range(U):
+            a=2*math.pi*i/U; c,s_=math.sin(a),-math.cos(a)          # a=0 : devant (-y)
+            pli=1+.022*math.sin(a*5+t*9)*min(1,t*2)+.016*math.sin(a*11-t*21)*t+.03*math.sin(t*46+math.sin(a*2)*2)*max(0,t-.72)*3
+            x=c*w*pli; y=.022+(s_*av if s_<0 else s_*ar)*pli; L.append(b.verts.new((x,y,z)))
+        G.append(L)
+    trou=lambda v:(v.co.x/.088)**2+((v.co.z-.002)/.122)**2<1 and v.co.y<.02
+    for j in range(Vn):
+        for i in range(U):
+            q=(G[j][i],G[j][(i+1)%U],G[j+1][(i+1)%U],G[j+1][i])
+            if not all(trou(v) for v in q): b.faces.new(q)
+    b.verts.ensure_lookup_table()
+    for v in [v for v in b.verts if not v.link_faces]: b.verts.remove(v)
+    # le bord de l'ouverture colle au tour du masque, puis un ourlet
+    bord=[v for v in b.verts if any(len(e.link_faces)==1 for e in v.link_edges) and v.co.y<.05 and abs(v.co.z)<.145]
+    for v in bord:
+        a=math.atan2((v.co.z-.002)/.122,v.co.x/.088); v.co.x=.085*math.cos(a); v.co.z=.002+.120*math.sin(a); v.co.y=-.004-.056*math.sin(a)**2
+    bmesh.ops.recalc_face_normals(b,faces=b.faces[:]); add(b,'tissu')
+    n=56; o=bmesh.new(); R=[]
+    for i in range(n):
+        a=2*math.pi*i/n; c=Vector((.087*math.cos(a),-.012-.056*math.sin(a)**2,.002+.120*math.sin(a))); d=Vector((math.cos(a),0,math.sin(a)))
+        R.append([o.verts.new(c+d*(.010*math.cos(h))+Vector((0,-.010*math.sin(h),0))) for h in [2*math.pi*k/8 for k in range(8)]])
+    for i in range(n):
+        for k in range(8): o.faces.new((R[i][k],R[(i+1)%n][k],R[(i+1)%n][(k+1)%8],R[i][(k+1)%8]))
+    bmesh.ops.recalc_face_normals(o,faces=o.faces[:]); add(o,'tissu')
+    # noir derrière le masque
+    f=bmesh.new(); bmesh.ops.create_uvsphere(f,u_segments=20,v_segments=12,radius=1)
+    for v in f.verts: v.co=Vector((v.co.x*.080,v.co.y*.040-.022,v.co.z*.112+.002))
+    add(f,'nuit'); done('capuche')
+capuche()
 # casque lourd et bouclier d'intervention
 cu('noir',.56,.04,1.0,0,0,.5,.03); cu('vitre',.40,.05,.16,0,-.004,.78,.01); cu('gris',.30,.012,.10,0,-.028,.50,.003); done('bouclier')
 # ── fourgon blindé (avant vers -y)

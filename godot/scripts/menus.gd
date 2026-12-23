@@ -8,7 +8,7 @@ const TOUCHES := [["Z Q S D", "Se déplacer"], ["Maj", "Courir"], ["C", "S’acc
 
 func _init(g: Jeu) -> void: jeu = g; process_mode = Node.PROCESS_MODE_ALWAYS
 func _ready() -> void:
-	Hud.polices(); add_child(racine); racine.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); racine.theme = th; th.default_font = Hud.T3; th.default_font_size = 25
+	Hud.polices(); add_child(racine); racine.mouse_filter = Control.MOUSE_FILTER_IGNORE; racine.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); racine.theme = th; th.default_font = Hud.T3; th.default_font_size = 25
 	var B := func(c: Color, g := 0.0, bord := Color.TRANSPARENT) -> StyleBoxFlat: var x := StyleBoxFlat.new(); x.bg_color = c; x.border_color = bord; x.border_width_left = int(g); x.content_margin_left = 20; x.content_margin_right = 20; x.content_margin_top = 9; x.content_margin_bottom = 9; return x
 	for k in ["Button", "OptionButton"]:
 		th.set_stylebox("normal", k, B.call(Color(1, 0.95, 0.85, 0.06))); th.set_stylebox("hover", k, B.call(Color(1, 0.95, 0.85, 0.16), 4, Hud.OR)); th.set_stylebox("pressed", k, B.call(Color(Hud.OR, 0.92))); th.set_stylebox("hover_pressed", k, B.call(Color(Hud.OR, 1.0))); th.set_stylebox("disabled", k, B.call(Color(1, 1, 1, 0.025))); var fo := StyleBoxFlat.new(); fo.draw_center = false; fo.border_color = Hud.OR; fo.set_border_width_all(2); th.set_stylebox("focus", k, fo)

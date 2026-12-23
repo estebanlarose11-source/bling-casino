@@ -12,9 +12,10 @@ func _ready() -> void:
 		if a.begins_with("--sortie="): dos = a.substr(9)
 	DirAccess.make_dir_recursive_absolute(dos); add_child(c); c.near = 0.05; c.far = 250; await get_tree().process_frame
 	for v in vues.split(","):
-		var t0 := Time.get_ticks_msec(); var n := 5
+		var t0 := Time.get_ticks_msec(); var n := 12 if v != "fin" else 16
 		if V.has(v): scene("siege" if v in ["facade"] else "otages"); var q: Array = V[v]; c.make_current(); c.fov = q[2]; c.look_at_from_position(Vector3(q[0][0], q[0][1], q[0][2]), Vector3(q[1][0], q[1][1], q[1][2])); jeu.menus.fermer(); jeu.hud.affiche = false; jeu.hud.queue_redraw()
 		elif v == "titre": jeu.titre()
+		elif v in ["masque", "arme"]: jeu.titre(); jeu.menus.fermer(); await get_tree().process_frame; c.make_current(); c.fov = 28 if v == "masque" else 42; c.look_at_from_position(Vector3(2.2, 1.6, 13.0) if v == "masque" else Vector3(2.4, 1.5, 12.6), Vector3(1.5, 1.5 if v == "masque" else 1.1, 16))
 		elif v in ["prepare", "credits"]: jeu.titre(); jeu.menus.call(v)
 		elif v in ["reglages", "commandes"]: jeu.titre(); jeu.menus.call(v, jeu.menus.titre)
 		else: scene(v)
@@ -50,4 +51,4 @@ func _avance(x: float) -> void:
 	var u := 0.0
 	while u < x: if jeu.S.dlg != null: jeu.s.choisir(0)
 	else: jeu.s.pas(0.05); jeu.monde.pas(0.05, jeu.j.cam, {}); u += 0.05
-	jeu.hud.infos = jeu.hud.infos.slice(-2)
+	jeu.hud.infos = jeu.hud.infos.slice(-2); jeu.hud.carton.t = 0

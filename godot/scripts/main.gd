@@ -12,5 +12,6 @@ func _ready() -> void:
 	decor = load("res://scripts/decor.gd").new(); decor.name = "Decor"; add_child(decor); Carte.construire_murs(self); await get_tree().physics_frame; await get_tree().physics_frame
 	var j := Jeu.new(decor); j.robot = arg.call("--vues="); add_child(j)
 	if j.robot: add_child(load("res://outils/vues.gd").new(j)); c.queue_free(); return
+	if arg.call("--essai"): add_child(load("res://outils/essai.gd").new(j)); c.queue_free(); return
 	for i in 3: await get_tree().process_frame
-	var t := create_tween(); t.tween_property(f, "modulate:a", 0.0, 1.2); t.tween_callback(c.queue_free)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE; var t := create_tween(); t.tween_property(f, "modulate:a", 0.0, 1.2); t.tween_callback(c.queue_free)

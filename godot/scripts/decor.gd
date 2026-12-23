@@ -2,7 +2,7 @@ extends Node3D
 ## La banque : matières, lumières, reflets, meubles, objets du braquage.
 const M := {  # matière : [texture, relief, rugosité, métal, brillant, teinte]
 	"marbre": ["marbre", 0.0, 1.0, 0.0, 0.55], "marbre_mur": ["marbre_mur", 0.0, 0.22, 0.0, 0.5], "colonne": ["marbre_mur", 0.0, 0.2, 0.0, 0.5], "marbre_blanc": ["", 0.0, 0.3, 0.0, 0.5, Color(0.80, 0.78, 0.74)], "plateau": ["marbre_noir", 0.0, 0.1, 0.0, 0.6],
-	"comptoir": ["bois", 0.5, 1.0, 0.0, 0.5], "boiserie": ["boiserie", 0.9, 1.0, 0.0, 0.5], "pierre": ["pierre", 1.0, 0.85, 0.0, 0.4], "platre": ["platre", 0.6, 0.95, 0.0, 0.3], "cuir": ["cuir", 0.8, 1.0, 0.0, 0.5],
+	"comptoir": ["bois", 0.5, 1.0, 0.0, 0.5], "boiserie": ["boiserie", 0.9, 1.0, 0.0, 0.5], "pierre": ["pierre", 1.0, 0.85, 0.0, 0.4], "platre": ["platre", 0.6, 0.95, 0.0, 0.3], "cuir": ["cuir", 0.3, 1.0, 0.0, 0.5],
 	"moquette": ["moquette", 0.6, 1.0, 0.0, 0.1], "tapis": ["tapis", 0.6, 1.0, 0.0, 0.1], "technique": ["granit", 0.0, 1.0, 0.0, 0.5], "granit": ["granit", 0.0, 1.0, 0.0, 0.5], "granit_mur": ["granit", 0.0, 1.0, 0.0, 0.5], "coffre_sol": ["coffre_sol", 0.7, 1.0, 0.55, 0.5],
 	"beton": ["beton_sol", 1.0, 0.6, 0.0, 0.4], "beton_mur": ["beton", 1.0, 0.9, 0.0, 0.3], "beton_plafond": ["beton", 0.0, 1.0, 0.0, 0.2], "brique": ["brique", 1.2, 0.95, 0.0, 0.3],
 	"metal": ["metal", 0.7, 0.36, 0.8, 0.5], "blinde": ["blinde", 0.7, 0.34, 0.85, 0.5], "laiton": ["laiton", 0.0, 1.0, 1.0, 0.5], "plafond": ["plafond", 0.0, 1.0, 0.0, 0.2], "plafond_hall": ["plafond", 0.0, 1.0, 0.0, 0.2], "zinc": ["", 0.0, 0.42, 0.7, 0.5, Color(0.42, 0.45, 0.48)],
@@ -74,7 +74,7 @@ func _lumieres() -> void:
 	add_child(soleil); soleil.look_at_from_position(Vector3.ZERO, Vector3(0.42, -0.46, -0.80))
 	# les lampes du plafond éclairent en direct tout ce qui bouge ; sur le décor, leur lumière est déjà calculée
 	for l in Carte.d.lamps:
-		var o := OmniLight3D.new(); o.light_cull_mask = 2; o.position = Vector3(l.x, l.y - 0.4, l.z); o.light_color = Color(l.c[0], l.c[1], l.c[2]).linear_to_srgb(); o.omni_range = 13.0 if l.y > 8 else 7.5; o.light_energy = clampf(l.e * (0.016 if l.y > 8 else 0.02), 0.4, 5.0); o.omni_attenuation = 1.1; o.light_volumetric_fog_energy = 0.5; o.light_specular = 0.7; o.distance_fade_enabled = true; o.distance_fade_begin = 26; o.distance_fade_length = 8; add_child(o)
+		var o := OmniLight3D.new(); o.light_cull_mask = 2 | 4; o.position = Vector3(l.x, l.y - 0.4, l.z); o.light_color = Color(l.c[0], l.c[1], l.c[2]).linear_to_srgb(); o.omni_range = 13.0 if l.y > 8 else 7.5; o.light_energy = clampf(l.e * (0.016 if l.y > 8 else 0.02), 0.4, 5.0); o.omni_attenuation = 1.1; o.light_volumetric_fog_energy = 0.5; o.light_specular = 0.7; o.distance_fade_enabled = true; o.distance_fade_begin = 26; o.distance_fade_length = 8; add_child(o)
 	# reflets : une sonde par salle pour le décor, une pour ce qui bouge (avec la lumière ambiante de la salle)
 	for z in Carte.zones:
 		if z.n in ["Galerie", "Couloir du quai"]: continue
@@ -83,7 +83,7 @@ func _lumieres() -> void:
 			var s := ReflectionProbe.new(); s.size = Vector3(z.x1 - z.x0 + 0.6, h + 0.4, z.z1 - z.z0 + 0.6); s.position = Vector3((z.x0 + z.x1) / 2, z.y + h / 2, (z.z0 + z.z1) / 2); s.box_projection = not mob; s.interior = true; s.cull_mask = 1; s.update_mode = ReflectionProbe.UPDATE_ONCE; s.max_distance = 60; s.intensity = 1.0; s.blend_distance = 0.6
 			s.origin_offset = Vector3(0, 1.7 - h / 2, 0) if z.n != "Hall" else Vector3(0, -2.6, 2.5)
 			s.reflection_mask = 2 | 4 if mob else 1; s.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT if mob else ReflectionProbe.AMBIENT_DISABLED
-			if mob: s.interior = true; s.ambient_mode = ReflectionProbe.AMBIENT_COLOR; s.ambient_color = {"hall": Color(1, 0.86, 0.7), "coffre": Color(0.75, 0.85, 1), "tunnel": Color(1, 0.65, 0.35), "secu": Color(0.6, 0.8, 1)}.get(z.l, Color(1, 0.9, 0.78)); s.ambient_color_energy = 0.22
+			if mob: s.interior = true; s.ambient_mode = ReflectionProbe.AMBIENT_COLOR; s.ambient_color = {"hall": Color(1, 0.86, 0.7), "coffre": Color(0.75, 0.85, 1), "tunnel": Color(1, 0.65, 0.35), "secu": Color(0.6, 0.8, 1)}.get(z.l, Color(1, 0.9, 0.78)); s.ambient_color_energy = 0.34
 			add_child(s)
 
 # ───── objets de Blender

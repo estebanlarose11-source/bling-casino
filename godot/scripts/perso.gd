@@ -59,7 +59,7 @@ func equiper(decor: Node, k := "", m := "") -> Perso:
 		masque = Node3D.new(); b.add_child(masque); masque.add_child(decor.objet(m)); masque.add_child(decor.objet("capuche"))
 		var t := Transform3D.IDENTITY; var n: Node = sq
 		while n != self: t = (n as Node3D).transform * t; n = n.get_parent()
-		var g := t * sq.get_bone_global_pose(os.Head); masque.transform = g.affine_inverse() * Transform3D(Basis.IDENTITY, g.origin + (Vector3(0, 0.085, 0.055) if femme else Vector3(0, 0.09, 0.055))); masque.visible = false
+		var g := t * sq.get_bone_global_pose(os.Head); masque.transform = g.affine_inverse() * Transform3D(Basis.IDENTITY, g.origin + (Vector3(0, 0.078, 0.062) if femme else Vector3(0, 0.085, 0.062))); masque.transform = Transform3D(Basis.from_scale(Vector3.ONE * 100.0)) * masque.transform; masque.visible = false
 	return self
 
 func armer(decor: Node, k: String) -> void:
@@ -85,7 +85,8 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	rotation.y = lerp_angle(rotation.y, e.yaw, minf(1, dt * 9)) if fige else float(e.yaw)
 	chute = clampf(chute + (dt * 2 if couche else -dt * 2.5), 0, 1); var f := smoothstep(0, 1, chute); var m: Node3D = get_child(0); m.rotation.x = -f * PI / 2; m.position.y = f * 0.16
 	if arme: arme.visible = e.get("arme", "") != "" and a in ["aim", "aimwalk", "run", "walk", "idle"] and not couche
-	if masque: masque.visible = e.get("masque", false)
+	if masque and masque.visible != e.get("masque", false):   # la tête du modèle est repliée sous la capuche
+		masque.visible = e.get("masque", false); sq.set_bone_pose_scale(os.Head, Vector3.ONE * (0.01 if masque.visible else 1.0))
 	if etat == a and fige > (40 if couche else 14) and a in ["kneel", "lie", "panic"] and not e.mv: return
 	if etat != a: etat = a; fige = 0
 	fige += 1; var mv: float = e.mv; var c := "idle_neutral_01"; var k := cadence
@@ -103,7 +104,7 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	elif a == "panic": bras("L", Vector3(0.27, 1.78, 0.16), Vector3(1, -0.4, 0)); bras("R", Vector3(-0.27, 1.78, 0.16), Vector3(-1, -0.4, 0))
 	elif arme and arme.visible:
 		var g: Array = MAINS[gk]; var bas := not a in ["aim", "aimwalk"]; var p: float = -0.62 if bas else e.get("pit", 0.0)
-		arme.position = g[0] + (Vector3(0.05, -0.22, -0.06) if bas else Vector3.ZERO); arme.basis = Basis(Vector3.RIGHT, 0.75 if bas else -p) * Basis(Vector3.UP, 0.45 if bas else 0.0)
+		arme.position = g[0] + (Vector3(-0.02, -0.25, 0.07) if bas else Vector3.ZERO); arme.basis = Basis(Vector3.RIGHT, 0.75 if bas else -p) * Basis(Vector3.UP, 0.45 if bas else 0.0)
 		if a == "crouch": arme.position.y -= 0.4
 		var r: Vector3 = arme.transform * g[1]; var l: Vector3 = arme.transform * g[2]
 		bras("R", r + Vector3(-0.015, 0, -0.07), Vector3(-1, -0.9, -0.2)); bras("L", l + Vector3(0.02, -0.02, -0.07), Vector3(0.8, -1, 0))
