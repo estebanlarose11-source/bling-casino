@@ -32,6 +32,7 @@ Une manette marche aussi.
 - `godot/` : le projet Godot 4.8. `scripts/braquage.gd` = les règles, `donnees.gd` = les réglages et les textes, `jeu.gd` = commandes, `monde.gd` = ce qu'on voit, `sons.gd`, `hud.gd`, `menus.gd`.
 - `tools/art/` : décor, objets, masques, matières, sons et voix, fabriqués par des scripts (Blender en Python, numpy). `tools/lumiere/` : le calcul de la lumière.
 - Vérifier : `sh godot/outils/verif.sh` (syntaxe), `sh godot/outils/godot.sh 480x270 -- --essai --qualite=0` (commandes), `godot --headless --path godot -- --robot=bon --n=4` (parties entières jouées par un robot ; `brute`, `otages`, `paresseux`, `--diff=facile|dur`, `--court`).
+- `-- --chemins` : 4 000 trajets au hasard, personne ne doit traverser un sol.
 - Captures : `sh godot/outils/godot.sh 1280x720 -- --vues=titre,assaut --qualite=2 --sortie=/tmp/cap`.
 - Exporter : `godot --headless --path godot --export-release Windows` → `dist/DernierActe.exe`.
 

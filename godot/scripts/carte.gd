@@ -145,7 +145,30 @@ func _plan(nom: String, a: Vector2, b: Vector2) -> PackedVector2Array:
 	return out
 
 ## chemin complet, escaliers compris (vide si impossible)
+func _escalier(p: Vector3) -> int:   # numéro du lien si p est sur les marches
+	for i in d.links.size():
+		var r = d.ramps[int(d.links[i].ramp)]
+		if p.x < r.x0 or p.x > r.x1 or p.z < r.z0 or p.z > r.z1: continue
+		if absf(p.y - (r.y0 + (r.y1 - r.y0) * (p.x - r.x0) / (r.x1 - r.x0))) < 0.9: return i
+	return -1
+
+func _bout(i: int, vers: int) -> Array:   # le bout de l'escalier le plus proche de l'étage voulu
+	const OR := ["sous", "rdc", "etage"]
+	var l = d.links[i]; return l.a if absi(OR.find(l.a[0]) - vers) <= absi(OR.find(l.b[0]) - vers) else l.b
+
+## chemin complet ; un départ ou une arrivée au milieu des marches passe toujours par un bout de l'escalier
 func chemin(a: Vector3, b: Vector3) -> PackedVector2Array:
+	const OR := ["sous", "rdc", "etage"]; const H := {"sous": -5.0, "rdc": 0.0, "etage": 4.6}
+	var ea := _escalier(a); var eb := _escalier(b); var fin := PackedVector2Array()
+	if ea >= 0 and ea == eb: return PackedVector2Array([Vector2(a.x, a.z), Vector2(b.x, b.z)])
+	var deb := PackedVector2Array(); var va := OR.find(etage_de(a.y)); var vb := OR.find(etage_de(b.y))
+	if ea >= 0: var q := _bout(ea, vb); deb = PackedVector2Array([Vector2(a.x, a.z), Vector2(q[1], q[2])]); a = Vector3(q[1], H[q[0]], q[2]); va = OR.find(q[0])
+	if eb >= 0: var q := _bout(eb, va); fin.append(Vector2(b.x, b.z)); b = Vector3(q[1], H[q[0]], q[2])
+	var m := _chemin(a, b)
+	if m.is_empty(): return m
+	deb.append_array(m); deb.append_array(fin); return deb
+
+func _chemin(a: Vector3, b: Vector3) -> PackedVector2Array:
 	const OR := ["sous", "rdc", "etage"]
 	var ia := OR.find(etage_de(a.y)); var ib := OR.find(etage_de(b.y)); var c := Vector2(a.x, a.z); var out := PackedVector2Array()
 	while ia != ib:

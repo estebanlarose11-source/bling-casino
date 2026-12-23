@@ -2,6 +2,7 @@ extends Node3D
 var decor: Node3D
 func _ready() -> void:
 	var A := Array(OS.get_cmdline_user_args()); var arg := func(k: String) -> bool: return A.any(func(a): return a.begins_with(k))
+	if "--chemins" in OS.get_cmdline_user_args(): Carte.construire_murs(self); add_child(load("res://outils/chemins.gd").new()); return
 	if arg.call("--robot="): Carte.construire_murs(self); add_child(load("res://outils/robot.gd").new()); return
 	# écran de chargement : un seul carton, le temps de lire le décor sur le disque
 	Hud.polices(); var c := CanvasLayer.new(); c.layer = 9; add_child(c); var f := ColorRect.new(); f.color = Color("05070f"); c.add_child(f); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

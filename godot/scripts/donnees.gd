@@ -43,7 +43,7 @@ const EXITS := {
 	"helico": {"n": "Hélicoptère négocié","cap": 25,"d": "25 sacs. 2 promesses tenues, Pression sous 60.","x": 19,"y": 4.6,"z": 17,"rate": 5}}
 const DIFF := {
 	"facile": {"n": "Répétition","dmg": 0.55,"press": 0.75,"aim": 0.75},
-	"normal": {"n": "Première","dmg": 0.85,"press": 1,"aim": 1},
+	"normal": {"n": "Première","dmg": 0.7,"press": 1,"aim": 1},
 	"dur": {"n": "Gala","dmg": 1.25,"press": 1.2,"aim": 1.2}}
 const ARMES := {
 	"xd": {"n": "Springfield XD 9 mm","mag": 16,"res": 64,"dmg": 34,"rpm": 380,"auto": 0,"spr": 0.012,"rec": 0.016,"rel": 1.5,"pel": 1,"bruit": 1},
@@ -65,6 +65,12 @@ const DLG := {
 	"coince": {"who": "Radio","txt": "Je suis derrière la grille du poste de sécurité ! Ne partez pas sans moi !","o": [["On va le chercher","90 s, tout le monde attend","coinSauve"],["On part","Moral −40, il peut parler","coinPart"]],"t": 20,"def": 0},
 	"fin": {"who": "Commissaire Varga","txt": "C’est terminé. Mes hommes entrent dans trente secondes. Dites-leur de poser les armes.","o": [["Se rendre","Arrestation de toute la Troupe","finRend"],["Refuser","Assaut général","finRefus"]],"t": 30,"def": 1},
 	"tel": {"who": "Commissaire Varga","txt": "","o": [],"t": 40,"def": -1}}
+const RECO := [
+	"Reconnaissance. Petite équipe. On regarde, on teste.",
+	"On y retourne. Doucement, je ne veux pas de héros.",
+	"Deuxième passage. Repérez les otages, et ressortez.",
+	"Ils fatiguent. On maintient la pression, sans casse.",
+	"Une équipe, deux minutes. Et vous me ramenez tout le monde."]
 const VARGA := [
 	"Ici la commissaire Varga. Je veux que tout le monde rentre chez soi ce soir. Vous aussi.",
 	"Vous gagnez du temps. Moi aussi. La question, c’est de savoir qui en a le plus.",

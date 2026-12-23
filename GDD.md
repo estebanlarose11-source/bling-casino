@@ -31,10 +31,11 @@ Jackpot, Compromis, Échec, Carnage, et trois variantes : l'argent sali, le pot-
 
 | Façon de jouer | Difficulté | Résultat |
 |---|---|---|
-| Soigneuse | Répétition | 8 jackpots sur 8 |
-| Soigneuse | Gala | 2 jackpots, 6 échecs sur 8 |
-| Soigneuse, durée courte | Première | 10 jackpots sur 10 |
-| Brutale | Répétition | 7 carnages, 1 échec sur 8 |
-| Sortie parmi les otages, courte | Première | 7 compromis, 1 jackpot sur 8 |
+| Soigneuse | Répétition | 4 jackpots sur 4 |
+| Soigneuse | Première | 3 jackpots, 2 « argent sali » sur 5 |
+| Soigneuse | Gala | 3 jackpots, 2 échecs sur 5 |
+| Brutale | Première | 5 échecs sur 5 |
+| Brutale (avant le dernier réglage) | Répétition | 7 carnages, 1 échec sur 8 |
+| Sortie parmi les otages, courte | Première | 5 compromis sur 5 |
 
 Une partie complète dure environ 46 minutes, une courte 24.

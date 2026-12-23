@@ -487,7 +487,7 @@ func _vague() -> void:
 	for i in n:
 		var a: String = ac[i % ac.size()]; var e = IN[a]; var lourd: bool = S.vague >= 2 and i % 4 == 1
 		S.pol.append({"id": _id(), "t": "lourd" if lourd else "agent", "ac": a, "x": e.x + R(-2, 2), "y": e.y, "z": e.z + R(-1.5, 1.5), "yaw": 0.0, "hp": 130.0 if lourd else 90.0, "st": "attend", "w": int(i / ac.size()) * 3.5 + R(0, 1.5), "cd": R(1, 2), "but": "otages" if i % 2 else "coffre", "an": "idle", "mv": 0.0, "hit": 0.0, "tt": 0.0, "tg": null, "adv": 0.0, "nb": 0, "lib": 0.0, "passe": false})
-	E("assaut", S.vague); dit("Commissaire Varga", "Reconnaissance. Petite équipe. On regarde, on teste." if cal and S.vague > 1 else ["", "Première équipe, vous entrez. Doucement.", "Boucliers devant. On reprend le hall.", "Toutes les équipes. Toit, étage, quai. Maintenant."][mini(3, S.vague)])
+	E("assaut", S.vague); dit("Commissaire Varga", Donnees.RECO[S.vague % Donnees.RECO.size()] if cal and S.vague > 1 else ["", "Première équipe, vous entrez. Doucement.", "Boucliers devant. On reprend le hall.", "Toutes les équipes. Toit, étage, quai. Maintenant."][mini(3, S.vague)])
 func _policier(q, dt: float) -> void:
 	q.mv = 0.0; q.hit = maxf(0, q.hit - dt)
 	if q.st == "hors": q.w -= dt; return
@@ -572,6 +572,13 @@ func _equipier(c, dt: float) -> void:
 		if c.job == "repos": c.fat = maxf(0, c.fat - 10 * dt * k / 60); c.moral = clampf(c.moral + 1.5 * dt * k / 60, 0, 100)
 		else: c.fat = minf(100, c.fat + (2.25 if c.job == "percer" else 1.5) * dt * k / 60)
 	if c.sw > 0: c.sw -= dt; c.an = "idle"; return
+	# le plus proche lâche tout pour relever le Metteur en scène
+	if pl.down > 0 and c.id != "tenor":
+		var pr = null; var dm := 1e9
+		for q in ok(): if q.id != "tenor" and ecart(q, pl) + absf(q.y - pl.y) * 4 < dm: dm = ecart(q, pl) + absf(q.y - pl.y) * 4; pr = q
+		if pr != null and pr.id == c.id:
+			if vers(c, pl, 4.8, dt, 1.3) and travail(c, 4, dt): relever(pl)
+			return
 	if S.masque and _combat(c, dt): c.an = "aim"; return
 	if c.id != "tenor":
 		var dn = pl if pl.down > 0 else null

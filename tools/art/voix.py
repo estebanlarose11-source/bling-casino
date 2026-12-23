@@ -23,6 +23,7 @@ def textes():
                 if '%d' in x: L|={(w,x.replace('%d',str(n))) for n in(45,22)}
                 else: L.add((w,x))
     for m in re.finditer(r'"who": ?"([^"]+)", ?"txt": ?"([^"]+)"',d+b): L.add((m[1],m[2]))
+    v=d[d.index('const RECO'):]; v=v[:v.index(']')]; L|={('Commissaire Varga',x) for x in re.findall(r'"([^"]+)"',v)}
     v=d[d.index('const VARGA'):]; v=v[:v.index(']')]; L|={('Commissaire Varga',x) for x in re.findall(r'"([^"]+)"',v)}
     for w in CRIS: L|={(w,x) for x in CRIS[w]}
     return sorted(L)
