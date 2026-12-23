@@ -9,7 +9,7 @@ zone('Épicerie des Halles',-5.5,-9,5.5,0,'magasin'); zone('Réserve',-5.5,-14,5
 # lumière : dalles blanches, un peu vertes comme dans toutes les épiceries
 for x in(-3.2,.2): 
     for z in(-2.2,-6.4): dalle(x,3.24,z,.30,1.9,46,(.95,1,.92))
-dalle(4.2,3.24,-3.9,.30,1.9,40,(1,.94,.82)); dalle(-1.5,3.24,-11.6,1.5,.24,30,(.9,1,.95)); 
+dalle(4.2,3.24,-3.9,.30,1.9,40,(1,.94,.82)); dalle(-1.5,3.24,-11.6,1.5,.24,95,(1,.96,.86)); 
 # ── rayons
 rayon(-1.35,-5.2,5.0,pi/2); rayon(-3.55,-3.2,3.0,pi/2); 
 for z in(-7.9,-6.5): meuble('vitrine_frais',-5.12,z,0,0,(.72,2.04,1.34))

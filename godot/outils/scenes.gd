@@ -21,13 +21,22 @@ func _ready() -> void:
 			if v == "bilan": j.bureau("bilan", {"lieu": "bijouterie", "ok": true, "why": "Au volant, sans se retourner.", "brut": 184300.0, "part": 21, "cash": 31200.0, "objets": {"bague": 12, "montre_or": 7, "diamants": 4}, "perdu": 0.0, "brade": 0.0, "caution": 0.0, "etoiles": 2, "nouv": 1, "bonus": 22500.0, "pris": [], "notes": ["L’enregistreur est avec toi : aucune image de vous."], "defis": [[true, "Sortir avec plus de 150 000 €"], [false, "Sans un coup de feu, sans un blessé"], [true, "Tous les coffres ouverts (hors annexe)"]], "t": 411.0})
 			elif v == "ville": j.bureau("plan"); j.menus.bureau.ouvrir("ville")
 			elif v != "titre" and v != "planque" and not v.begins_with("pl_"): j.bureau(v)
-			elif v.begins_with("pl_"): var q: Array = {"pl_garage": [6.4, 4.6, 2.4, -0.05], "pl_coffres": [2.2, 1.0, 0.1, -0.08], "pl_pixel": [-4.6, 0.6, -2.3, -0.02], "pl_murs": [0.4, 2.2, PI, 0.0]}[v]; _va(j, q[0], q[1], q[2], q[3])
+			elif v.begins_with("pl_"):
+				if j.etat == "bureau": j.fermer_bureau()
+				var q: Array = {"pl_garage": [6.4, 4.6, 2.4, -0.05], "pl_coffres": [2.2, 1.0, 0.1, -0.08], "pl_pixel": [-4.6, 0.6, -2.3, -0.02], "pl_murs": [0.4, 2.2, PI, 0.0]}[v]; _va(j, q[0], q[1], q[2], q[3])
 		else:
 			C.cible = lieu; var o := Campagne.options(); o.arr = "derriere" if "arr" in v else "client"; o.graine = 7; if lieu == "bijouterie": o.sor = "chauffeur" if riche else "voiture"
 			j = await main._monter(lieu, "casse", o, true); ici = lieu; await _casse(j, v); n = 10
 		j.hud.carton.t = 0.0; j.viseT = 1.0 if j.etat == "bureau" else j.viseT
 		for i in n: await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, v]); print("CAPTURE ", v, " ", Time.get_ticks_msec() - t0, " ms")
+		if "--ombres" in OS.get_cmdline_user_args():   # essai : d'où vient une tache de soleil
+			var d: Node = j.decor; var so: DirectionalLight3D = d.soleil
+			var T := {"dure": func(): so.light_angular_distance = 0.0, "biais": func(): so.shadow_normal_bias = 0.2, "vus": func(): for q in d.get_children(): if q is MeshInstance3D and q.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY: q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "sondes": func(): for q in d.get_children(): if q is ReflectionProbe: q.visible = false, "sans": func(): so.visible = false}
+			for k in T:
+				T[k].call()
+				for i in 5: await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [dos, v, k])
 	get_tree().quit()
 func _va(j: Jeu, x: float, z: float, l: float, p := 0.0) -> void: j.j.position = Vector3(x, 0, z); j.S.pl.x = x; j.S.pl.z = z; j.j.lacet = l; j.j.pitch = p; j.S.pl.yaw = l
 func _casse(j: Jeu, v: String) -> void:

@@ -15,6 +15,7 @@ var pl: Dictionary
 var coffres: Array
 var places: Array = []
 var calme := 0.0
+var camp := false   # braquage lancé depuis la planque
 var _rq := PhysicsRayQueryParameters3D.new()
 
 func _init(opt: Dictionary, esp: PhysicsDirectSpaceState3D, garde := {}) -> void:
@@ -26,7 +27,8 @@ func _init(opt: Dictionary, esp: PhysicsDirectSpaceState3D, garde := {}) -> void
 			for j in 4: places.append(Vector2((3.2 if q else -7.4) + i * 1.35, 8.1 + j * 1.25))
 	if garde.is_empty(): _nouveau(opt)
 	else: S = garde
-	pl = S.pl
+	pl = S.pl; camp = S.opt.get("camp", false)
+	if camp and garde.is_empty(): _campagne()
 	for g in S.portes: Carte.porte(g, S.portes[g])
 
 func _nouveau(opt: Dictionary) -> void:
@@ -46,6 +48,52 @@ func _nouveau(opt: Dictionary) -> void:
 		var v := i >= 26; var q: Array = vig[i - 26] if v else civ[i]; var y := float(q[2]) if q.size() > 2 else 0.0
 		S.ot.append({"id": i, "t": "v" if v else "c", "mod": 13 + i % 2 if v else i % 13, "key": {25: "directeur", 9: "medecin", 3: "fille"}.get(i, ""), "x": float(q[0]), "y": y, "z": float(q[1]), "hx": float(q[0]), "hz": float(q[1]), "hy": y, "yaw": R(0, 6), "st": "libre", "w": R(2, 9 if v else 14), "hp": 100.0 if v else 60.0, "an": "idle", "cd": 0.0, "att": false, "go": null, "mv": 0.0, "but": null})
 	for i in 3: _ajoute_perceuse(-2.0 + i * 1.1)
+
+# ───── la banque préparée à la planque : le plan, les spécialistes engagés, et Pixel qui travaille à distance
+func niv_(c: String) -> int: return int(S.opt.niv.get(c, 0))
+func val_(c: String) -> float: return float(Campagne.AM[c].lv[niv_(c)][1])
+func spe(m: String) -> float: var i: String = S.opt.equipe.get(m, "") if camp else ""; return Campagne.GENS[i].q if i else 1.0
+func _campagne() -> void:
+	var o: Dictionary = S.opt; var px := crew("pixel"); px.st = "distance"; px.y = 0.0; S.loin = {"l": 0.0, "e": 0.0, "c": 0.0}
+	pl.arm = maxf(60, val_("gilet")); S.vit = (1.2 if o.man == "force" else 1.0) * (1 + 0.15 * (val_("outils") - 1)) * (0.9 + 0.12 * spe("perceur"))
+	for m in o.equipe:
+		var i: String = o.equipe[m]; if i == "": continue
+		var g: Dictionary = Campagne.GENS[i]; var c := crew(i)
+		if c.is_empty():   # un nouveau venu rejoint la Troupe
+			c = crew("machiniste").duplicate(true); c.id = i; c.n = g.n; c.mod = "f" if "Female" in g.mod else "h"; c.mod2 = g.mod; c.arme = g.arme; c.job = {"perceur": "percer", "conducteur": "logistique", "tireur": "guet"}[m]; c.x += 1.6; c.z += 1.4; S.crew.append(c)
+		c.moral = 90.0; c.hpm = 100.0 * clampf(g.q, 0.9, 1.6); c.hp = c.hpm
+	match o.arr:
+		"client": S.fait.calme_ = 1.0
+		"techniciens": S.fait.brouil = 1.0; S.ecm = 1; S.fait.ronde = 1.0
+		"quai": _ajoute_perceuse(); S.rails = true; pl.x = QUAI.x - 2.0; pl.y = S_; pl.z = QUAI.z + 2.5; pl.yaw = 0.0
+	if o.man == "discret": S.conf = 50.0
+	match o.sor:
+		"tunnel": S.tunnel = 0.5
+		"fourgons": S.eau = true; S.rails = true
+		"helico": S.helico = true
+func _distance(dt: float) -> void:   # Pixel, depuis la planque : lignes, encre, et plus tard des coffres
+	var q: Dictionary = S.loin; var n := niv_("decodeur"); var v := dt * k * (0.8 + 0.25 * n)
+	if S.masque and not S.lignes:
+		q.l += v
+		if q.l > 25: S.lignes = true; dit("Pixel", "Lignes coupées, caméras à nous. Personne ne sait rien, pour l’instant.")
+	if S.encre != null and S.cof[S.encre.i].s == 3:
+		q.e += v
+		if q.e > 40: var i: int = S.encre.i; q.e = 0.0; S.encre = null; ouvrir(i); dit("Pixel", "Encre neutralisée. Les billets sont propres. Enfin, presque.")
+	if S.porte >= 1 and n >= 4 and S.act < 5:
+		q.c += dt * k
+		if q.c > (100 if n == 4 else 65):
+			q.c = 0.0
+			for t in ["r", "s", "o"]:
+				var l := range(coffres.size()).filter(func(i): return coffres[i].k == t and S.cof[i].s == 0 and not perceuse_sur(i))
+				if l.size(): ouvrir(l[alea.randi() % l.size()]); info("Pixel a ouvert un coffre à distance", "ok"); break
+func resultat() -> Dictionary:   # ce que la planque reçoit au retour de la banque
+	var f: Dictionary = S.fin; var bon: bool = not f.f in ["echec", "carnage"]; var m: float = f.m * 1e6 if bon else 0.0; var ob := {}; var pr := Campagne.cote("lingot")
+	var or_: float = S.ch.filter(func(x): return x >= 1.9).size() * 2e6; var n := mini(int(minf(or_, m) / pr), maxi(0, int((Campagne.val("ecrins") - Campagne.pieces()) / 0.45)))
+	if n > 0: ob.lingot = n; m -= n * pr
+	var morts: int = S.morts.otages + S.morts.police + S.morts.equipe; var pris: Array = S.crew.filter(func(c): return c.st in ["capture", "mort", "down"]).map(func(c): return c.id); var seuil: float = Campagne.LIEUX.banque.seuils; var riche: bool = bon and f.m * 1e6 >= seuil
+	var part := Campagne.part()
+	return {"lieu": "banque", "ok": bon, "arrete": not bon, "why": f.why, "cash": m, "objets": ob, "part": part, "etoiles": (int(riche) + int(morts == 0) + int(pris.is_empty())) if bon else 0, "defis": [[riche, "Sortir avec plus de " + Campagne.gros(seuil)], [bon and morts == 0, "Aucun mort, d’aucun côté"], [bon and pris.is_empty(), "Toute la Troupe rentre"]],
+		"pris": pris.filter(func(i): return Campagne.GENS.has(i) and S.opt.equipe.values().has(i)), "bruit": morts > 0, "propre": f.f == "jackpot", "notes": ["%s : %s" % [Donnees.FINS[f.f].n, f.why]], "t": S.t}
 
 # ───── ce que les petits lieux redéfinissent (casse.gd, repaire.gd)
 func masquable() -> bool: return S.act == 1 and not S.masque
@@ -75,9 +123,9 @@ func crew(id: String) -> Dictionary:
 func ok() -> Array: return S.crew.filter(func(c): return c.st == "ok")
 func au_poste(p: String) -> int:
 	var n := 0
-	for c in S.crew: if c.st == "ok" and c.job == p: n += 1
+	for c in S.crew: if (c.st == "ok" or c.st == "distance") and c.job == p: n += 1
 	return n
-func eff(c) -> float: return (1.0 if c.job in Donnees.SPEC[c.id] else 0.6) * (0.75 if c.fat > 60 else 1.0) * (0.7 if c.moral < 30 else 1.0)
+func eff(c) -> float: return (1.0 if c.job in Donnees.SPEC.get(c.id, [c.job]) else 0.6) * (0.75 if c.fat > 60 else 1.0) * (0.7 if c.moral < 30 else 1.0)
 func moral(v: float, id := "") -> void:
 	for c in S.crew: if c.st == "ok" and (id == "" or c.id == id): c.moral = clampf(c.moral + v, 0, 100)
 func tenus() -> int: return S.ot.filter(func(o): return o.st in ["sol", "marche", "malade"]).size()
@@ -161,7 +209,7 @@ func _perceuses(dt: float) -> void:
 		if d.st == "run":
 			run += 1
 			if S.courant < 1 and run > 2 and d.c != -2: d.st = "coupure"; continue
-			var p: float = avance(d) + dt * k * m.v / duree(d); d.h += m.h * dt * k * (0.7 if S.eau else 1.0)
+			var p: float = avance(d) + dt * k * m.v * float(S.get("vit", 1.0)) / duree(d); d.h += m.h * dt * k * (0.7 if S.eau else 1.0)
 			if m.p and S.siege: S.press = clampf(S.press + m.p * dt * k / 60 * D.press, 0, 100)
 			if d.c == -2: S.porte = p
 			elif d.c == -3: S.tunnel = p
@@ -177,7 +225,7 @@ func _perceuses(dt: float) -> void:
 			d.chk -= dt * k
 			if d.chk <= 0:
 				d.chk = 30.0
-				if h() < (0.05 if d.h < 60 else 0.2) * (0.7 if loge else 1.0) * (1.0 if au_poste("percer") else 2.0): d.st = "panne"; E("panne", d)
+				if h() < (0.05 if d.h < 60 else 0.2) * (0.7 if loge else 1.0) * (1.0 if au_poste("percer") else 2.0) * (clampf(1.35 - spe("perceur") * 0.4, 0.5, 1.1) if camp else 1.0): d.st = "panne"; E("panne", d)
 		else:
 			d.h = maxf(0, d.h - 2 * dt * k)
 			if d.st == "chaud" and d.h < 45: d.st = "run"
@@ -480,7 +528,7 @@ func tuer_otage(o, moi: bool) -> void:
 func alarme() -> void:
 	if S.alarme: return
 	S.alarme = true
-	if not S.siege: S.tSiege = minf(S.tSiege, S.t + 360 / k)
+	if not S.siege: S.tSiege = minf(S.tSiege, S.t + (360 + _retard()) / k)
 	E("alarme")
 
 # ───── police
@@ -571,7 +619,7 @@ func _equipier(c, dt: float) -> void:
 			E("perdu", c)
 		return
 	if c.st != "ok": return
-	c.hp = minf(100, c.hp + dt * 1.2)
+	c.hp = minf(c.get("hpm", 100.0), c.hp + dt * 1.2)
 	if S.masque:
 		if c.job == "repos": c.fat = maxf(0, c.fat - 10 * dt * k / 60); c.moral = clampf(c.moral + 1.5 * dt * k / 60, 0, 100)
 		else: c.fat = minf(100, c.fat + (2.25 if c.job == "percer" else 1.5) * dt * k / 60)
@@ -622,9 +670,10 @@ func lacher(yaw: float, d: float) -> void:
 func acte(n: int) -> void:
 	if S.act >= n: return
 	S.act = n; S.tA = S.t; E("acte", n)
+func _retard() -> float: return 0.0 if not camp else val_("antenne") + (120.0 if S.opt.man == "culot" else 0.0)
 func masquer(force: bool) -> void:
 	if S.masque: return
-	S.masque = true; S.tc = S.t; S.tSiege = S.t + 660 / k; S.tEnd = S.t + 1860 / k; acte(2); E("masque", force)
+	S.masque = true; S.tc = S.t; S.tSiege = S.t + (660 + _retard()) / k; S.tEnd = S.t + (1860 + _retard()) / k; acte(2); E("masque", force)
 	for o in S.ot:
 		if o.st == "libre": o.st = "panique"; o.w = R(2.5, 9) + (14.0 if o.t == "v" else 0.0); o.go = null
 	for c in S.crew: c.dk = ""; c.but = null
@@ -632,6 +681,7 @@ func masquer(force: bool) -> void:
 		press(25 if force else 8)
 		if S.fait.has("brouil"): S.brouT = S.t + 90 / k
 		else: alarme()
+	if camp and S.opt.man == "force": press(15)
 	dit("Le Ténor", "Le rideau se lève plus tôt que prévu. À terre, tout le monde !" if force else "Mesdames, messieurs, ceci est un braquage. Asseyez-vous, tout se passera bien.", 6)
 func siege() -> void:
 	if S.siege: return
@@ -699,7 +749,7 @@ func _effet(f: String) -> void:
 			else: finir("echec", "Le hall est repris en quarante secondes. Personne n’a tiré le premier.")
 		"barPaye": S.ch.sort(); S.ch = S.ch.slice(ceili(S.ch.size() * 0.2)); S.pot = true; bilan()
 		"barForce":
-			if h() >= 0.5:
+			if h() >= (0.25 + 0.25 * spe("conducteur") if camp else 0.5):
 				S.ch = S.ch.slice(ceili(S.ch.size() * 0.3)); var l := ok()
 				if l.size(): l[alea.randi() % l.size()].st = "capture"; S.abandon = true
 			bilan()
@@ -780,7 +830,7 @@ func pas(dt: float) -> void:
 	else:
 		pl.regen -= dt
 		if pl.regen <= 0:
-			pl.arm = minf(100, pl.arm + 14 * dt)
+			pl.arm = minf(maxf(60, val_("gilet")) if camp else 100.0, pl.arm + 14 * dt)
 			if pl.hp < 50: pl.hp = minf(50, pl.hp + 3 * dt)
 	if S.act == 1: _discret(dt)
 	if S.brouT > 0 and S.t > S.brouT:
@@ -793,6 +843,7 @@ func pas(dt: float) -> void:
 	if S.masque: _ambiance(m, dt)
 	_perceuses(dt)
 	if S.act >= 3: _butin()
+	if camp: _distance(dt)
 	if S.siege: _siege(dt)
 	if S.act == 5:
 		if S.t > S.tFinal - 60 / k and fois("derniere"): info("Dernière minute avant l’assaut final !", "bad"); E("alerte")
@@ -862,7 +913,7 @@ func _exfiltration(dt: float) -> void:
 		var e = Donnees.EXITS[S.exit]
 		if S.eauE == 1 and S.ch.size() > 6: S.eauE = 2; demander("eau")
 		if e.rate and S.t > S.eauT:
-			S.chT += dt * k * maxi(1, ok().size()) / 6.0
+			S.chT += dt * k * maxi(1, ok().size()) / 6.0 * (0.8 + 0.25 * spe("conducteur") if camp else 1.0)
 			while S.chT > e.rate and S.quai.size() and S.ch.size() < e.cap: S.chT -= e.rate; var b: float = S.quai.max(); S.quai.erase(b); S.ch.append(b); E("charge")
 			S.chT = minf(S.chT, e.rate)
 		elif S.exit == "fourgons":
@@ -879,13 +930,13 @@ func _discret(dt: float) -> void:
 		if d > (13 if o.t == "v" else 7): continue
 		if absf(angle_difference(o.yaw, atan2(pl.x - o.x, pl.z - o.z))) < 1 and voit(oeil(o), oeil(pl)): vu += (1.0 if o.t == "v" else 0.45) * (1.4 - d / 13) * (0.6 if pl.crouch else 1.0)
 	S.vu = 0.0 if permis else vu
-	if not permis and vu > 0: S.susp += vu * dt * 17 * D.aim
+	if not permis and vu > 0: S.susp += vu * dt * 17 * D.aim * (1.0 - 0.1 * niv_("cameras") if camp else 1.0)
 	else: S.susp = maxf(0, S.susp - dt * 5)
 	if pl.arme and vu > 0: S.susp += dt * 60
 	if S.susp >= 100: S.susp = 100.0; info("Repéré ! L’entrée est ratée.", "bad"); masquer(true); return
 	if S.t > 75 / k and fois("ronde"): demander("ronde")
 	if S.t > 160 / k and fois("portique"): demander("portique")
-	if S.t > 300 / k: info("Trop long : un vigile a donné l’alerte.", "bad"); masquer(true)
+	if S.t > (420 if camp and S.opt.arr == "client" else 300) / k: info("Trop long : un vigile a donné l’alerte.", "bad"); masquer(true)
 
 # ───── ce que le joueur peut faire, là où il est
 var _r: Array
@@ -966,7 +1017,7 @@ func _partir() -> void:
 	var e = Donnees.EXITS[S.exit]
 	for c in S.crew: if c.st == "down" or (c.st == "ok" and ecart(c, e) > 34 and not S.rappel): c.st = "capture"; S.abandon = true
 	if S.coin != null: crew(S.coin.id).st = "capture"; S.abandon = true
-	if S.exit == "fourgons" and S.press > 55: demander("tel", {"who": "Le Machiniste", "txt": "Barrage au bout de la rue. Le capitaine veut parler… argent.", "o": [["Payer", "20 % du butin", "barPaye"], ["Forcer le passage", "50 % : tout, ou un équipier et des sacs perdus", "barForce"]]}); return
+	if S.exit == "fourgons" and S.press > 55: demander("tel", {"who": "Le Machiniste", "txt": "Barrage au bout de la rue. Le capitaine veut parler… argent.", "o": [["Payer", "20 % du butin", "barPaye"], ["Forcer le passage", ("%d" % int(25 + 25 * spe("conducteur")) if camp else "50") + " % : tout, ou un équipier et des sacs perdus", "barForce"]]}); return
 	if S.exit == "helico" and S.press > 60: S.ch = S.ch.slice(8)
 	bilan()
 func crier() -> int:

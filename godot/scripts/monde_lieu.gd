@@ -3,6 +3,7 @@ class_name MondeLieu extends Monde
 ## et dans la planque, tout ce qu'on a acheté : coffres remplis, écrans de Pixel, armes au mur, voiture.
 var Bu := {}            # objet -> série
 var ver := -1
+var Li: Array = []       # liasses du coffre-fort
 var lots: MultiMesh
 var lotd: Array = []    # [n° du lot, transformation]
 var verres: Array = []
@@ -165,8 +166,13 @@ func _planque(dt: float) -> void:
 	for c in planche: if is_instance_valid(c): c.queue_free()
 	planche.clear()
 	# billets et lingots dans le coffre, selon ce qu'il contient
-	var a: Dictionary = Carte.d.surs[0]; var k: int = [1, 1, 2, 2, 3, 3][int(C.niv.coffre)]; var y0: float = a.y + (0.55 if k == 1 else 0.0); var D_: Array = Casse.DIM[k]; var Ta: Array = Casse.TAB[k]; var par: int = {1: 3, 2: 5, 3: 8}[k]; var nb := clampi(ceili(C.argent / Campagne.val("coffre") * Ta.size() * par), 1 if C.argent > 0 else 0, Ta.size() * par)
-	for i in nb: var o := pose("pile" if k > 1 else "liasse", a.x + ((i % par + 0.5) / par - 0.5) * (D_[0] - 0.14) * 1.0, y0 + Ta[i / par] + 0.012, a.z - 0.02, PI, amen); planche.append(o)
+	var a: Dictionary = Carte.d.surs[0]; var k: int = [1, 1, 2, 2, 3, 3][int(C.niv.coffre)]; var y0: float = a.y + (0.55 if k == 1 else 0.0); var D_: Array = Casse.DIM[k]; var Ta: Array = Casse.TAB[k]; var cols := int((D_[0] - 0.15) / 0.162); var rgs := mini(4, int((D_[2] - 0.16) / 0.074)); var hx := 3 if k == 1 else 6; var tot := Ta.size() * cols * rgs * hx
+	if Li.is_empty(): Li = serie("liasse", 760)
+	var nb := clampi(ceili(C.argent / Campagne.val("coffre") * tot), 1 if C.argent > 0 else 0, mini(tot, 760))
+	for i in nb:   # étage par étage, couche par couche, en commençant par le bord qu'on voit
+		var j := i % (cols * rgs * hx); var et := i / (cols * rgs * hx); var c := j / rgs % cols
+		met(Li, i, T(a.x + (c + 0.5 - cols / 2.0) * 0.162, y0 + Ta[et] + 0.012 + (j / (cols * rgs)) * 0.0232, a.z + D_[2] / 2 - 0.13 - (j % rgs) * 0.074, sin(i * 12.9) * 0.05))
+	nombre(Li, nb)
 	# les bijoux sur leurs plateaux
 	var b: Dictionary = Carte.d.surs[1]; var e: int = [1, 2, 2, 3, 3][int(C.niv.ecrins)]; var W: float = [0.52, 0.80, 1.18][e - 1]; var rg: int = [1, 3, 5][e - 1]; var pr := int(W / 0.105); var L2 := []
 	for f in C.stock: if Campagne.bijou(f) and f != "lingot": for z in mini(int(C.stock[f]), 24): L2.append(f)

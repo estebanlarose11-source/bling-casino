@@ -9,12 +9,29 @@ MODÈLES 3D (allégés pour le jeu)
 •  Generic civil service vehicles pack, par Comrade1280 : ambulance. CC BY 4.0
 •  Filing Cabinet - 6MB, par Mehdi Shahsavan : armoires. CC BY 4.0
 •  Server Rack, par Spellkaze : baies de serveurs. CC BY 4.0
+•  Generic passenger car pack, par Comrade1280 : berline. CC BY 4.0
 •  Cash Register, par bretzel44 : caisses enregistreuses. CC BY 4.0
+•  Weapons Crate, par Sousinho : caisse_armes. CC BY 4.0
 •  Metal School Lockers, par Zixel : casiers. CC BY 4.0
 •  Office Chair Modern, par thethieme : chaises de bureau. CC BY 4.0
+•  Weathered Wrench (Game Model), par Michael Makivic : cle. CC BY 4.0
+•  General Supermarket - Furniture, par Léonard_Doye / Leoskateman : congelateur. CC BY 4.0
+•  Tin can, par Ya : conserves. CC BY 4.0
+•  Generic passenger car pack, par Comrade1280 : coupe. CC BY 4.0
+•  Old Work Bench, par Oliver Triplett : etabli. CC BY 4.0
+•  Modern Fire Extinguisher, par louis-muir : extincteur. CC BY 4.0
+•  General Supermarket - Furniture, par Léonard_Doye / Leoskateman : frigo. CC BY 4.0
+•  Gas Cylinder_10MB, par Mehdi Shahsavan : gaz. CC BY 4.0
+•  Paper Stack, par Vivify Productions : papiers. CC BY 4.0
 •  Desktop Computer, par Tyler P Halterman : ordinateurs. CC BY 4.0
+•  Generic passenger car pack, par Comrade1280 : pickup. CC BY 4.0
 •  Generic civil service vehicles pack, par Comrade1280 : voiture de police. CC BY 4.0
+•  [CC0] Garbage Bin - Ready to Unity HDRP, par karlwirbelwind : poubelle. CC BY 4.0
 •  Generic passenger car pack, par Comrade1280 : 4x4. CC BY 4.0
+•  GAME READY POS-TERMINAL ASSET, par oxxycodone : terminal. CC BY 4.0
+•  Wall mount first aid kit, par AlexKurts : trousse. CC BY 4.0
+•  Locker Room - 1MB, par Mehdi Shahsavan : vestiaire. CC BY 4.0
+•  Display Case for Groceries, par Kirill Chechin : vitrine_frais. CC BY 4.0
 
 PERSONNAGES ET ANIMATIONS
 Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox

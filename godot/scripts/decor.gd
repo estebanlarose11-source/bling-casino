@@ -79,18 +79,20 @@ func _ciel() -> void:
 
 func _lumieres() -> void:
 	soleil = DirectionalLight3D.new(); soleil.light_color = Color(1, 0.70, 0.42).linear_to_srgb(); soleil.light_energy = 2.9; soleil.shadow_enabled = true; soleil.light_angular_distance = 0.6; soleil.directional_shadow_max_distance = 60; soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; soleil.shadow_bias = 0.04; soleil.light_volumetric_fog_energy = 2.2
+	if lieu != "banque": soleil.set_meta("petit", true); soleil.shadow_normal_bias = 0.2; soleil.directional_shadow_max_distance = 45
 	add_child(soleil); soleil.look_at_from_position(Vector3.ZERO, Vector3(0.42, -0.46, -0.80))
 	# les lampes du plafond éclairent en direct tout ce qui bouge ; sur le décor, leur lumière est déjà calculée
 	for l in Carte.d.lamps:
 		var o := OmniLight3D.new(); o.light_cull_mask = 2 | 4; o.position = Vector3(l.x, l.y - 0.4, l.z); o.light_color = Color(l.c[0], l.c[1], l.c[2]).linear_to_srgb(); o.omni_range = 13.0 if l.y > 8 else 7.5; o.light_energy = clampf(l.e * (0.016 if l.y > 8 else 0.02), 0.4, 5.0); o.omni_attenuation = 1.1; o.light_volumetric_fog_energy = 0.5; o.light_specular = 0.7; o.distance_fade_enabled = true; o.distance_fade_begin = 26; o.distance_fade_length = 8; add_child(o)
-	soleil.visible = lieu != "planque"
+	soleil.visible = lieu != "planque" and not "--sans-soleil" in OS.get_cmdline_user_args()
 	if lieu in ["epicerie", "bijouterie"]: for x in [-3.2, 3.2]: var o := OmniLight3D.new(); o.position = Vector3(x, 2.5, 1.5); o.light_color = Color(1, 0.8, 0.58); o.omni_range = 6.5; o.light_energy = 0.9; o.omni_attenuation = 0.9; o.light_specular = 0.5; add_child(o)   # lampes sous le store
 	if lieu != "banque":
-		# toits et dos des murs : ils arrêtent le soleil sans se voir
-		for q in Carte.d.ceils:
-			var x0: float = q.x0 - 0.25; var x1: float = q.x1 + 0.25; var z0: float = q.z0 - 0.25; var z1: float = q.z1 + (0.0 if q.z1 > -1 else 0.25); var y: float = q.y
-			for b in [[Vector3(x1 - x0, 0.3, z1 - z0), Vector3((x0 + x1) / 2, y + 0.2, (z0 + z1) / 2)], [Vector3(0.12, y, z1 - z0 - 0.4), Vector3(x0 - 0.05, y / 2, (z0 + z1) / 2)], [Vector3(0.12, y, z1 - z0 - 0.4), Vector3(x1 + 0.05, y / 2, (z0 + z1) / 2)]]:
-				var m := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = b[0]; m.mesh = bm; m.position = b[1]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; add_child(m)
+		# de gros volumes invisibles arrêtent le soleil : les toits et les immeubles voisins
+		var om := []
+		for q in Carte.d.ceils: om.append([Vector3(q.x1 - q.x0 + 0.6, 5, q.z1 - q.z0 + 0.3), Vector3((q.x0 + q.x1) / 2, q.y + 2.62, (q.z0 + q.z1) / 2 - (0.15 if q.z1 > -1 else 0.0))])
+		for q in Carte.d.boxes: if q.x1 - q.x0 > 6 and q.z1 - q.z0 > 6 and q.y1 - q.y0 > 3: om.append([Vector3(q.x1 - q.x0, 9, q.z1 - q.z0 - 0.3), Vector3((q.x0 + q.x1) / 2, 4.5, (q.z0 + q.z1) / 2 - 0.15)])
+		for b in om:
+			var m := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = b[0]; m.mesh = bm; m.position = b[1]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; add_child(m)
 		_sondes(); return
 	# la rue : réverbères et lueur du ciel pour les voitures, la police et les passants
 	for x in [-21.0, -9.5, 9.5, 21.0]:

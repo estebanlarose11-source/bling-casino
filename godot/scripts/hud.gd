@@ -133,6 +133,7 @@ func _banque(W: float, H: float, M: float) -> void:
 			var cc := IVOIRE; var tt: String = Donnees.JOBS[c.job].n
 			match c.st:
 				"down": tt = "À TERRE  %d" % ceili(c.bleed); cc = ROUGE.lerp(Color.WHITE, 0.4 + 0.4 * sin(t * 9))
+				"distance": tt = "À distance"; cc = Color("a9d2ff")
 				"capture": tt = "Capturé"; cc = Color(IVOIRE, 0.4)
 				"mort": tt = "Mort"; cc = Color(IVOIRE, 0.4)
 			_tx(T2, W - M, y, c.n, 21, cc, 2); _tx(T3, W - M - 138, y, tt, 18, Color(cc, cc.a * 0.75), 2)
@@ -145,8 +146,8 @@ func _banque(W: float, H: float, M: float) -> void:
 			_tx(T2, W - M - 250, y, nn, 18, cc); _tx(T3, W - M, y, {"run": "%d°" % d.h, "chaud": "Trop chaud", "panne": "En panne", "casse": "Foret cassé", "coupure": "Sans courant"}.get(d.st, ""), 18, cc if mal else (OR if d.h > 70 else Color(IVOIRE, 0.8)), 2); _barre(W - M - 250, y + 6, 250, 5, s.avance(d), ROUGE if mal else OR); y += 38
 	# jauges et butin
 	if S.masque:
-		var ok := s.ok(); var mor := 0.0; for c in S.crew: if not c.st in ["mort", "capture"]: mor += c.moral
-		var J := {"conf": S.conf, "peur": S.peur, "press": S.press, "moral": mor / maxf(1, S.crew.filter(func(c): return not c.st in ["mort", "capture"]).size())}; y = H - M - 3 * 40 - 8
+		var ok := s.ok(); var mor := 0.0; for c in S.crew: if not c.st in ["mort", "capture", "distance"]: mor += c.moral
+		var J := {"conf": S.conf, "peur": S.peur, "press": S.press, "moral": mor / maxf(1, S.crew.filter(func(c): return not c.st in ["mort", "capture", "distance"]).size())}; y = H - M - 3 * 40 - 8
 		for q in JG:
 			var v: float = J[q[0]]; var bad: bool = v >= 70 if q[0] == "press" else (v > 85 or v < 25 if q[0] == "peur" else v < 25); var f: float = flash.get(q[0], 0.0)
 			_tx(T2, M, y, q[1], 20, IVOIRE.lerp(Color.WHITE, f)); _tx(T2, M + 230, y, str(roundi(v)), 20, ROUGE if bad else IVOIRE, 2); _barre(M, y + 7, 230, 6 + 3 * f, v / 100, ROUGE if bad else OR); y += 40

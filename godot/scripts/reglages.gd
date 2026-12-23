@@ -40,5 +40,5 @@ func appliquer(env: Environment, soleil: DirectionalLight3D, vp: Viewport) -> vo
 	RenderingServer.environment_set_ssao_quality(clampi(p.ssao, 0, 3), p.ssao < 3, 0.5, 2, 50, 300)
 	env.ssao_enabled = p.ssao > 0; env.ssr_enabled = p.ssr; env.volumetric_fog_enabled = p.fog; env.ssil_enabled = p.ssil; env.ssil_intensity = 0.5
 	soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if v.q > 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	soleil.light_angular_distance = 0.6 if v.q > 1 else 0.0
+	soleil.light_angular_distance = 0.6 if v.q > 1 and not soleil.has_meta("petit") else 0.0   # petits lieux : le flou passait à travers les murs
 	Engine.max_fps = p.images

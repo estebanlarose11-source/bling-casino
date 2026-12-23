@@ -9,8 +9,8 @@ def modele(n):
         d=D+n; f=[x for x in os.listdir(d) if x.endswith('.onnx')][0]; T[n]=so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(vits=so.OfflineTtsVitsModelConfig(model=f'{d}/{f}',lexicon='',data_dir=d+'/espeak-ng-data',tokens=d+'/tokens.txt',noise_scale=.7,noise_scale_w=.85),num_threads=1)))
     return T[n]
 # qui : modèle, voix, demi-tons, vitesse, radio
-R={'Commissaire Varga':('siwis-medium',0,-1.5,.98,.55),'Velours':('upmc-medium',0,0,1.02,0),'Pixel':('upmc-medium',0,2.2,1.12,.35),'Le Balcon':('siwis-medium',0,1.5,1.12,1),'Radio':('siwis-medium',0,2,1.15,1),'Marteau':('upmc-medium',1,-2.5,1.05,0),'Enclume':('upmc-medium',1,-4.2,1.0,0),'Ferraille':('upmc-medium',1,-1,1.12,0),'Le Ténor':('upmc-medium',1,.4,.96,0),'Le Machiniste':('upmc-medium',1,1.2,1.12,.4),'Un vigile':('upmc-medium',1,2.4,1.0,0),'moi':('upmc-medium',1,-.5,1.18,0),'police':('upmc-medium',1,-1.6,1.2,.9),'civil':('upmc-medium',0,1,1.25,0),'recit':('upmc-medium',1,-1.6,.88,0)}
-CRIS={'moi':['À terre ! Tout le monde à terre !','Personne ne bouge !','Les mains en l’air, maintenant !','Assis ! Et on reste calme !','Personne ne joue les héros !'],'police':['Police ! Lâchez vos armes !','Contact ! Contact dans le hall !','On avance ! Couvrez-moi !','Homme à terre ! Homme à terre !'],'civil':['Ne tirez pas, je vous en supplie !','Oh mon dieu…','Laissez-nous partir !'],'recit':['Un seul braquage. Neuf masques. Quarante-cinq minutes.','Une banque, trente-deux otages, soixante coffres. Et personne ne doit mourir.']}
+R={'Le Metteur en scène':('upmc-medium',1,-.8,1.02,0),'Le caissier':('gilles-low',0,1.0,1.18,0),'Le joaillier':('gilles-low',0,-1.0,1.08,0),'Monsieur Anselme':('gilles-low',0,-2.4,.95,.5),'Odette':('siwis-medium',0,-2.6,.95,.5),'Commissaire Varga':('siwis-medium',0,-1.5,.98,.55),'Velours':('upmc-medium',0,0,1.02,0),'Pixel':('upmc-medium',0,2.2,1.12,.35),'Le Balcon':('siwis-medium',0,1.5,1.12,1),'Radio':('siwis-medium',0,2,1.15,1),'Marteau':('upmc-medium',1,-2.5,1.05,0),'Enclume':('upmc-medium',1,-4.2,1.0,0),'Ferraille':('upmc-medium',1,-1,1.12,0),'Le Ténor':('upmc-medium',1,.4,.96,0),'Le Machiniste':('upmc-medium',1,1.2,1.12,.4),'Un vigile':('upmc-medium',1,2.4,1.0,0),'moi':('upmc-medium',1,-.5,1.18,0),'police':('upmc-medium',1,-1.6,1.2,.9),'civil':('upmc-medium',0,1,1.25,0),'recit':('upmc-medium',1,-1.6,.88,0)}
+CRIS={'Monsieur Anselme':['Monsieur Anselme, bijoutier. J’aurais bien racheté ces bijoux… Qu’est-ce que tu me proposes ?','Monsieur Anselme, bijoutier. Rappelle-moi quand tu auras quelque chose qui brille.','Bon… Tu as l’œil. Je monte un peu.','Tu exagères. Pour la peine, je baisse.','Marché conclu. Mon coursier passe dans l’heure.'],'Odette':['Bon… Tu as l’œil. Je monte un peu.','Tu exagères. Pour la peine, je baisse.','Marché conclu. Mon coursier passe dans l’heure.'],'moi':['À terre ! Tout le monde à terre !','Personne ne bouge !','Les mains en l’air, maintenant !','Assis ! Et on reste calme !','Personne ne joue les héros !'],'police':['Police ! Lâchez vos armes !','Contact ! Contact dans le hall !','On avance ! Couvrez-moi !','Homme à terre ! Homme à terre !'],'civil':['Ne tirez pas, je vous en supplie !','Oh mon dieu…','Laissez-nous partir !'],'recit':['Un seul braquage. Neuf masques. Quarante-cinq minutes.','Une banque, trente-deux otages, soixante coffres. Et personne ne doit mourir.']}
 def textes():
     b=open('godot/scripts/braquage.gd').read(); d=open('godot/scripts/donnees.gd').read(); L=set()
     for m in re.finditer(r'dit\(((?:"[^"]*"|[^,"])*?), (.*)',b):
@@ -25,6 +25,13 @@ def textes():
     for m in re.finditer(r'"who": ?"([^"]+)", ?"txt": ?"([^"]+)"',d+b): L.add((m[1],m[2]))
     v=d[d.index('const RECO'):]; v=v[:v.index(']')]; L|={('Commissaire Varga',x) for x in re.findall(r'"([^"]+)"',v)}
     v=d[d.index('const VARGA'):]; v=v[:v.index(']')]; L|={('Commissaire Varga',x) for x in re.findall(r'"([^"]+)"',v)}
+    for f in ('casse','repaire','jeu','bureau'):   # la planque et les petits lieux : toutes les phrases entre les parenthèses
+        t=open(f'godot/scripts/{f}.gd').read()
+        for m in re.finditer(r'\b(?:dit|dire)\((L\.patron|"[^"]+"), ',t):
+            i=m.end(); n=1; j=i; g=False
+            while n and j<len(t):
+                c=t[j]; g=g!=(c=='"'); n+=0 if g else (c in '([')-(c in ')]'); j+=1
+            for w in (['Le caissier','Le joaillier'] if m[1][0]=='L' else [m[1].strip('"')]): L|={(w,x) for x in re.findall(r'"([^"]{8,})"',t[i:j]) if '%' not in x and w in R}
     for w in CRIS: L|={(w,x) for x in CRIS[w]}
     return sorted(L)
 nom=lambda w,x:hashlib.md5((w+'|'+x).encode()).hexdigest()[:12]

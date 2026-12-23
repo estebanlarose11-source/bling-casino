@@ -12,12 +12,29 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | ambulance | [Generic civil service vehicles pack](https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465) | Comrade1280 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | armoires | [Filing Cabinet - 6MB](https://sketchfab.com/3d-models/filing-cabinet-6mb-d217a4bbdfa2426eb32ebf3b1007a8c3) | Mehdi Shahsavan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | baies de serveurs | [Server Rack](https://sketchfab.com/3d-models/server-rack-62f6779cb7e448b19aaf58544c3c7218) | Spellkaze | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| berline | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | Comrade1280 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | caisses enregistreuses | [Cash Register](https://sketchfab.com/3d-models/cash-register-1efcbed7fd124a89a9265c693d91b655) | bretzel44 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| caisse_armes | [Weapons Crate](https://sketchfab.com/3d-models/weapons-crate-6597d3858df94da698ece8e0038f50b7) | Sousinho | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | casiers | [Metal School Lockers](https://sketchfab.com/3d-models/metal-school-lockers-7f1460adacd346a4a68c3e5f7a5d0d43) | Zixel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | chaises de bureau | [Office Chair Modern](https://sketchfab.com/3d-models/office-chair-modern-675f34f7304e4d92812a41e9750539aa) | thethieme | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| cle | [Weathered Wrench (Game Model)](https://sketchfab.com/3d-models/weathered-wrench-game-model-66b29c557ce04bb0b14bdde2cc204a2f) | Michael Makivic | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| congelateur | [General Supermarket - Furniture](https://sketchfab.com/3d-models/general-supermarket-furniture-281dfe46d8cf495c8c6a9649ba344f8c) | Léonard_Doye / Leoskateman | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| conserves | [Tin can](https://sketchfab.com/3d-models/tin-can-f7562dd4f11f4cbaa2cac58c38a85e1c) | Ya | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| coupe | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | Comrade1280 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| etabli | [Old Work Bench](https://sketchfab.com/3d-models/old-work-bench-9fbc30ba31a546fe9370e6de2dcc0707) | Oliver Triplett | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| extincteur | [Modern Fire Extinguisher](https://sketchfab.com/3d-models/modern-fire-extinguisher-d5aa2d0ead914e8794a7d46acc12d2d9) | louis-muir | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| frigo | [General Supermarket - Furniture](https://sketchfab.com/3d-models/general-supermarket-furniture-281dfe46d8cf495c8c6a9649ba344f8c) | Léonard_Doye / Leoskateman | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| gaz | [Gas Cylinder_10MB](https://sketchfab.com/3d-models/gas-cylinder-10mb-8b34f343620a446db693ffe9eb93449c) | Mehdi Shahsavan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| papiers | [Paper Stack](https://sketchfab.com/3d-models/paper-stack-e8b337d31a5a44eaa7265c2dbc63fc1c) | Vivify Productions | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | ordinateurs | [Desktop Computer](https://sketchfab.com/3d-models/desktop-computer-561abc2fc95941609fc7bc6f232895c2) | Tyler P Halterman | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| pickup | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | Comrade1280 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | voiture de police | [Generic civil service vehicles pack](https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465) | Comrade1280 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| poubelle | [[CC0] Garbage Bin - Ready to Unity HDRP](https://sketchfab.com/3d-models/cc0-garbage-bin-ready-to-unity-hdrp-27ae2319ba184d2588ba015f08058cbc) | karlwirbelwind | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | 4x4 | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | Comrade1280 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| terminal | [GAME READY POS-TERMINAL ASSET](https://sketchfab.com/3d-models/game-ready-pos-terminal-asset-0691a65af11f41008852691cfebefb1e) | oxxycodone | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| trousse | [Wall mount first aid kit](https://sketchfab.com/3d-models/wall-mount-first-aid-kit-e6177c57f52e4e76970d1349472a21eb) | AlexKurts | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| vestiaire | [Locker Room - 1MB](https://sketchfab.com/3d-models/locker-room-1mb-cce67ec0e42b417a969869482c5b2d3a) | Mehdi Shahsavan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| vitrine_frais | [Display Case for Groceries](https://sketchfab.com/3d-models/display-case-for-groceries-2b777f898a3d4ee9bf124390f0440b31) | Kirill Chechin | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 **Personnages et animations** : Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox
 

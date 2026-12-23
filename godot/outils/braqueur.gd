@@ -84,7 +84,8 @@ func _quoi() -> Array:
 	if not S.portes.get("chambre", false): for i in S.surs.size():
 		var q: Dictionary = S.surs[i]; if q.s: continue
 		if S.code == i: L.push_front(_coffre(i, "ouvrir:%d" % i)); continue
-		if q.t == "annexe" or q.t == "electronique" and s.N.decodeur >= 2: if s.N.decodeur >= (3 if q.t == "annexe" else 2) and not S.hacks.any(func(w): return w.k == str(i)): L.append(_coffre(i, "hack:%d" % i))
+		if q.t == "annexe" or q.t == "electronique" and s.N.decodeur >= 2:
+			if s.N.decodeur >= (3 if q.t == "annexe" else 2) and not S.hacks.any(func(w): return w.k == str(i)): L.append(_coffre(i, "hack:%d" % i))
 		elif not S.drills.any(func(d): return d.by == "" and d.st != "fini"): L.append(_coffre(i, "percer:%d" % i))
 	for d in S.drills: if d.st == "panne": L.push_front(["rep:%d" % d.id, d.x + sin(d.r + PI) * 0.8, d.z + cos(d.r + PI) * 0.8, d.x, d.z])
 	for q in L: if not rate.has(q[0]): return q
@@ -95,7 +96,10 @@ func _quoi() -> Array:
 		var ki: float = 0.5 if q.k == "liasse" else Campagne.OBJ[q.k].p; var v: float = q.v if q.k == "liasse" else Campagne.cote(q.k); if ki > rl: continue
 		var sc: float = v / ki / (3.0 + s.ecart(q, p)); if sc > bs: bs = sc; b = [i, q]
 	var vi := -1; for i in S.vit.size(): if not S.vit[i] and not rate.has("casser:%d" % i): vi = i; break
-	if b and (vi < 0 or bs > 150): var q: Dictionary = b[1]; var d := Vector2(p.x - q.x, p.z - q.z); var at: Vector2 = Vector2(q.x, q.z) + d.normalized() * 0.8; if q.s >= 0: var w := s.devant(S.surs[q.s], 0.7); at = Vector2(w.x, w.z); return ["prendre:%d" % b[0], at.x, at.y, q.x, q.z]
+	if b and (vi < 0 or bs > 150):
+		var q: Dictionary = b[1]; var d := Vector2(p.x - q.x, p.z - q.z); var at: Vector2 = Vector2(q.x, q.z) + d.normalized() * 0.8
+		if q.s >= 0: var w := s.devant(S.surs[q.s], 0.7); at = Vector2(w.x, w.z)
+		return ["prendre:%d" % b[0], at.x, at.y, q.x, q.z]
 	if vi >= 0: var q: Dictionary = Carte.d.vitrines[vi]; return [("couper:%d" if s.N.outils >= 2 and not S.sonore else "casser:%d") % vi, q.x, q.z]
 	if S.drills.any(func(d): return d.st == "run") or S.hacks.size(): return ["x", p.x, p.z]
 	if S.sacP > 0 and peut: return ["charger", so[0], so[2]]

@@ -109,11 +109,11 @@ func plan(s: Braquage, niveau := -1) -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 7); v.custom_minimum_size.x = 650; sc.add_child(v); var refaire := func(): plan(s, P.lv)
 	_txt(v, "La Troupe", 26, Hud.T2, Hud.OR); var J := Donnees.JOBS.keys().filter(func(k): return k != "tunnel" or (S.act >= 3 and S.tunnel < 1))
 	for c in S.crew:
-		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 12); v.add_child(l); var n := _txt(l, c.n, 25, Hud.T2, Hud.IVOIRE if c.st == "ok" else Hud.ROUGE); n.custom_minimum_size.x = 160
-		var e := _txt(l, "Moral %d · Fatigue %d" % [c.moral, c.fat] if c.st == "ok" else {"down": "À terre", "mort": "Mort", "capture": "Capturé"}[c.st], 19, Hud.T3, Color(Hud.IVOIRE, 0.72)); e.custom_minimum_size.x = 180; e.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 12); v.add_child(l); var n := _txt(l, c.n, 25, Hud.T2, Hud.IVOIRE if c.st in ["ok", "distance"] else Hud.ROUGE); n.custom_minimum_size.x = 160
+		var e := _txt(l, "Moral %d · Fatigue %d" % [c.moral, c.fat] if c.st == "ok" else {"down": "À terre", "mort": "Mort", "capture": "Capturé", "distance": "À la planque"}[c.st], 19, Hud.T3, Color(Hud.IVOIRE, 0.72)); e.custom_minimum_size.x = 180; e.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		if c.st != "ok": continue
 		var o := OptionButton.new(); o.custom_minimum_size.x = 280; o.add_theme_font_size_override("font_size", 21); l.add_child(o)
-		for i in J.size(): o.add_item(Donnees.JOBS[J[i]].n + ("  ★" if J[i] in Donnees.SPEC[c.id] else "")); o.set_item_tooltip(i, Donnees.JOBS[J[i]].d); if J[i] == c.job: o.select(i)
+		for i in J.size(): o.add_item(Donnees.JOBS[J[i]].n + ("  ★" if J[i] in Donnees.SPEC.get(c.id, [c.job]) else "")); o.set_item_tooltip(i, Donnees.JOBS[J[i]].d); if J[i] == c.job: o.select(i)
 		o.item_selected.connect(func(i: int): s.poste(c.id, J[i]); jeu.sons.jouer("clic"))
 	_txt(v, "★ son métier. Hors de son métier, un équipier travaille moins vite.", 18, Hud.T3, Color(Hud.IVOIRE, 0.65))
 	_txt(v, "Régime des perceuses", 26, Hud.T2, Hud.OR); _choix(v, [["doux", "Doux"], ["normal", "Normal"], ["force", "Forcé (chauffe)"]], S.mode, func(k): s.regime(k), 21)
@@ -129,8 +129,8 @@ func fin(S: Dictionary, r: Dictionary) -> void:
 	fermer(); ou = "fin"; _fond(0.0); var fd: TextureRect = racine.get_child(0); fd.modulate.a = 1; var nuit := ColorRect.new(); nuit.color = Color(0.01, 0.014, 0.03, 0.0); racine.add_child(nuit); nuit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); create_tween().tween_property(nuit, "color:a", 0.9, 1.4)
 	var f: Dictionary = S.fin; var q: Dictionary = Donnees.FINS[f.f]; var bad: bool = f.f in ["echec", "carnage"]; var v := _colonne(150, 1100, 90, 40); v.modulate.a = 0; create_tween().tween_property(v, "modulate:a", 1.0, 1.6).set_delay(0.8)
 	_txt(v, q.s, 32, Hud.T4, Hud.OR); _txt(v, q.n, 130, Hud.T1, Hud.ROUGE if bad else Hud.IVOIRE); _txt(v, f.why, 28, Hud.T2, Color(Hud.IVOIRE, 0.9), 1000); _vide(v, 10)
-	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 40); g.add_theme_constant_override("v_separation", 12); v.add_child(g); var n: int = S.crew.filter(func(c): return c.st == "ok").size() + 1
-	var L := [["Butin sorti", Braquage.nb(f.m) + " M€"], ["Par personne", Braquage.nb(f.m / f.libres) + " M€" if f.libres and f.m else "Rien"], ["La Troupe", "Tous morts" if f.f == "carnage" else ("Arrêtée" if f.f == "echec" else "%d sur 9 libres" % n)], ["Coffres ouverts", "%d / 60" % S.ouverts], ["Otages libérés", str(S.stat.liberes)], ["Morts", str(S.morts.otages + S.morts.police + S.morts.equipe)], ["Assauts repoussés", str(S.vague)], ["Durée", Hud.mmss(f.t)]]
+	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 40); g.add_theme_constant_override("v_separation", 12); v.add_child(g); var n: int = S.crew.filter(func(c): return c.st in ["ok", "distance"]).size() + 1
+	var L := [["Butin sorti", Braquage.nb(f.m) + " M€"], ["Par personne", Braquage.nb(f.m / f.libres) + " M€" if f.libres and f.m else "Rien"], ["La Troupe", "Tous morts" if f.f == "carnage" else ("Arrêtée" if f.f == "echec" else "%d sur %d libres" % [n, S.crew.size() + 1])], ["Coffres ouverts", "%d / 60" % S.ouverts], ["Otages libérés", str(S.stat.liberes)], ["Morts", str(S.morts.otages + S.morts.police + S.morts.equipe)], ["Assauts repoussés", str(S.vague)], ["Durée", Hud.mmss(f.t)]]
 	for x in L: var c := VBoxContainer.new(); c.custom_minimum_size.x = 220; g.add_child(c); _txt(c, x[1], 40, Hud.T1); _txt(c, x[0], 21, Hud.T3, Color(Hud.IVOIRE, 0.7))
 	if r.bat: _txt(v, "Nouveau record pour cette difficulté : avant, %s M€." % Braquage.nb(r.avant), 24, Hud.T2, Hud.OR)
 	_vide(v, 8); _txt(v, q.e, 30, Hud.T4, Hud.IVOIRE, 980); _vide(v, 12); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); if jeu.S.opt.get("camp", false): _premier(_bouton(h, "Rentrer à la planque", func(): jeu.rentrer(jeu.s.resultat()), 32))

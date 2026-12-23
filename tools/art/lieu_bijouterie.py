@@ -45,7 +45,7 @@ tour(0,'laiton',(0,2.45,-9.98),[(0,.03),(.44,.03),(.50,0),(.55,.05),(.52,.09),(.
 fini('noir',-1.8,1.9,-9.99,1.8,2.75,-9.94); panneau('ens_bijou',-1.75,1.75,2.05,2.60,-9.93); lueur(0,2.95,-9.6,20,OR,.05)
 bouquet('plante',-7.5,-9.5); bloc(-7.75,0,-9.75,-7.25,1.2,-9.25); bouquet('plante',7.5,-9.5); bloc(7.25,0,-9.75,7.75,1.2,-9.25); bouquet('fauteuil',3.6,-9.0,-.3); bloc(3.1,0,-9.5,4.1,.6,-8.5)
 # ── l'atelier : établis, coffre de travail, vidéosurveillance
-dalle(-4,3.34,-13,2.4,.26,40,(1,.95,.86)); surete(2,-1.0,-15.6,0,type='mecanique'); 
+dalle(-4,3.34,-13,2.4,.26,90,(1,.95,.86)); surete(2,-1.0,-15.6,0,type='mecanique'); 
 for x in(-7.4,): fini('bois',-8.0,.86,-14.2,-7.2,.92,-11.2); fini('comptoir',-7.95,0,-14.15,-7.25,.86,-11.25,'d'); bloc(-8,0,-14.2,-7.2,.92,-11.2)
 for z in(-13.6,-12.4): poser('lampe_bureau',-7.7,.92,z,pi/2,0); lueur(-7.6,1.16,z,11,(1,.80,.5),.04)
 M['butin']+=[dict(k='diamants',x=-7.5,y=.92,z=-13.2,r=pi/2),dict(k='bague',x=-7.45,y=.92,z=-12.8,r=pi/2),dict(k='montre_or',x=-7.45,y=.92,z=-12.0,r=pi/2),dict(k='collier',x=-7.6,y=.92,z=-11.6,r=pi/2)]

@@ -4,7 +4,7 @@ const D := "res://assets/"
 const N3 := 20
 const N2 := 10
 const PORTEE := {"tir": 90.0, "porte": 120.0, "boum": 120.0, "barr": 50.0, "verre": 60.0, "pas": 16.0, "impact": 25.0, "coffre": 45.0, "panne": 45.0, "sac": 28.0}
-const NIV := {"tir": 0.0, "pas": -14.0, "impact": -12.0, "clic": -12.0, "radio": -14.0, "ok": -8.0, "non": -8.0, "meca": -8.0, "vide": -8.0, "douille": -14.0, "sac": -5.0, "zip": -10.0, "touche": -8.0, "billets": -8.0}
+const NIV := {"tir": 0.0, "pas": -14.0, "impact": -12.0, "clic": -12.0, "radio": -14.0, "ok": -8.0, "non": -8.0, "meca": -8.0, "vide": -8.0, "douille": -14.0, "sac": -5.0, "zip": -10.0, "touche": -8.0, "billets": -8.0, "caisse": -6.0, "serrure": -4.0, "sonnerie": -10.0}
 const MUS := {0: "titre", 1: "infiltration", 2: "infiltration", 3: "percee", 4: "siege", 5: "final"}
 var cache := {}
 var p3: Array[AudioStreamPlayer3D] = []
@@ -24,6 +24,8 @@ var S: Dictionary
 var cam: Camera3D
 var dernier := {}
 var tension := 0.0
+var petit := false
+var chez := false
 
 func _init() -> void: process_mode = Node.PROCESS_MODE_ALWAYS
 func _ready() -> void:
@@ -75,7 +77,7 @@ func musique(n: String) -> void:
 	var f = flux(n, "musique"); if not f: return
 	f.loop = n != "rideau"; M[mi].stream = f; M[mi].volume_db = -40; M[mi].play()
 
-func brancher(b: Braquage, c: Camera3D) -> void: s = b; S = b.S; cam = c; b.evt.connect(_evt)
+func brancher(b: Braquage, c: Camera3D) -> void: s = b; S = b.S; cam = c; petit = b is Casse; chez = b is Repaire; b.evt.connect(_evt)
 func debrancher() -> void:
 	s = null
 	for n in L: L[n][0].stop(); L[n][0].queue_free()
@@ -90,6 +92,12 @@ func _evt(n: String, d: Variant) -> void:
 		"acte": jouer("sting"); baisse = 1.0
 		"porte": jouer("porte", Vector3(-4, -3.3, 3), 4)
 		"tunnel": jouer("boum", Vector3(8, -4, 10))
+		"caisse": jouer("caisse", d)
+		"porte_l": var g: Dictionary = Carte.d.gates[d]; jouer("serrure", Vector3((g.x0 + g.x1) / 2, 1.1, (g.z0 + g.z1) / 2), 3)
+		"coffre_l": var q: Dictionary = Carte.d.surs[d]; jouer("coffre", Vector3(q.x, q.y + 0.7, q.z), 2)
+		"verre_l": var q: Dictionary = Carte.d.vitrines[d]; jouer("verre", Vector3(q.x, 1.0, q.z), 2)
+		"prend": jouer("billets" if d == "liasse" else ("sac" if d in ["produit", "toile", "terminal", "enregistreur"] else "clic"), null, -2); if randf() < 0.35: jouer("zip", null, -8)
+		"alarme": if petit: jouer("panne", null, -2)
 		"coffre": var c: Dictionary = Carte.coffres[d]; jouer("coffre", Vector3(c.x, c.y + 1, c.z), 2)
 		"panne": jouer("panne", d, 2)
 		"repare", "pose", "ecm": jouer("meca", d)
@@ -98,10 +106,10 @@ func _evt(n: String, d: Variant) -> void:
 		"vide": jouer("billets")
 		"jet": jouer("sac", d)
 		"barr", "barrKo", "quai": var q: Array = Donnees.BARR.get(d if d is String else "quai", Donnees.BARR.quai); jouer("boum" if n == "quai" else "barr", Vector3(q[0], q[1] + 1, q[2]))
-		"assaut": jouer("sting", null, 2); crier("police", V.police, Vector3(0, 2, 24))
+		"assaut": jouer("sting", null, 2); crier("police", V.police, Vector3(0, 2, 6 if petit else 24))
 		"policier": if randf() < 0.3: dire("police", "Homme à terre ! Homme à terre !", d)
 		"aie": jouer("aie")
-		"masque": jouer("zip"); get_tree().create_timer(5.5).timeout.connect(func(): crier("civil", V.civil, Vector3(1, 1.5, 9)))
+		"masque": jouer("zip"); get_tree().create_timer(5.5).timeout.connect(func(): if s: crier("civil", V.civil, Vector3(0, 1.5, -4) if petit else Vector3(1, 1.5, 9)))
 		"courant": jouer("panne" if d < 1 else "clic")
 		"siege": jouer("sting")
 		"fait": jouer("clic")
@@ -118,8 +126,14 @@ func _process(dt: float) -> void:
 	var pr = null; var dd := 1e9
 	for d in S.drills: if d.st == "run": var q := Vector3(d.x, d.y + 0.9, d.z); var e := q.distance_to(moi); if e < dd: dd = e; pr = d
 	boucle("perceuse", 0.0 if pr == null else {"force": 1.0, "normal": 0.7, "doux": 0.4}[pr.mode] * (1.0 if absf(pr.y - p.y) < 3 else 0.25), Vector3(pr.x, pr.y + 0.9, pr.z) if pr != null else Vector3.ZERO, dt)
+	if chez: boucle("salle", 0.12, null, dt); boucle("tunnel", 0.10, null, dt); boucle("coeur", 0.0, null, dt); musique("planque"); return
 	var sg: float = S.t - S.fait.get("sg", S.t); boucle("sirene", (0.05 if sous else 0.22) * (1.0 if sg < 40 else 0.25) if S.siege else 0.0, null, dt)
-	boucle("alarme", (0.10 if sous else 0.22) if S.alarme and not S.siege and not S.lignes else 0.0, null, dt)
+	boucle("alarme", (0.10 if sous else 0.22) if S.get("alarme", false) and not S.siege and not S.get("lignes", false) else 0.0, null, dt)
+	if petit:
+		boucle("salle", 0.14, null, dt); boucle("rue", 0.22 if p.z > -1 or p.z < Carte.d.points.arriere[2] else 0.07, null, dt); boucle("coeur", 0.9 if p.down > 0 else (0.5 if p.hp < 35 else 0.0), null, dt)
+		if S.fin != null: musique("rideau")
+		else: musique("infiltration" if not S.masque else ("assaut" if S.siege else ("percee" if S.tSiege < 1e8 or S.sonore else "infiltration")))
+		return
 	boucle("salle", 0.0 if sous else 0.16, null, dt); boucle("tunnel", 0.3 if sous else 0.0, null, dt); boucle("rue", 0.2 if p.z > 12 and not sous else 0.05, null, dt)
 	boucle("foule", 0.0 if S.act > 4 else (0.55 if S.masque else 0.4), Vector3(0, 1.4, 9), dt); boucle("telephone", 0.7 if S.sonneOn > 0 and S.dlg == null else 0.0, Vector3(0, 1.2, 11.6), dt)
 	boucle("helico", (0.08 if sous else 0.5) if S.helico and S.act == 5 else 0.0, null, dt); boucle("coeur", 0.9 if p.down > 0 else (0.5 if p.hp < 35 else 0.0), null, dt)

@@ -147,7 +147,7 @@ func engager(id: String) -> void:
 func part() -> int:
 	var n := 0
 	for i in engages(): n += int(GENS[i].part)
-	return n
+	return mini(60, 30 + n / 2) if C.cible == "banque" else n   # à la banque, toute la Troupe a sa part
 func avance() -> float:
 	var n: float = LIEUX[C.cible].get("prep", 0)
 	for i in engages(): n += GENS[i].avance

@@ -160,8 +160,8 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 	var i := -1
 	for q in S.crew:
 		i += 1
-		if q.st == "capture": if P.has(q.id): P[q.id].visible = false
-		if q.st == "capture": continue
+		if q.st in ["capture", "distance"]: if P.has(q.id): P[q.id].visible = false
+		if q.st in ["capture", "distance"]: continue
 		q.masque = S.masque; var e: Dictionary = q
 		if not (S.masque and q.st == "ok"): e = q.duplicate(); e.arme = ""
 		var n := i; var o: Perso = montre.call(q.id, e, func(): return perso(q.get("mod2", "Construction_Female_01" if q.mod == "f" else "Construction_Male_02"), q.arme, "masque2" if n % 2 else "masque", n))
@@ -192,7 +192,7 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 	_perceuses(dt, c); _butin(dt); _rue(dt, c)
 	for q in traits_: if q[1] > 0: q[1] -= dt; q[0].visible = q[1] > 0
 	eclair.light_energy *= exp(-dt * 34); feu.pas(dt); fumee.pas(dt); secousse = maxf(0, secousse - dt * 1.6)
-	var zl: String = Carte.zone(c).l; var ex: float = {"hall": 0.86, "rue": 1.0, "coffre": 1.6, "tunnel": 1.3, "magasin": 0.92, "bijou": 0.95, "ruelle": 1.5, "reserve": 1.2, "planque": 1.35, "garage": 1.2}.get(zl, 1.3); decor.env.tonemap_exposure += (ex * expo - decor.env.tonemap_exposure) * minf(1, dt * 1.6)
+	var zl: String = Carte.zone(c).l; var ex: float = {"hall": 0.86, "rue": 1.0, "coffre": 1.6, "tunnel": 1.3, "magasin": 0.92, "bijou": 0.95, "ruelle": 1.5, "reserve": 1.65, "planque": 1.35, "garage": 1.2}.get(zl, 1.3); decor.env.tonemap_exposure += (ex * expo - decor.env.tonemap_exposure) * minf(1, dt * 1.6)
 	var L := lum_max if S.courant >= 1 else 0.32 * lum_max; lum += (L - lum) * minf(1, dt * 6); RenderingServer.global_shader_parameter_set("courant", lum * randf_range(0.9, 1.0) if S.courant < 1 else lum)
 
 func _facade(montre: Callable) -> void:

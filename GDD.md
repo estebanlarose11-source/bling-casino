@@ -1,8 +1,29 @@
 # Dernier Acte : document de conception
 
-**Pitch.** Tu es le Metteur en scène. Avec huit complices masqués de porcelaine fêlée, tu montes un seul coup : vider la Banque Centrale de Valmère, sans tuer personne. La police arrivera, c'est prévu. Ce qui ne l'est pas, c'est comment tu sortiras.
+**Pitch.** Tu es le Metteur en scène. Tu commences seul, dans un entrepôt humide, avec une épicerie à braquer. Tu finis à la tête d'une Troupe masquée de porcelaine fêlée, devant les 104 millions de la Banque Centrale de Valmère.
 
-**Boucle.** Préparer → percer → porter les sacs → tenir (otages, police, équipe) → décider → sortir. Aucun clic répété, aucune amélioration à acheter, aucun prestige.
+**Boucle.** Préparer à la planque → braquer (première ou troisième personne) → rapporter le butin → revendre → améliorer → braquer plus gros. Aucun clic répété : c'est la progression qui monte, pas le nombre de clics.
+
+## La planque
+
+- **Tableau du plan** : comment on arrive, comment on procède, comment on repart. Trois choix à chaque fois, et chacun change vraiment les règles du casse.
+- **Tableau de l'équipe** : neuf spécialistes (perceurs, conducteurs, tireurs), de 200 € à 20 000 € d'avance, de 5 à 18 % du butin. Un équipier arrêté reste trois casses en prison, ou paie-lui sa caution.
+- **Pixel** travaille à distance, depuis la planque : ordinateurs (caméras en boucle plus longtemps), antenne (l'appel à la police retenu), décodeur (caisses, serrures, coffres électroniques, puis coffres annexes : on refait les anciens lieux pour eux).
+- **Coffre-fort** (capacité en euros) et **coffre à bijoux** (capacité en pièces) : ce qui dépasse est perdu.
+- **Téléphone** : Monsieur Anselme rachète bijoux, montres, diamants et lingots, Odette le reste. Les cours bougent après chaque casse, et on peut négocier une fois.
+- **Établi, sac, protection, armes, voiture, carnet d'adresses** : le reste des améliorations.
+
+## Les lieux
+
+| Lieu | Étoiles | Équipe | Butin |
+|---|---|---|---|
+| Épicerie des Halles | 1 | seul | 2 000 à 15 000 € |
+| Aurèle & Fils, joailliers | 3 | 1 équipier au moins | 80 000 à 500 000 € |
+| Banque Centrale de Valmère | 5 | les 3 spécialistes | jusqu'à 104 M€ |
+
+Chaque lieu a trois défis (trois étoiles). Prochains : tabac, station-service, galerie, horlogerie, casino, musée, puis toute la ville.
+
+# La banque, en cinq actes
 
 ## Les cinq actes
 

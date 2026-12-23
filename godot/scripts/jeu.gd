@@ -93,7 +93,7 @@ func bureau(k: String, x = null) -> void:
 	if k != "bilan" and not Campagne.C.vu.has(k): Campagne.C.vu[k] = 1; Campagne.garder()
 	sons.jouer({"pixel": "radio", "telephone": "radio", "argent": "coffre", "bijoux": "coffre", "armes": "meca", "etabli": "meca"}.get(k, "clic"), null, -4); menus.bureau.ouvrir(k, x)
 func fermer_bureau() -> void:
-	ouvre = ""; S.ouvert = []; etat = "jeu"; menus.fermer(); hud.affiche = true; capturer(true); j.cam.make_current(); if s is Repaire: s.equipe(); monde.renouer()
+	ouvre = ""; menus.bureau.id = ""; S.ouvert = []; etat = "jeu"; menus.fermer(); hud.affiche = true; capturer(true); j.cam.make_current(); if s is Repaire: s.equipe(); monde.renouer()
 
 # ───── écran titre : la Troupe devant le grand rideau
 func titre() -> void:

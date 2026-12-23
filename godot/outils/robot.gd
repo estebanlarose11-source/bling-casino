@@ -10,13 +10,22 @@ func _ready() -> void:
 		if a.begins_with("--diff="): diff = a.substr(7)
 		if a == "--court": court = true
 		if a == "--journal": journal = true
+	var camp := ""   # --camp=arr,man,sor,niveau,équipe(0..2)
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--camp="): camp = a.substr(7)
 	await get_tree().physics_frame; await get_tree().physics_frame
 	var c := {}
 	for i in n:
-		var t0 := Time.get_ticks_msec(); jouer({"diff": diff, "court": court, "graine": 77 * (i + 1)}); var f = S.fin if S.fin != null else {"f": "AUCUNE", "why": "", "m": 0}
+		var t0 := Time.get_ticks_msec(); jouer(_opt(camp, {"diff": diff, "court": court, "graine": 77 * (i + 1)})); var f = S.fin if S.fin != null else {"f": "AUCUNE", "why": "", "m": 0}
 		c[f.f] = c.get(f.f, 0) + 1
 		print("%s %s %s | %s %d M€ t %.1f coffres %d sacs %d press %d vagues %d morts %s conf %d délais %d blessés %d équipe %d nav! %d %d ms | %s" % [st, diff, "court" if court else "long", f.f, f.m, S.t / 60, S.ouverts, S.ch.size() + S.quai.size(), S.press, S.vague, S.morts.values(), S.conf, S.delais, S.blesses, s.ok().size(), bad, Time.get_ticks_msec() - t0, f.why])
+	if camp and S.fin != null: var res := s.resultat(); var B := Campagne.encaisser(res); print("RETOUR brut %s part %d%% cash %s lingots %s perdu %s étoiles %d arrêtés %s" % [Campagne.eur(B.brut), B.part, Campagne.eur(B.cash), B.objets, Campagne.eur(B.brade), B.etoiles, res.pris])
 	print("BILAN ", c); get_tree().quit()
+func _opt(camp: String, o: Dictionary) -> Dictionary:
+	if camp == "": return o
+	Campagne.essai = true; Campagne.C = Campagne.neuve(); Campagne.C.cible = "banque"; var q := camp.split(","); Campagne.C.plan.banque = {"arr": q[0], "man": q[1], "sor": q[2]}; var n := int(q[3])
+	for k in Campagne.C.niv: Campagne.C.niv[k] = mini(n, Campagne.AM[k].lv.size() - 1)
+	Campagne.C.equipe = [{"perceur": "ferraille", "conducteur": "bitume", "tireur": "meche"}, {"perceur": "enclume", "conducteur": "machiniste", "tireur": "rempart"}, {"perceur": "marteau", "conducteur": "mistral", "tireur": "balcon"}][int(q[4])]
+	var z := Campagne.options(); z.merge(o, true); z.camp = true; return z
 func _va(x: float, y: float, z: float) -> bool:
 	var kk := "%.1f %.1f %.1f" % [x, y, z]
 	if Vector2(x - p.x, z - p.z).length() < 1.2 and absf(y - p.y) < 1.5: p.mv = 0.0; return true

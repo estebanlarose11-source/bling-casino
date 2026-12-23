@@ -81,6 +81,13 @@ def boucles():
         for i in range(70):
             a=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',L[i*7%len(L)],'-af',f'asetrate=32000*{rng.uniform(.88,1.18):.3f},aresample={SR}','-f','f32le','-ac','1','-'],capture_output=True).stdout,np.float32); j=int(rng.uniform(0,d)*SR); k=(np.arange(len(a))+j)%len(o); np.add.at(o,k,a*rng.uniform(.3,1))
         ecrit('b_foule',boucle(d,f_(o,1500),HALL,1.2),.6)
+@son
+def caisse(): t=T(1.4); ecrit('caisse',mix(1.4,(0,f_(nz(.05),[900,4000],'band')*ex(.05,.0005,.012)*2,1),(.03,(np.sin(TAU*2093*t)+.6*np.sin(TAU*4190*t)+.3*np.sin(TAU*6270*t))*ex(1.4,.001,.32)*.4,1),(.06,f_(nz(.3),[180,1400],'band')*ex(.3,.02,.07)*1.8,1),(.30,ch(190,80,.2,.03)*ex(.2,.001,.05)*1.4,1)))
+@son
+def sonnerie(): t=T(1.5); s_=(np.sin(TAU*1180*t)+np.sin(TAU*1490*t)*.8+.4*np.sin(TAU*2960*t))*(.55+.45*np.sign(np.sin(TAU*22*t)))*np.minimum(1,t/.01)*np.minimum(1,np.maximum(0,(1.05-t))/.25); ecrit('sonnerie',s_*.3,.6)
+@son
+def serrure(): ecrit('serrure',mix(1.1,(0,f_(nz(.06),[1500,6000],'band')*ex(.06,.0004,.01)*2,1),(.12,f_(nz(.06),[1200,5000],'band')*ex(.06,.0004,.012)*2.2,1),(.24,ch(260,120,.15,.02)*ex(.15,.001,.04)*1.6,1),(.36,f_(nz(.7),[250,1300],'band')*ex(.7,.12,.18)*(.6+.4*np.sin(TAU*13*T(.7)))*1.1,1)))
+
 # ───────── musique : ré mineur, thème original « Dernier acte »
 hz=lambda n:440*2**((n-69)/12)
 class Piste:
@@ -170,6 +177,18 @@ def mus_assaut(nom='assaut',theme=False):
             for t,n,d in TH: p.met(r*32+t,archet(n+12,d*p.b*1.05),.42,-.3,.5); p.met(r*32+t,cuivre(n-12,max(.5,d*p.b*1.3)),.38,.25,.5)
     p.fini(nom,.85,1.35)
 def mus_final(): mus_assaut('final',True)
+def mus_planque(): # la planque : contrebasse qui marche, balais, piano, un peu de cordes
+    p=Piste(84,16); sw=lambda t: int(t)+(.64 if t%1 else 0); G=[(38,(60,65,69)),(43,(58,65,69)),(36,(58,64,67)),(41,(57,64,67)),(34,(57,62,65)),(40,(58,62,67)),(33,(61,67,70)),(38,(60,65,69))]
+    for i in range(16):
+        b,a=G[i%8]; nx=G[(i+1)%8][0]; m=i*4
+        for k,n in enumerate((b,b+(3 if i%8 in(0,1,7) else 4),b+7,nx+(1 if i%2 else -1))): p.met(m+k,corde(n,1.1,.12)*1.3+pad(basse(n,.6),1.1)*.35,.95 if k%2==0 else .8,-.08,.12)
+        for t in(0,1,1.5,2,3,3.5): p.met(m+sw(t),f_(nz(.22),[3200,9000],'band')*ex(.22,.03,.07),.16 if t in(1,3) else .10,.35,.25)
+        for t in(1,3): p.met(m+t,cl()*.5,.10,.2,.4)
+        for t in((.5,2.5),(1.5,),(.5,3.5),(1,2.5))[i%4]: [p.met(m+sw(t)+.01*q,piano(z,1.1,.6),.30,-.35+.12*q,.45) for q,z in enumerate(a)]
+        if i%4==3: [p.met(m+sw(2+q/2),piano(a[q%3]+12,1.8,.6),.34,.4,.7) for q in range(4)]
+        if i>=8: [p.met(m,nappe(q,4*p.b,800,1),.07,rng.uniform(-.6,.6),.6) for q in a]
+    for t,n,d in((32,69,1),(33.5,72,.5),(34,70,2),(37,69,.5),(37.5,67,1.5),(40,64,1),(41.5,67,.5),(42,65,3),(48,65,1),(49.5,69,.5),(50,67,2),(53,65,.5),(53.5,64,1.5),(56,61,1),(57.5,64,.5),(58,62,4)): p.met(sw(t),piano(n+12,2.6,.8),.5,.12,.6)
+    p.fini('planque',.62,1.0)
 def mus_rideau():
     p=Piste(60,8)
     for i,(b,a) in enumerate(AC): m=i*4; [p.met(m+.02*k,piano(q,5,.7),.4,-.3+.2*k,.8) for k,q in enumerate((b,b+12)+a)]; p.met(m,archet(b+12,4*p.b),.3,.3,.6); [p.met(m,nappe(q,4*p.b,900,1),.14,rng.uniform(-.6,.6),.7) for q in a]

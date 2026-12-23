@@ -8,6 +8,9 @@ var arg = null
 var mot := ""       # dernière réplique au téléphone
 func _init(x: Menus) -> void: m = x
 func ouvrir(k: String, x = null) -> void:
+	if k == "telephone" and id != k:   # ça sonne, puis il décroche
+		var mots := "Monsieur Anselme, bijoutier. J’aurais bien racheté ces bijoux… Qu’est-ce que tu me proposes ?" if Campagne.pieces() else "Monsieur Anselme, bijoutier. Rappelle-moi quand tu auras quelque chose qui brille."
+		m.jeu.sons.jouer("sonnerie"); m.get_tree().create_timer(1.2).timeout.connect(func(): if id == "telephone" and m.jeu.ouvre == "telephone": m.jeu.sons.dire("Monsieur Anselme", mots))
 	id = k; if x != null: arg = x
 	call("_" + k)
 func refaire() -> void: ouvrir(id)
@@ -91,16 +94,16 @@ func _telephone() -> void:
 	for q in [["Monsieur Anselme, bijoutier", ["bagues", "colliers", "montres", "diamants", "lingots"], true], ["Odette, brocanteuse", ["divers"], false]]:
 		var b := _boite(v); var h := _ligne(b); _etire(m._txt(h, q[0], 27, Hud.T2)); var tot := 0.0; for f in q[1]: tot += Campagne.valeur(f)
 		if tot > 0:
-			if not C.nego: m._bouton(h, "Négocier", func(): var ok := Campagne.negocier(q[2]); mot = "« Bon… Tu as l’œil. Je monte un peu. »" if ok else "« Tu exagères. Pour la peine, je baisse. »"; m.jeu.sons.jouer("ok" if ok else "non"); refaire(), 21)
-			_achat2(h, "Tout vendre", tot, func(): var t := 0.0; for f in q[1]: t += Campagne.vendre(f).t; _vendu(t))
+			if not C.nego: m._bouton(h, "Négocier", func(): var ok := Campagne.negocier(q[2]); mot = "« Bon… Tu as l’œil. Je monte un peu. »" if ok else "« Tu exagères. Pour la peine, je baisse. »"; m.jeu.sons.jouer("ok" if ok else "non"); m.jeu.sons.dire("Monsieur Anselme" if q[2] else "Odette", mot.trim_prefix("« ").trim_suffix(" »")); refaire(), 21)
+			_achat2(h, "Tout vendre", tot, func(): var t := 0.0; for f in q[1]: t += Campagne.vendre(f).t; _vendu(t, q[2]))
 		for f in q[1]:
-			var n := Campagne.combien(f); var co: float = C.cours[f]; var l := _ligne(b); var a := m._txt(l, "%s" % Campagne.FAM[f], 22, Hud.T3, Color(Hud.IVOIRE, 1.0 if n else 0.45)); a.custom_minimum_size.x = 190; var e := m._txt(l, "× %d" % n if n else "", 22, Hud.T2); e.custom_minimum_size.x = 70; var c2 := m._txt(l, "%s %+d %%" % ["▲" if co >= 1.0 else "▼", roundi((co - 1) * 100)], 21, Hud.T2, Color("9fd8a4") if co >= 1.0 else Hud.ROUGE.lightened(0.2)); c2.custom_minimum_size.x = 120; var w := m._txt(l, Campagne.eur(Campagne.valeur(f)) if n else "", 22, Hud.T2); _etire(w); if n: m._bouton(l, "Vendre", func(): _vendu(Campagne.vendre(f).t), 19)
+			var n := Campagne.combien(f); var co: float = C.cours[f]; var l := _ligne(b); var a := m._txt(l, "%s" % Campagne.FAM[f], 22, Hud.T3, Color(Hud.IVOIRE, 1.0 if n else 0.45)); a.custom_minimum_size.x = 190; var e := m._txt(l, "× %d" % n if n else "", 22, Hud.T2); e.custom_minimum_size.x = 70; var c2 := m._txt(l, "%s %+d %%" % ["▲" if co >= 1.0 else "▼", roundi((co - 1) * 100)], 21, Hud.T2, Color("9fd8a4") if co >= 1.0 else Hud.ROUGE.lightened(0.2)); c2.custom_minimum_size.x = 120; var w := m._txt(l, Campagne.eur(Campagne.valeur(f)) if n else "", 22, Hud.T2); _etire(w); if n: m._bouton(l, "Vendre", func(): _vendu(Campagne.vendre(f).t, q[2]), 19)
 	m._txt(v, "Les prix changent après chaque casse. Place dans le coffre-fort : %s." % Campagne.eur(Campagne.place()), 21, Hud.T3, Color(Hud.IVOIRE, 0.75)); _am(v, "contacts"); _pied([])
 func _achat2(p: Node, t: String, x: float, f: Callable) -> void:
 	var a := Campagne.C.argent as float; Campagne.C.argent = 1e12; _achat(p, t, x, f); Campagne.C.argent = a
-func _vendu(t: float) -> void:
-	if t <= 0: mot = "« Ton coffre-fort est plein. Agrandis-le, je ne garde pas l’argent des autres. »"; m.jeu.sons.jouer("non")
-	else: mot = "« Marché conclu : %s. Mon coursier passe dans l’heure. »" % Campagne.eur(t); m.jeu.sons.jouer("billets"); m.jeu.sons.jouer("ok")
+func _vendu(t: float, bijou: bool) -> void:
+	if t <= 0: mot = "« Ton coffre-fort est plein. Agrandis-le, je ne garde pas l’argent des autres. »"; m.jeu.sons.jouer("non"); m.jeu.sons.dire("Pixel", "Ton coffre-fort est plein. Agrandis-le, je ne garde pas l’argent des autres.")
+	else: mot = "« Marché conclu : %s. Mon coursier passe dans l’heure. »" % Campagne.eur(t); m.jeu.sons.jouer("billets"); m.jeu.sons.jouer("ok"); m.jeu.sons.dire("Monsieur Anselme" if bijou else "Odette", "Marché conclu. Mon coursier passe dans l’heure.")
 	refaire()
 
 # ───── les coffres, l'établi, l'arsenal, la voiture
