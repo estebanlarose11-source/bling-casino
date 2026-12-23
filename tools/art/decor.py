@@ -227,45 +227,25 @@ def pack(g,SZ):
     objs[g].data.uv_layers['lm'].data.foreach_set('uv',L.ravel()); print('g',g,'texels/m',round(lo,1),flush=True)
 TAILLE=[SZ*2,SZ]
 for g in(0,1): pack(g,TAILLE[g])
-if SPP==0: ONLY=[]
-sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=SPP; sc.cycles.max_bounces=7; sc.cycles.diffuse_bounces=6; sc.cycles.sample_clamp_indirect=6; sc.cycles.use_adaptive_sampling=False
-w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.36,.48,.78,1); w.node_tree.nodes['Background'].inputs[1].default_value=1.1
-s=bpy.data.lights.new('sol','SUN'); s.energy=9; s.color=(1,.70,.42); s.angle=.02; so=bpy.data.objects.new('sol',s); sc.collection.objects.link(so); so.rotation_euler=Vector((.42,.80,-.46)).to_track_quat('-Z','Y').to_euler()
-for l in M['lamps']:
-    a=bpy.data.lights.new('l','AREA'); a.shape='RECTANGLE'; a.size=l['w']; a.size_y=l['d']; a.energy=l['e']*(3.8 if l['y']<-.4 else 2.4 if l['y']<8 else 2.8); a.color=l['c']; a.spread=math.pi*.95; ob=bpy.data.objects.new('l',a); ob.location=(l['x'],-l['z'],l['y']-.05); sc.collection.objects.link(ob)
-for x,y,z,e,c,r in PONCT:
-    a=bpy.data.lights.new('p','POINT'); a.energy=e; a.color=c; a.shadow_soft_size=r; ob=bpy.data.objects.new('p',a); ob.location=(x,-z,y); sc.collection.objects.link(ob)
-from scipy.ndimage import median_filter
-def debruite(a):
-    # débruiteur d'Intel (celui de Blender) sur l'image de lumière
-    try:
-        s=bpy.data.scenes.new('d'); h,w=a.shape[:2]; im=bpy.data.images.new('d',w,h,float_buffer=True,alpha=False); im.colorspace_settings.name='Non-Color' if 'Non-Color' in [] else im.colorspace_settings.name; b=np.ones((h,w,4),np.float32); b[...,:3]=a[::-1]; im.pixels.foreach_set(b.ravel()); im.update()
-        t=bpy.data.node_groups.new('c','CompositorNodeTree'); s.compositing_node_group=t; t.interface.new_socket('Image',in_out='OUTPUT',socket_type='NodeSocketColor'); i=t.nodes.new('CompositorNodeImage'); i.image=im; d=t.nodes.new('CompositorNodeDenoise'); o=t.nodes.new('NodeGroupOutput'); t.links.new(i.outputs[0],d.inputs[0]); t.links.new(d.outputs[0],o.inputs[0])
-        s.render.resolution_x=w; s.render.resolution_y=h; s.render.resolution_percentage=100; s.render.engine='BLENDER_WORKBENCH' if 0 else 'CYCLES'; s.cycles.samples=1; s.render.image_settings.file_format='OPEN_EXR'; s.render.filepath='/tmp/deb.exr'; cd=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cd); s.collection.objects.link(co); s.camera=co
-        bpy.ops.render.render(write_still=True,scene='d'); r=bpy.data.images.load('/tmp/deb.exr',check_existing=False); q=np.empty(w*h*4,np.float32); r.pixels.foreach_get(q); bpy.data.scenes.remove(s); return q.reshape(h,w,4)[::-1,:,:3].copy()
-    except Exception as e: print('débruitage impossible',e); return a
-for g in ONLY:
-    SZ=TAILLE[g]
-    o=objs[g]; im=bpy.data.images.new(f'lum{g}',SZ,SZ,float_buffer=True)
-    for m in o.data.materials:
-        n=m.node_tree.nodes.new('ShaderNodeTexImage'); n.image=im; m.node_tree.nodes.active=n; n.select=True
-        u=m.node_tree.nodes.new('ShaderNodeUVMap'); u.uv_map='lm'; m.node_tree.links.new(u.outputs[0],n.inputs[0])
-    for x in bpy.data.objects: x.select_set(False)
-    o.select_set(True); bpy.context.view_layer.objects.active=o; o.data.uv_layers.active=o.data.uv_layers['lm']
-    sc.render.bake.use_pass_direct=True; sc.render.bake.use_pass_indirect=True; sc.render.bake.use_pass_color=False; sc.render.bake.margin=2; sc.render.bake.margin_type='EXTEND'
-    bpy.ops.object.bake(type='DIFFUSE',margin=2)
-    lire=lambda:(lambda a:(im.pixels.foreach_get(a),a.reshape(SZ,SZ,4)[::-1,:,:3].copy())[1])(np.empty(SZ*SZ*4,dtype=np.float32))
-    a=lire()
-    # le soleil direct est retiré : le jeu le calcule en vrai (ombres des personnages, rayons), seuls ses rebonds restent
-    cach=[x for x in bpy.data.objects if x.type=='LIGHT' and x.name!='sol']; bg=w.node_tree.nodes['Background'].inputs[1]; b0=bg.default_value
-    for x in cach: x.hide_render=True
-    bg.default_value=0; sc.render.bake.use_pass_indirect=False; sc.cycles.samples=16; bpy.ops.object.bake(type='DIFFUSE',margin=2); a=np.maximum(0,a-lire()); bg.default_value=b0; sc.cycles.samples=SPP
-    for x in cach: x.hide_render=False
-    np.save(f'/tmp/brut{g}.npy',a.astype(np.float16)); lum=a.mean(2); ml=median_filter(lum,3); bad=(lum>ml*2.5+.05); a[bad]=np.dstack([median_filter(a[...,i],3) for i in range(3)])[bad]; a=np.maximum(0,debruite(a))
-    print('lum',g,'moy',a.mean(),'max',a.max(),'p50',np.median(a),'p95',np.percentile(a,95))
-    np.save(f'/tmp/lum{g}.npy',a.astype(np.float16)); e=np.clip(a/K,0,1)**(1/2.2); Image.fromarray(np.uint8(e*255+.5)).save(f'{O}lum{g}.webp',quality=92)
-    for m in o.data.materials:
-        for n in [n for n in m.node_tree.nodes if n.type=='TEX_IMAGE' and n.image==im]: m.node_tree.nodes.remove(n)
+# ───────── lumière : calculée par tools/lumiere/lumiere.cpp (éclairage direct + rebonds), puis débruitée
+def moyenne(n): a=np.asarray(Image.open(f'assets/tex/{n}.webp').convert('RGB').resize((64,64)),np.float32)/255; return (a**2.2).reshape(-1,3).mean(0)
+def scene():
+    noms=sorted(set(geo[0])|set(geo[1]))+['ombre']; A=[]
+    for n in noms: c=(0,0,0) if n in('ombre','lampe','globe','ecrans') else moyenne(TX[n][0]) if TX[n][0] else TX[n][2]; A.append([*np.minimum(.86,c),1 if n in('ombre','feuille','vert','etendard','lampe') else 0])
+    R=[]
+    def tri(P,N,U,g,m): q=np.concatenate([P.reshape(len(P),9),N.reshape(len(P),9),U.reshape(len(P),6),np.full((len(P),1),g),m.reshape(-1,1)],1); R.append(q.astype(np.float32))
+    for g,o in enumerate(objs):
+        me=o.data; nl=len(me.loops); vi=np.empty(nl,np.int32); me.loops.foreach_get('vertex_index',vi); co=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',co); co=co.reshape(-1,3)[vi]; n=np.empty(nl*3,np.float32); me.corner_normals.foreach_get('vector',n); n=n.reshape(-1,3); u=np.empty(nl*2,np.float32); me.uv_layers['lm'].data.foreach_get('uv',u); u=u.reshape(-1,2); mi=np.empty(len(me.polygons),np.int32); me.polygons.foreach_get('material_index',mi)
+        J=lambda a:np.stack([a[:,0],a[:,2],-a[:,1]],1); co,n=J(co),J(n); K=np.array([noms.index(m.name) for m in me.materials])[mi]; t=np.arange(nl).reshape(-1,4)
+        for c in((0,1,2),(0,2,3)): k=t[:,c]; tri(co[k],n[k],u[k],g,K)
+    V=np.array([(v[0],v[2],-v[1]) for v in sv],np.float32); F=np.array(sf); [tri(V[F[:,c]],np.zeros((len(F),3,3)),np.zeros((len(F),3,2)),-1,np.full(len(F),len(noms)-1)) for c in((0,1,2),(0,2,3))]
+    L=[[l['x'],l['y']-.05,l['z'],l['w'],l['d'],*(l['e']*(3.8 if l['y']<-.4 else 2.4 if l['y']<8 else 2.8)*c for c in l['c'])] for l in M['lamps']]; P=[[x,y,z,*(e*k for k in c),r] for x,y,z,e,c,r in PONCT]; q=np.concatenate(R)
+    with open('/tmp/scene.bin','wb') as f: np.array([len(q),len(A),len(L),len(P),*TAILLE],np.int32).tofile(f); [np.array(a,np.float32).tofile(f) for a in(A,L,P,q)]
+    print('scène',len(q),'triangles',len(L),'lampes',len(P),'points',flush=True)
+if SPP:
+    import subprocess; scene(); subprocess.run(['nice','-n','5','/tmp/lumiere','/tmp/scene.bin','/tmp/lumiere',str(SPP)],check=True); sys.path.insert(0,'tools/lib'); import pyoidn
+    for g in(0,1):
+        a=np.fromfile(f'/tmp/lumiere{g}.bin',np.float32).reshape(2,TAILLE[g],TAILLE[g],3)[:,::-1]; d,i=(np.array(pyoidn.denoise(np.ascontiguousarray(x),filter_type='RTLightmap')) for x in a); a=np.maximum(0,d+i); print('lum',g,'moy',a.mean(),'max',a.max(),'p50',np.median(a),'p95',np.percentile(a,95)); np.save(f'/tmp/lum{g}.npy',a.astype(np.float16)); e=np.clip(a/K,0,1)**(1/2.2); Image.fromarray(np.uint8(e*255+.5)).save(f'{O}lum{g}.webp',quality=93)
 for m in list(mats.values()):
     for n in [n for n in m.node_tree.nodes if n.type in('TEX_IMAGE','UVMAP')]: m.node_tree.nodes.remove(n)
 for x in list(bpy.data.objects): x.select_set(x in objs)
