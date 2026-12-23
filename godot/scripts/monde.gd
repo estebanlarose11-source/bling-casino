@@ -95,7 +95,7 @@ func _ready() -> void:
 	for i in N + 1:
 		for y in H + 1:
 			var u := float(i) / N; var v := float(y) / H; var a := u * 300 + sin(u * 41) * 1.6 + sin(v * 3 + u * 60) * 0.25; var k := 0.075 + 0.045 * (1 - v)
-			st.set_uv(Vector2(u, v)); st.set_normal(Vector3(cos(a) * k * 300 / 26.0, 0, -1).normalized()); st.add_vertex(Vector3(-13 + 26 * u, 5.7 * v, 18.15 + k * sin(a)))
+			st.set_uv(Vector2(u, v)); st.set_normal(Vector3(cos(a) * k * 300 / 26.0, 0, -1).normalized()); st.add_vertex(Vector3(-13 + 26 * u, 5.7 * v, 17.85 + k * sin(a)))
 	for i in N:
 		for y in H: var q := i * (H + 1) + y; for z in [q, q + 1, q + H + 1, q + H + 1, q + 1, q + H + 2]: st.add_index(z)
 	rideau.mesh = st.commit(); var rm := StandardMaterial3D.new(); rm.albedo_color = Color(0.40, 0.035, 0.05); rm.roughness = 0.78; rm.metallic_specular = 0.25; rm.rim_enabled = true; rm.rim = 0.55; rm.rim_tint = 0.9; rm.cull_mode = BaseMaterial3D.CULL_DISABLED; rideau.material_override = rm; rideau.layers = 2; rideau.visible = false; add_child(rideau)
