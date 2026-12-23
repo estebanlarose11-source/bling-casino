@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vosde7vrimb5"
-path="res://.godot/imported/Police_Male_07_Police_Male_07_c.webp-c1333142e39ea30f40ab5506ffe5abd8.ctex"
+path.s3tc="res://.godot/imported/Police_Male_07_Police_Male_07_c.webp-c1333142e39ea30f40ab5506ffe5abd8.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "cbe7c6f736120e98295901e79de5a53f"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/persos/Police_Male_07_Police_Male_07_c.webp"
-dest_files=["res://.godot/imported/Police_Male_07_Police_Male_07_c.webp-c1333142e39ea30f40ab5506ffe5abd8.ctex"]
+dest_files=["res://.godot/imported/Police_Male_07_Police_Male_07_c.webp-c1333142e39ea30f40ab5506ffe5abd8.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

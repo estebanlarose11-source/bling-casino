@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4jlcnoqdfj8l"
-path="res://.godot/imported/police_2.webp-63f028106993ce73677232a78d4bdc88.ctex"
+path.s3tc="res://.godot/imported/police_2.webp-63f028106993ce73677232a78d4bdc88.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a590870d4b7d55790e3b3bcea9f71c74"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/police_2.webp"
-dest_files=["res://.godot/imported/police_2.webp-63f028106993ce73677232a78d4bdc88.ctex"]
+dest_files=["res://.godot/imported/police_2.webp-63f028106993ce73677232a78d4bdc88.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

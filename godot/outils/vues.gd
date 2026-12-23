@@ -20,7 +20,7 @@ func _ready() -> void:
 		elif v in ["reglages", "commandes"]: jeu.titre(); jeu.menus.call(v, jeu.menus.titre)
 		else: scene(v)
 		for i in n: await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, v]); print("CAPTURE ", v, " ", Time.get_ticks_msec() - t0)
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, v]); print("CAPTURE ", v, " ", Time.get_ticks_msec() - t0, " ms  objets ", Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), " dessins ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " vidéo ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " Mo (images ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576), ") mémoire ", int(OS.get_static_memory_usage() / 1048576), " Mo")
 	get_tree().quit()
 ## met la partie dans un état donné
 func scene(n: String) -> void:

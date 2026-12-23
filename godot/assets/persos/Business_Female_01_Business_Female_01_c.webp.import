@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bu6yqv2osw73d"
-path="res://.godot/imported/Business_Female_01_Business_Female_01_c.webp-cdd43752583a510f7d48d7a97675bb6c.ctex"
+path.s3tc="res://.godot/imported/Business_Female_01_Business_Female_01_c.webp-cdd43752583a510f7d48d7a97675bb6c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "721c857b7d2711dcf7d5b8edfa015971"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/persos/Business_Female_01_Business_Female_01_c.webp"
-dest_files=["res://.godot/imported/Business_Female_01_Business_Female_01_c.webp-cdd43752583a510f7d48d7a97675bb6c.ctex"]
+dest_files=["res://.godot/imported/Business_Female_01_Business_Female_01_c.webp-cdd43752583a510f7d48d7a97675bb6c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
