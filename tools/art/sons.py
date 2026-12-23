@@ -29,6 +29,11 @@ def tir():
     for n,a in dict(xd=(1300,.9,95,.05,.5),m4a1=(1900,1.2,82,.055,.55),ak74=(1250,1.15,70,.07,.7),spas12=(700,.95,52,.13,.35),scorpion=(1700,.9,105,.038,.6),sniper=(1000,1.4,45,.2,.1)).items():
         for v in(1,2,3): b=[x*(1+.05*(v-2)) for x in a[:1]]+list(a[1:]); ecrit(f'tir_{n}_{v}',coup(*b,d=2.4 if n=='sniper' else 1.7),.95)
 @son
+def tir2():                                  # les armes qu'on achète ; la Saiga porte un vrai silencieux
+    for n,a in dict(p38=(1150,.8,100,.045,.7),kdw=(1500,.95,110,.036,.7),deagle=(780,1.3,58,.11,.45)).items():
+        for v in(1,2,3): ecrit(f'tir_{n}_{v}',coup(a[0]*(1+.05*(v-2)),*a[1:],d=2.0 if n=='deagle' else 1.6),.95)
+    for v in(1,2,3): s=mix(.5,(0,f_(nz(.3),[260,1300+90*v],'band')*ex(.3,.0008,.045),1),(0,ch(170,70,.2,.03)*ex(.2,.001,.05),.8),(.035,f_(nz(.05),[2200,6000],'band')*ex(.05,.0004,.009),.7),(.07,f_(nz(.05),[1500,4200],'band')*ex(.05,.0004,.012),.5)); ecrit(f'tir_saiga_{v}',rev(s,PETIT,.35,.8),.6)
+@son
 def pas():
     for v in range(1,5):
         s=mix(.35,(0,f_(nz(.05),[700+60*v,2600],'band')*ex(.05,.001,.009),1),(0,ch(150,70,.09,.02)*ex(.09,.001,.022),.5),(.045+.006*v,f_(nz(.05),[1200,3800],'band')*ex(.05,.001,.007),.45)); ecrit(f'pas_marbre_{v}',rev(s,HALL,.35,.8),.55)

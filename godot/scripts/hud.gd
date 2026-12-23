@@ -77,10 +77,11 @@ func _draw() -> void:
 	var bl := clampf((1 - p.hp / 100.0) * 0.75 + coup * 0.35, 0, 0.9)
 	if bl > 0.02: for i in 14: var e := i * 9.0; draw_rect(Rect2(e, e, W - 2 * e, H - 2 * e), Color(0.45, 0.02, 0.02, bl * (1 - i / 14.0) * 0.5), false, 10)
 	if coup > 0: var a: float = coup_a - S.pl.yaw; var c := Vector2(W / 2, H / 2); var d := Vector2(-sin(a), -cos(a)); draw_arc(c, 190, d.angle() - 0.25, d.angle() + 0.25, 20, Color(1, 0.25, 0.15, coup), 9, true)
+	if j.lunette(): var r := H * 0.44; var o := Vector2(W / 2, H / 2); draw_arc(o, r + W * 0.6, 0, TAU, 96, Color.BLACK, W * 1.2); draw_arc(o, r, 0, TAU, 96, Color(0, 0, 0, 0.6), 10, true); for q in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: draw_line(o + q * 14, o + q * r, Color(0, 0, 0, 0.8), 2); draw_line(o + q * r * 0.45, o + q * r, Color(0, 0, 0, 0.95), 6)
 	if s is Repaire: _planque(W, H, M)
 	elif s is Casse: _casse(W, H, M)
 	else: _banque(W, H, M)
-	var y := 0.0; var a: Dictionary = Donnees.ARMES[j.arme]
+	var y := 0.0; var a: Dictionary = Donnees.arme(j.arme)
 	if not s is Repaire: _sante(W, H, M)
 	# réticule, action
 	var c := Vector2(W / 2, H / 2)
@@ -155,7 +156,7 @@ func _banque(W: float, H: float, M: float) -> void:
 func _sante(W: float, H: float, M: float) -> void:
 	var p: Dictionary = S.pl
 	# santé, arme
-	var a: Dictionary = Donnees.ARMES[j.arme]; var mu: Array = j.mun[j.arme]; var bx := W - M - 270
+	var a: Dictionary = Donnees.arme(j.arme); var mu: Array = j.mun[j.arme]; var bx := W - M - 270
 	if j.dehors() and p.sac <= 0: _tx(T1, W - M - 76, H - M - 34, str(mu[0]), 62, ROUGE if mu[0] <= a.mag * 0.2 else IVOIRE, 2); _tx(T2, W - M, H - M - 34, str(mu[1]), 28, Color(IVOIRE, 0.75), 2); _tx(T3, W - M, H - M - 92, a.n, 20, Color(IVOIRE, 0.85), 2)
 	elif p.sac > 0: _tx(T1, W - M, H - M - 44, "Sac d’or" if p.sac >= 1.9 else "Sac de billets", 34, OR, 2); _tx(T3, W - M, H - M - 18, "G pour le lancer", 20, IVOIRE, 2)
 	_barre(bx, H - M - 8, 270, 9, p.hp / 100, ROUGE if p.hp < 35 else IVOIRE); _barre(bx, H - M + 7, 270, 5, p.arm / 100, Color("7fa6d9"))
@@ -177,7 +178,7 @@ func _casse(W: float, H: float, M: float) -> void:
 	# équipe, coffres, piratages
 	var y := 66.0
 	for c in S.crew:
-		var cc := IVOIRE; var tt: String = {"perceur": "Perceur", "tireur": "Tireur"}[c.job]
+		var cc := IVOIRE; var tt: String = {"perceur": "Perceur", "tireur": "Tireur"}.get(c.job, "Guetteur")
 		if c.st == "down": tt = "À TERRE  %d" % ceili(c.bleed); cc = ROUGE.lerp(Color.WHITE, 0.4 + 0.4 * sin(t * 9))
 		elif c.st == "capture": tt = "Arrêté"; cc = Color(IVOIRE, 0.4)
 		elif not S.masque or S.portes.get("arriere", false): tt = "Attend derrière"
@@ -187,6 +188,9 @@ func _casse(W: float, H: float, M: float) -> void:
 	for d in S.drills: if d.st in ["run", "panne"]: var mal: bool = d.st == "panne"; var cc := ROUGE.lerp(Color.WHITE, 0.3 + 0.3 * sin(t * 8)) if mal else IVOIRE; _tx(T2, W - M - 250, y, "Perceuse", 18, cc); _tx(T3, W - M, y, "Bloquée" if mal else "%d %%" % int(s.avance(d) * 100), 18, cc, 2); _barre(W - M - 250, y + 6, 250, 5, s.avance(d), ROUGE if mal else OR); y += 38
 	for q in S.hacks: _tx(T2, W - M - 250, y, "Pixel pirate " + {"chambre": "la grille", "caisse": "la caisse"}.get(q.k, "le coffre"), 18, Color("a9d2ff")); _tx(T3, W - M, y, mmss(q.t), 18, IVOIRE, 2); _barre(W - M - 250, y + 6, 250, 5, 1 - q.t / q.d, Color("7fb2ea")); y += 38
 	# le sac
+	var k0 := M
+	for q in [["fumigene", "X", "fumigène"], ["brouilleur", "B", "brouilleur"], ["explosif", "E", "charge"]]: var n: int = Campagne.C.conso.get(q[0], 0); if n > 0: draw_rect(Rect2(k0, H - M - 132, 28, 28), Color(IVOIRE, 0.9), true); _tx(T2, k0 + 14, H - M - 111, q[1], 21, Color("10131f"), 1, -1, false); _tx(T3, k0 + 36, H - M - 112, "%d %s%s" % [n, q[2], "s" if n > 1 else ""], 19, Color(IVOIRE, 0.85)); k0 += 175
+	if S.brou > 0: _tx(T2, W / 2, 172, "Brouilleur : %d s" % ceili(S.brou), 21, Color("a9d2ff"), 1)
 	var cap: float = s.niv("sac"); y = H - M; var pl_: bool = S.sacP > cap - 0.5; _tx(T1, M, y - 34, Campagne.eur(s.valeur_sac()), 46, OR); _barre(M, y - 18, 300, 9, S.sacP / cap, ROUGE if pl_ else IVOIRE); _tx(T3, M, y + 14, "Sac  %s / %d kg" % [str(snappedf(S.sacP, 0.1)).replace(".", ",").trim_suffix(",0"), int(cap)] + ("   ·   plein" if pl_ else ""), 20, ROUGE if pl_ else Color(IVOIRE, 0.85))
 	if S.chP: _tx(T3, M + 340, y + 14, "Dans la voiture : %d sac%s, %s" % [S.chP, "s" if S.chP > 1 else "", Campagne.eur(S.chC + Casse._cote(S.chO))], 20, Color(OR, 0.95))
 func _planque(W: float, H: float, M: float) -> void:

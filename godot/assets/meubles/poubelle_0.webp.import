@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgp2jyrhinqjn"
-path="res://.godot/imported/poubelle_0.webp-87d6100a67fd92dea1b2cd19cc238b9d.ctex"
+path.s3tc="res://.godot/imported/poubelle_0.webp-87d6100a67fd92dea1b2cd19cc238b9d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "913199d6c528a9f9e820c088e4cb9a86"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/poubelle_0.webp"
-dest_files=["res://.godot/imported/poubelle_0.webp-87d6100a67fd92dea1b2cd19cc238b9d.ctex"]
+dest_files=["res://.godot/imported/poubelle_0.webp-87d6100a67fd92dea1b2cd19cc238b9d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyd462mqmv6dg"
-path="res://.godot/imported/congelateur_0.webp-9b554b033e1d26526eff99dc38562c93.ctex"
+path.s3tc="res://.godot/imported/congelateur_0.webp-9b554b033e1d26526eff99dc38562c93.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a853ba081314e8e22307790e25a641d0"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/congelateur_0.webp"
-dest_files=["res://.godot/imported/congelateur_0.webp-9b554b033e1d26526eff99dc38562c93.ctex"]
+dest_files=["res://.godot/imported/congelateur_0.webp-9b554b033e1d26526eff99dc38562c93.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -1,4 +1,4 @@
-# Les lieux de la campagne : planque, épicerie, bijouterie. Construit le décor, calcule sa lumière (tools/lumiere) et écrit
+# Les lieux de la campagne : planque, épicerie, bijouterie, et tous les petits commerces (lieu_commerce.py). Construit le décor, calcule sa lumière (tools/lumiere) et écrit
 # assets/decor/<lieu>.glb + <lieu>_lum.webp + <lieu>_dir.webp et godot/data/<lieu>.json (murs, sols, meubles, butin, points).
 # python3 tools/art/lieux.py <planque|epicerie|bijouterie> <taille lumière> <rayons>     (rayons 0 = géométrie et plan seulement)
 import sys,os,json,math
@@ -42,13 +42,13 @@ def affiche(i,c,n,w=.62,h=.93):
     c=np.array(c,float); n=np.array(n,float); u=np.cross((0,1,0),n); q=lambda a,b,p:tuple(c+u*a+np.array((0,b,0))+n*p); U0,U1=i/4+.002,(i+1)/4-.002
     quad(0,'affiches',[q(-w/2,-h/2,.012),q(w/2,-h/2,.012),q(w/2,h/2,.012),q(-w/2,h/2,.012)],[(U0,0),(U1,0),(U1,1),(U0,1)])
 def bouquet(k,x,z,r=0,**kw): poser(k,x,0,z,r,0,**kw)
-rng=np.random.default_rng(12)
+rng=np.random.default_rng(12); RB='vert_devanture'
 def rayon(x,z,L,r,double=True,h=1.75,et=4,mur_=False):
     """rayonnage d'épicerie posé dans l'axe r (r=0 : long en x, face vers z+) ; ses produits se volent par lots d'un mètre"""
     k0=compte(0); P=.36; e=[.16+i*(h-.30)/et for i in range(et)]; f=[1,-1] if double else [1]
     cube(0,'blanc',-L/2,.10,-.02,L/2,h,.02); cube(0,'noir',-L/2,0,-P if double else -.02,L/2,.10,P,'d')
     for s in f:
-        for y in e: cube(0,'blanc',-L/2,y-.025,min(.02*s,P*s),L/2,y,max(.02*s,P*s)); cube(0,'vert_devanture',-L/2,y-.03,min(P*s,(P+.012)*s),L/2,y+.012,max(P*s,(P+.012)*s))
+        for y in e: cube(0,'blanc',-L/2,y-.025,min(.02*s,P*s),L/2,y,max(.02*s,P*s)); cube(0,RB,-L/2,y-.03,min(P*s,(P+.012)*s),L/2,y+.012,max(P*s,(P+.012)*s))
     for q in(-1,1): cube(0,'blanc',q*L/2-.02,0,-P if double else -.02,q*L/2+.02,h,P,'d')
     rep=Repere(0,x,0,z,r); rep.fin(k0); c,s_=math.cos(r),math.sin(r); n=max(1,round(L))
     for s in f:
@@ -80,13 +80,15 @@ def rue(zr,larg,m='pierre',et=13,ens=None):
     limite(-26,14.9,26,15.4); limite(-14.6,0,-14.2,15); limite(14.2,0,14.6,15)
     for x in(-10,10):
         tour(0,'noir',(x,0,3.7),[(.0,0),(.13,0),(.13,.12),(.07,.22),(.045,.4),(.04,3.3),(.06,3.35),(.0,3.4)],14); tour(0,'globe',(x,3.40,3.7),[(0,0),(.09,.02),(.16,.18),(.17,.30),(.10,.42),(0,.45)],16); tour(0,'noir',(x,3.82,3.7),[(.18,0),(.14,.07),(.03,.14),(0,.2)],16); lueur(x,3.95,3.7,130,(1,.66,.34),.12); bloc(x-.12,0,3.58,x+.12,3,3.82)
-exec(open(f'tools/art/lieu_{LIEU}.py').read())
+_f=f'tools/art/lieu_{LIEU}.py'; exec(open(_f if os.path.exists(_f) else 'tools/art/lieu_commerce.py').read())
 # ───── murs, sols, portes, dalles : mêmes règles que la banque
 exec(_p("MM={'verre'","cube(0,'pierre',-14,4.3").replace("if m in('platre','boiserie')","if False and m in('platre','boiserie')"))
 exec(_p('# encadrements des portes','# escaliers')); exec(_p('# lampes\n',"exec(open('tools/art/decor_riche.py')"))
 M['lamps_calc']=M['lamps']
 _e=_p('B=lambda p:','\nif SPP:')+_p('\nif SPP:')
+_e=_e.replace('moyenne(TX[n][0]) if TX[n][0]','moyenne(TX[n][0])*np.array(TX[n][2] if len(TX[n])>2 else (1,1,1)) if TX[n][0]')
 _e=_e.replace('for g in(0,1)','for g in(0,)').replace("sorted(set(geo[0])|set(geo[1]))","sorted(geo[0])").replace("b['t']!='coffre'","b['t'] not in('coffre','limite')").replace('TAILLE=[SZ*2,SZ]','TAILLE=[SZ,8]').replace('/tmp/scene.bin',f'/tmp/scene_{LIEU}.bin').replace("'/tmp/lumiere',str(SPP)",f"'/tmp/l_{LIEU}_',str(SPP)").replace("f'/tmp/lumiere{g}.bin'",f"f'/tmp/l_{LIEU}_{{g}}.bin'").replace("{O}dir{g}.webp",f"{{O}}{LIEU}_dir.webp").replace("{O}lum{g}.webp",f"{{O}}{LIEU}_lum.webp").replace("'banque.glb'",f"'{LIEU}.glb'").replace("f'/tmp/lum{g}.npy'",f"'/tmp/lum_{LIEU}.npy'").replace("n in('ombre','lampe','globe','ecrans')","n in('ombre','lampe','globe','ecrans','neon')")
 exec(_e)
 D={k:v for k,v in M.items() if k not in('doors','lamps_calc')}; D['lamps']=M['lamps']+JEU; D['nom']=LIEU
+if 'teintes' in M: D['teintes']=M['teintes']
 json.dump(D,open(f'godot/data/{LIEU}.json','w'),separators=(',',':')); print(LIEU,len(M['boxes']),'boîtes',len(M['butin']),'objets',len(M['lots']),'lots',len(M['props']),'meubles')

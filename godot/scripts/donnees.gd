@@ -46,11 +46,19 @@ const DIFF := {
 	"normal": {"n": "Première","dmg": 0.7,"press": 1,"aim": 1},
 	"dur": {"n": "Gala","dmg": 1.25,"press": 1.2,"aim": 1.2}}
 const ARMES := {
-	"xd": {"n": "Springfield XD 9 mm","mag": 16,"res": 64,"dmg": 34,"rpm": 380,"auto": 0,"spr": 0.012,"rec": 0.016,"rel": 1.5,"pel": 1,"bruit": 1},
-	"m4a1": {"n": "Colt M4A1","mag": 30,"res": 180,"dmg": 30,"rpm": 750,"auto": 1,"spr": 0.013,"rec": 0.01,"rel": 2.6,"pel": 1,"bruit": 2},
-	"ak74": {"n": "AK-74M","mag": 30,"res": 180,"dmg": 36,"rpm": 620,"auto": 1,"spr": 0.017,"rec": 0.014,"rel": 2.6,"pel": 1,"bruit": 2},
-	"spas12": {"n": "Franchi SPAS-12","mag": 8,"res": 40,"dmg": 17,"rpm": 130,"auto": 0,"spr": 0.05,"rec": 0.045,"rel": 3.6,"pel": 8,"bruit": 3},
-	"scorpion": {"n": "CZ Scorpion Evo 3","mag": 30,"res": 180,"dmg": 24,"rpm": 1050,"auto": 1,"spr": 0.016,"rec": 0.007,"rel": 2.4,"pel": 1,"bruit": 1}}
+	"xd": {"n": "Springfield XD 9 mm","mag": 16,"res": 64,"dmg": 34,"rpm": 380,"auto": 0,"spr": 0.012,"rec": 0.016,"rel": 1.5,"pel": 1,"bruit": 1,"peur": 1.0},
+	"m4a1": {"n": "Colt M4A1","mag": 30,"res": 180,"dmg": 30,"rpm": 750,"auto": 1,"spr": 0.013,"rec": 0.01,"rel": 2.6,"pel": 1,"bruit": 2,"peur": 1.35},
+	"ak74": {"n": "AK-74M","mag": 30,"res": 180,"dmg": 36,"rpm": 620,"auto": 1,"spr": 0.017,"rec": 0.014,"rel": 2.6,"pel": 1,"bruit": 2,"peur": 1.35},
+	"spas12": {"n": "Franchi SPAS-12","mag": 8,"res": 40,"dmg": 17,"rpm": 130,"auto": 0,"spr": 0.05,"rec": 0.045,"rel": 3.6,"pel": 8,"bruit": 3,"peur": 1.5},
+	"scorpion": {"n": "CZ Scorpion Evo 3","mag": 30,"res": 180,"dmg": 24,"rpm": 1050,"auto": 1,"spr": 0.016,"rec": 0.007,"rel": 2.4,"pel": 1,"bruit": 1,"peur": 1.2},
+	"p38": {"n": "Walther P38","mag": 8,"res": 24,"dmg": 26,"rpm": 260,"auto": 0,"spr": 0.017,"rec": 0.021,"rel": 1.9,"pel": 1,"bruit": 1,"peur": 0.85},
+	"kdw": {"n": "MPA 30 SST","mag": 30,"res": 120,"dmg": 20,"rpm": 480,"auto": 0,"spr": 0.024,"rec": 0.013,"rel": 2.3,"pel": 1,"bruit": 1,"peur": 1.1},
+	"saiga": {"n": "Saiga-9 silencieuse","mag": 30,"res": 150,"dmg": 27,"rpm": 420,"auto": 0,"spr": 0.012,"rec": 0.009,"rel": 2.4,"pel": 1,"bruit": 0,"peur": 1.2},
+	"deagle": {"n": "Desert Eagle .50","mag": 7,"res": 35,"dmg": 82,"rpm": 170,"auto": 0,"spr": 0.013,"rec": 0.05,"rel": 1.9,"pel": 1,"bruit": 2,"peur": 1.35},
+	"sniper": {"n": "Carabine à lunette .308","mag": 5,"res": 25,"dmg": 175,"rpm": 45,"auto": 0,"spr": 0.002,"rec": 0.06,"rel": 3.2,"pel": 1,"bruit": 3,"peur": 1.45}}
+## les chiffres des armes que tu portes (accessoires et sang-froid compris), remplis au début de chaque coup
+static var mienne := {}
+static func arme(id: String) -> Dictionary: return mienne.get(id, ARMES[id])
 const DLG := {
 	"ronde": {"who": "Un vigile","txt": "Vous n’êtes pas sur ma liste de maintenance. Vous faites quoi ici ?","o": [["Le convaincre","60 % de réussite","rondeBluff"],["L’isoler discrètement","Un équipier occupé 15 s","rondeIsoler"],["Le frapper","Peur +15","rondeFrapper"]],"t": 20,"def": 0},
 	"portique": {"who": "Le Machiniste","txt": "Le portique vient de sonner sur la caisse à outils. On grille un brouilleur ou on laisse des pièces ?","o": [["Utiliser le brouilleur","1 charge en moins","portEcm"],["Abandonner les pièces","4 pièces de rechange en moins","portPieces"]],"t": 20,"def": 1},

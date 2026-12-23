@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bh1ppbxvxj6gq"
-path="res://.godot/imported/extincteur_1.webp-659147169e7268fe3f202309dc859be0.ctex"
+path.s3tc="res://.godot/imported/extincteur_1.webp-659147169e7268fe3f202309dc859be0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "83c21c69f8ec8e81d6a3b11ae558633d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/extincteur_1.webp"
-dest_files=["res://.godot/imported/extincteur_1.webp-659147169e7268fe3f202309dc859be0.ctex"]
+dest_files=["res://.godot/imported/extincteur_1.webp-659147169e7268fe3f202309dc859be0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

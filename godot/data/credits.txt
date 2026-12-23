@@ -32,6 +32,12 @@ MODÈLES 3D (allégés pour le jeu)
 •  Wall mount first aid kit, par AlexKurts : trousse. CC BY 4.0
 •  Locker Room - 1MB, par Mehdi Shahsavan : vestiaire. CC BY 4.0
 •  Display Case for Groceries, par Kirill Chechin : vitrine_frais. CC BY 4.0
+•  Desert Eagle | First Person Animations, par 1Matzh : Desert Eagle (pistolet : ELIZION, bras : Blue-Spirit). CC BY 4.0
+•  SMG FPS Animations, par Cransh : MPA 30 SST (arme : eNse7en, bras : DJMaesen). CC BY 4.0
+•  FPS Saiga animations, par Cransh : Saiga-9 (arme : rwroclav, bras : DJMaesen). CC BY 4.0
+•  FPS Arms saiga animations remake, par Cransh : Saiga-9, course. CC BY 4.0
+•  FPS animations sniper rifle, par Cransh : Carabine à lunette (fusil : Oleg Anufriev « Naches », bras : DJMaesen). CC BY 4.0
+•  Service Pistol, par Poly Haven : Walther P38. CC0
 
 PERSONNAGES ET ANIMATIONS
 Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox

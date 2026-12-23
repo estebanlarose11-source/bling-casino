@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgpwnkfrxvwsy"
-path="res://.godot/imported/conserves_6.webp-4825d1a2239e004700d3e750102792c0.ctex"
+path.s3tc="res://.godot/imported/conserves_6.webp-4825d1a2239e004700d3e750102792c0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8df473d5919f8a317b35399d76a84fdb"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/conserves_6.webp"
-dest_files=["res://.godot/imported/conserves_6.webp-4825d1a2239e004700d3e750102792c0.ctex"]
+dest_files=["res://.godot/imported/conserves_6.webp-4825d1a2239e004700d3e750102792c0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -7,3 +7,11 @@ for f in glob.glob('godot/assets/tex/*.webp')+glob.glob('godot/assets/decor/*_lu
     if os.path.exists(q) and par(q)==D[k]: continue
     if os.path.exists(q) and not any(x in b for x in('_lum','_dir','parquet','brique_claire','carrelage','liege','rideau_fer','produits','affiches','tableau_','plan_ville','ens_','ecrans_pixel')): continue
     open(q,'w').write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://%s"\n\n[params]%s'%(f[6:],D[k])); print('import',b)
+# images sorties des modèles (armes, masques, objets, personnages) : compressées elles aussi, 4 fois moins de mémoire vidéo
+n=0
+for f in glob.glob('godot/assets/armes/*.webp')+glob.glob('godot/assets/decor/*.webp')+glob.glob('godot/assets/persos/*.webp')+glob.glob('godot/assets/persos/var/*.webp')+glob.glob('godot/assets/meubles/*.webp'):
+    q=f+'.import'
+    if not os.path.exists(q): continue
+    s=open(q).read()
+    if 'compress/mode=0' in s and not f.endswith(('_lum.webp','_dir.webp')): open(q,'w').write(s.replace('compress/mode=0','compress/mode=2')); n+=1
+print(n,'images de modèles compressées')

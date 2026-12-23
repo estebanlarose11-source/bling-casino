@@ -52,16 +52,16 @@ func _nouveau(opt: Dictionary) -> void:
 # ───── la banque préparée à la planque : le plan, les spécialistes engagés, et Pixel qui travaille à distance
 func niv_(c: String) -> int: return int(S.opt.niv.get(c, 0))
 func val_(c: String) -> float: return float(Campagne.AM[c].lv[niv_(c)][1])
-func spe(m: String) -> float: var i: String = S.opt.equipe.get(m, "") if camp else ""; return Campagne.GENS[i].q if i else 1.0
+func spe(m: String) -> float: var i: String = S.opt.equipe.get(m, "") if camp else ""; return Campagne.qualite(i) if i else 1.0
 func _campagne() -> void:
 	var o: Dictionary = S.opt; var px := crew("pixel"); px.st = "distance"; px.y = 0.0; S.loin = {"l": 0.0, "e": 0.0, "c": 0.0}
 	pl.arm = maxf(60, val_("gilet")); S.vit = (1.2 if o.man == "force" else 1.0) * (1 + 0.15 * (val_("outils") - 1)) * (0.9 + 0.12 * spe("perceur"))
 	for m in o.equipe:
-		var i: String = o.equipe[m]; if i == "": continue
+		var i: String = o.equipe[m]; if i == "" or m == "guetteur": continue
 		var g: Dictionary = Campagne.GENS[i]; var c := crew(i)
 		if c.is_empty():   # un nouveau venu rejoint la Troupe
 			c = crew("machiniste").duplicate(true); c.id = i; c.n = g.n; c.mod = "f" if "Female" in g.mod else "h"; c.mod2 = g.mod; c.arme = g.arme; c.job = {"perceur": "percer", "conducteur": "logistique", "tireur": "guet"}[m]; c.x += 1.6; c.z += 1.4; S.crew.append(c)
-		c.moral = 90.0; c.hpm = 100.0 * clampf(g.q, 0.9, 1.6); c.hp = c.hpm
+		c.moral = 90.0; c.hpm = 100.0 * clampf(Campagne.qualite(i), 0.9, 1.9); c.hp = c.hpm
 	match o.arr:
 		"client": S.fait.calme_ = 1.0
 		"techniciens": S.fait.brouil = 1.0; S.ecm = 1; S.fait.ronde = 1.0
@@ -114,6 +114,19 @@ func oeil(a) -> Vector3: return Vector3(a.x, a.y + (1.0 if a.an == "crouch" or a
 func voit(a: Vector3, b: Vector3) -> bool:
 	_rq.from = a; _rq.to = b; _rq.collision_mask = 1
 	return espace.intersect_ray(_rq).is_empty()
+## fumigènes : un nuage de 12 s ; personne ne voit au travers
+func fumiger(lacet: float) -> bool:
+	if S.fin != null or Campagne.C.conso.fumigene <= 0: return false
+	Campagne.C.conso.fumigene -= 1; var d := Vector3(sin(lacet), 0, cos(lacet)); var m := mur(oeil(pl), d, 6.0); var l: float = 6.0 if m.is_empty() else maxf(0.5, oeil(pl).distance_to(m.position) - 0.5)
+	if not S.has("fum"): S.fum = []
+	S.fum.append({"x": pl.x + d.x * l, "y": pl.y, "z": pl.z + d.z * l, "t": 12.0}); E("fumigene", S.fum[-1]); return true
+func fumer(dt: float) -> void:
+	if not S.has("fum"): return
+	for f in S.fum: f.t -= dt
+	S.fum = S.fum.filter(func(f): return f.t > 0)
+func enfume(a: Vector3, b: Vector3) -> bool:
+	for f in S.get("fum", []): if f.t < 11.4 and Geometry3D.get_closest_point_to_segment(Vector3(f.x, f.y + 1.3, f.z), a, b).distance_to(Vector3(f.x, f.y + 1.3, f.z)) < 2.4: return true
+	return false
 func mur(o: Vector3, d: Vector3, m: float, masque := 1) -> Dictionary:
 	_rq.from = o; _rq.to = o + d * m; _rq.collision_mask = masque
 	return espace.intersect_ray(_rq)
@@ -1051,6 +1064,7 @@ func tirer(o: Vector3, d: Vector3, degats: float, loin := 70.0) -> Dictionary:
 			if qui.hp < 40: qui.st = "sol"; qui.w = 60.0; j("peur", 5); j("conf", -6)
 		elif qui.hp <= 0: tuer_otage(qui, true)
 	return {"t": best, "mur": m if qui == null else {}, "qui": qui, "tete": tete, "typ": typ}
+func feutre() -> void: S.stat.tirs += 1; if S.act == 1: masquer(true)   # arme silencieuse : on ne l’entend pas dehors
 func bruit() -> void:
 	S.stat.tirs += 1
 	if S.act == 1: masquer(true); return

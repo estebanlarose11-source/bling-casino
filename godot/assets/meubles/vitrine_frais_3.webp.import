@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpj74ixxkmp2w"
-path="res://.godot/imported/vitrine_frais_3.webp-9e02a3f65409cbe4596ec06099ed92cc.ctex"
+path.s3tc="res://.godot/imported/vitrine_frais_3.webp-9e02a3f65409cbe4596ec06099ed92cc.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c8a85eabd3337ad5ed88621bf9058405"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/vitrine_frais_3.webp"
-dest_files=["res://.godot/imported/vitrine_frais_3.webp-9e02a3f65409cbe4596ec06099ed92cc.ctex"]
+dest_files=["res://.godot/imported/vitrine_frais_3.webp-9e02a3f65409cbe4596ec06099ed92cc.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -32,7 +32,7 @@ func _batir() -> void:
 	var n := 0
 	for l in d.lots: n += l["items"].size()
 	if n:
-		lots = MultiMesh.new(); lots.transform_format = MultiMesh.TRANSFORM_3D; lots.use_custom_data = true; var b := BoxMesh.new(); b.size = Vector3.ONE; var m := ShaderMaterial.new(); m.shader = load("res://shaders/produits.gdshader"); m.set_shader_parameter("planche", load("res://assets/tex/produits.webp")); b.material = m; lots.mesh = b; lots.instance_count = n
+		lots = MultiMesh.new(); lots.transform_format = MultiMesh.TRANSFORM_3D; lots.use_custom_data = true; var b := BoxMesh.new(); b.size = Vector3.ONE; var m := ShaderMaterial.new(); m.shader = load("res://shaders/produits.gdshader"); m.set_shader_parameter("planche", load("res://assets/tex/%s.webp" % Carte.d.get("deco", {}).get("planche", "produits"))); b.material = m; lots.mesh = b; lots.instance_count = n
 		var i := 0
 		for k in d.lots.size():
 			var l: Dictionary = d.lots[k]
@@ -66,7 +66,7 @@ func _batir() -> void:
 			for y in [0.55, 1.5]: _cube(Vector3(w - 0.26, 0.7, 0.07), Vector3(w / 2, y, 0), _mat(Color(0.21, 0.26, 0.25), 0.45, 0.4), ch)
 			_cube(Vector3(0.16, 0.025, 0.16), Vector3(w - 0.12, 1.02, 0), _mat(Color(0.7, 0.68, 0.6), 0.25, 1.0), ch)
 	# voitures de police : elles arrivent en glissant depuis le bout de la rue
-	for q in [["police", "police1", 1.35, -26.0], ["police", "police2", -1.9, 26.0]]: var w := _voiture(q[0]); w.visible = false; var p: Array = d.points[q[1]]; pol.append([w, Vector3(p[0], 0, 8.6), q[2], q[3]])
+	for q in [["police", "police1", 1.35, -26.0], ["police", "police2", -1.9, 26.0]]: var w := _voiture(q[0]); w.visible = false; var p: Array = d.points[q[1]]; pol.append([w, Vector3(p[0], 0, d.get("deco", {}).get("zpol", 8.6)), q[2], q[3]])
 	for q in [Color(1, 0.08, 0.04), Color(0.06, 0.2, 1)]: var l := OmniLight3D.new(); l.light_color = q; l.omni_range = 26; l.omni_attenuation = 0.8; l.position = Vector3(0, 2.4, 7); l.light_volumetric_fog_energy = 2.0; l.visible = false; add_child(l); gyros.append(l)
 func _voiture(k: String) -> Node3D:   # recentrée, roues au sol
 	var o: Node3D = decor.objet(k); var bb := AABB(); var un := true
@@ -87,6 +87,10 @@ func brancher(b: Braquage) -> void:
 func _evt(n: String, d: Variant) -> void:
 	super._evt(n, d)
 	match n:
+		"boom":
+			secousse = 1.6; eclair.position = Vector3(d.x, d.y + 0.8, d.z); eclair.light_energy = 60.0
+			for i in 60: bouffee(Vector3(d.x, d.y + 0.6, d.z), 1, 2.4, 0.9, 0.5)
+			for i in 50: feu.add(Vector3(d.x, d.y + 0.7, d.z), Vector3(randf_range(-4, 4), randf_range(0.5, 5), randf_range(-4, 4)), randf_range(0.4, 0.9), randf_range(0.02, 0.05), Color(4, 2.2, 0.8, 0.9), 8)
 		"verre_l":
 			var v: Dictionary = Carte.d.vitrines[int(d)]; secousse = 0.5
 			for i in 40: feu.add(Vector3(v.x + randf_range(-0.5, 0.5), v.y + 0.25, v.z + randf_range(-0.8, 0.8)), Vector3(randf_range(-1.6, 1.6), randf_range(0.6, 2.6), randf_range(-1.6, 1.6)), randf_range(0.4, 0.9), randf_range(0.01, 0.03), Color(1.1, 1.5, 1.7, 0.8), 8)
@@ -124,14 +128,16 @@ func _rue(dt: float, _c: Vector3) -> void:
 		if w.visible: w.position = w.position.lerp(q[1], 1 - exp(-dt * 1.7))
 	for i in gyros.size(): var l: OmniLight3D = gyros[i]; l.visible = S.siege; l.position = Vector3((-9 if i == 0 else 8), 2.4, 8); l.light_energy = maxf(0, sin(temps * 6 + i * PI)) * 6.0
 
+# le râtelier : une place par arme, dans l'ordre de Campagne.ARSENAL
+const RATEL := [[9.25, 1.12], [9.65, 1.12], [10.2, 1.12], [10.95, 1.14], [9.25, 1.46], [11.7, 1.14], [10.0, 1.52], [11.1, 1.50], [10.0, 1.90], [11.35, 1.92]]
 # ───── la planque : tout ce qu'on voit dépend des améliorations
 func amenager() -> void:
-	var sig := str(Campagne.C.niv) + str(Campagne.C.armes); if sig == _niv: return
+	var sig := str(Campagne.C.niv) + str(Campagne.C.armes) + str(Campagne.C.masques); if sig == _niv: return
 	_niv = sig; for c in amen.get_children(): c.queue_free()
 	portesC.clear(); var N: Dictionary = Campagne.C.niv; var A := amen
 	for q in Carte.d.surs:
 		if q.k == "argent":
-			var k: int = [1, 1, 2, 2, 3, 3][int(N.coffre)]
+			var k: int = [1, 1, 2, 2, 3, 3, 3][int(N.coffre)]
 			_coffre(k, T(q.x, q.y + (0.55 if k == 1 else 0.0), q.z, q.r), 0, A)
 			if k == 1: _cube(Vector3(0.7, 0.55, 0.6), Vector3(q.x, q.y + 0.275, q.z), _mat(Color(0.23, 0.15, 0.10), 0.6), A)
 		else: var k: int = [1, 2, 2, 3, 3][int(N.ecrins)]; pose("l_ecrins%d" % k, q.x, q.y, q.z, q.r, A); var l := OmniLight3D.new(); l.light_color = Color(1, 0.88, 0.7); l.light_energy = 1.4; l.omni_range = 1.8; l.position = Vector3(q.x, q.y + [0.7, 1.28, 1.88][k - 1], q.z - 0.35); l.light_cull_mask = 2; A.add_child(l)
@@ -148,11 +154,16 @@ func amenager() -> void:
 	var i := 0
 	for a in Campagne.ARSENAL:
 		if not a in Campagne.C.armes: i += 1; continue
-		var o: Node3D = decor.objet("arme_" + a); o.transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3([9.45, 10.4, 11.5, 10.0, 11.4][i], [1.18, 1.16, 1.18, 1.68, 1.68][i], -5.86)); A.add_child(o); i += 1
-	if N.gilet: for z in int(N.gilet): _cube(Vector3(0.42, 0.52, 0.14), Vector3(9.5 + z * 0.6, 2.28, -5.86), _mat([Color(0.10, 0.13, 0.2), Color(0.06, 0.07, 0.08)][z], 0.85), A)
+		var o: Node3D = decor.objet("arme_" + a); o.transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3(RATEL[i][0], RATEL[i][1], -5.86)); A.add_child(o); i += 1
+	if N.gilet: for z in int(N.gilet): _cube(Vector3(0.40, 0.50, 0.14), Vector3(9.3 + z * 0.5, 2.62, -5.86), _mat([Color(0.10, 0.13, 0.2), Color(0.13, 0.15, 0.11), Color(0.06, 0.07, 0.08), Color(0.03, 0.03, 0.035)][z], 0.85), A)
+	# la penderie : tous les masques de l'équipe, exposés devant le vieux rideau
+	var bois := _mat(Color(0.17, 0.10, 0.06), 0.5); var nm := 0
+	for y: float in [1.18, 1.62]: _cube(Vector3(3.3, 0.035, 0.24), Vector3(-3.75, y, 5.66), bois, A)
+	for x: float in [-5.36, -2.14]: _cube(Vector3(0.05, 1.66, 0.24), Vector3(x, 0.83, 5.66), bois, A)
+	for f in Tenues.MASQUES: if f in Campagne.C.masques: for z in 2: var o: Node3D = decor.objet(Tenues.MASQUES[f].m[z].trim_prefix("+")); o.transform = T(-5.12 + 0.34 * (nm % 9), 1.34 + 0.44 * (nm / 9), 5.63, PI); A.add_child(o); nm += 1
 	# établi : perceuses et sacs
-	pose("perceuse", 11.9, 0, 0.75, -PI / 2, A); if N.outils >= 2: pose("caisse", 11.9, 0, -3.2, 0.3, A)
-	if N.outils >= 3: pose("perceuse", 11.9, 0, 1.7, -PI / 2 + 0.2, A)
+	pose("perceuse", 11.9, 0, 0.75, -PI / 2, A); if N.outils >= 3: pose("caisse", 11.9, 0, -3.2, 0.3, A)
+	if N.perceuses >= 1: pose("perceuse", 11.9, 0, 1.7, -PI / 2 + 0.2, A)
 	for z in 1 + int(N.sac): pose("sac", 12.55 - (z % 2) * 0.1, 0.02 + (z / 3) * 0.3, 0.5 + (z % 3) * 0.5 - 3.8, PI / 2 + z * 0.3, A)
 	# la voiture
 	var w := _voiture(["berline", "pickup", "coupe"][int(N.garage)]); w.reparent(A); var t: Vector3 = w.get_meta("t"); w.position = Vector3(9.6, 0, -1.3 if t.x > t.z else -1.0); w.rotation.y = PI / 2 if t.x > t.z else 0.0
@@ -166,7 +177,7 @@ func _planque(dt: float) -> void:
 	for c in planche: if is_instance_valid(c): c.queue_free()
 	planche.clear()
 	# billets et lingots dans le coffre, selon ce qu'il contient
-	var a: Dictionary = Carte.d.surs[0]; var k: int = [1, 1, 2, 2, 3, 3][int(C.niv.coffre)]; var y0: float = a.y + (0.55 if k == 1 else 0.0); var D_: Array = Casse.DIM[k]; var Ta: Array = Casse.TAB[k]; var cols := int((D_[0] - 0.15) / 0.162); var rgs := mini(4, int((D_[2] - 0.16) / 0.074)); var hx := 3 if k == 1 else 6; var tot := Ta.size() * cols * rgs * hx
+	var a: Dictionary = Carte.d.surs[0]; var k: int = [1, 1, 2, 2, 3, 3, 3][int(C.niv.coffre)]; var y0: float = a.y + (0.55 if k == 1 else 0.0); var D_: Array = Casse.DIM[k]; var Ta: Array = Casse.TAB[k]; var cols := int((D_[0] - 0.15) / 0.162); var rgs := mini(4, int((D_[2] - 0.16) / 0.074)); var hx := 3 if k == 1 else 6; var tot := Ta.size() * cols * rgs * hx
 	if Li.is_empty(): Li = serie("liasse", 760)
 	var nb := clampi(ceili(C.argent / Campagne.val("coffre") * tot), 1 if C.argent > 0 else 0, mini(tot, 760))
 	for i in nb:   # étage par étage, couche par couche, en commençant par le bord qu'on voit
@@ -179,7 +190,7 @@ func _planque(dt: float) -> void:
 	for i in mini(L2.size(), pr * rg * 2):
 		var r := i / (pr * 2); var c := i % pr; var pf := i / pr % 2; var o := pose("l_" + L2[i], b.x + ((c + 0.5) / pr - 0.5) * W, b.y + 0.42 + r * 0.30 + 0.05 + 0.012 * pf, b.z - 0.10 + pf * 0.16, PI, amen); planche.append(o)
 	for i in mini(12, int(C.stock.get("lingot", 0))): planche.append(pose("lingot", b.x - 0.28 + (i % 3) * 0.28, b.y + 0.02 + (i / 3) * 0.07, b.z - 0.45, PI / 2, amen))
-	for i in mini(10, Campagne.combien("divers") / 4 + (1 if Campagne.combien("divers") else 0)): planche.append(pose("caisse", 6.2 + (i % 2) * 0.72, 0.0 + (i / 4) * 0.5, 2.0 + (i / 2 % 2) * 0.7, 0.2 * (i % 3), amen))
+	for i in mini(10, ceili(Campagne.marchandises() / 5.0)): planche.append(pose("caisse", 6.2 + (i % 2) * 0.72, 0.0 + (i / 4) * 0.5, 2.0 + (i / 2 % 2) * 0.7, 0.2 * (i % 3), amen))
 	_tableaux(C)
 func _papier(x: float, y: float, w: float, h: float, titre: String, txt: String, c: Color, rot := 0.0) -> void:
 	var g := Node3D.new(); g.position = Vector3(x, y, -5.915); g.rotation.z = rot; amen.add_child(g); planche.append(g); var m := _mat(c, 0.9); m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 0.10; _cube(Vector3(w, h, 0.004), Vector3.ZERO, m, g); _cube(Vector3(0.022, 0.022, 0.022), Vector3(0, h / 2 - 0.03, 0.01), _mat(Color(0.75, 0.08, 0.06), 0.3), g)

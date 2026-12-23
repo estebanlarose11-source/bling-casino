@@ -140,6 +140,8 @@ func _evt(n: String, d: Variant) -> void:
 		"tir": tir(d)
 		"porte": secousse = 1.0; for i in 24: bouffee(Vector3(-4, -3.3, 5), 1, 1.6, 0.5, 0.35)
 
+func habille(i: int, femme: bool, k: String, v := 0) -> Perso:   # quelqu'un de l'équipe, dans la tenue du jour
+	var h := Tenues.habit(S.opt.get("look", Tenues.defaut()), i, femme); var p := perso(h[0], k, h[2], v); Tenues.teindre(p, h[0], h[1]); return p
 func perso(mod: String, k := "", m := "", v := 0) -> Perso:
 	var p := Perso.new(mod); p.femme = "Female" in mod; p.variante = v % 3; add_child(p); p.equiper(decor, k, m); return p
 
@@ -164,7 +166,7 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 		if q.st in ["capture", "distance"]: continue
 		q.masque = S.masque; var e: Dictionary = q
 		if not (S.masque and q.st == "ok"): e = q.duplicate(); e.arme = ""
-		var n := i; var o: Perso = montre.call(q.id, e, func(): return perso(q.get("mod2", "Construction_Female_01" if q.mod == "f" else "Construction_Male_02"), q.arme, "masque2" if n % 2 else "masque", n))
+		var n := i; var o: Perso = montre.call(q.id, e, func(): return perso(q.mod2, q.arme, "", n) if Carte.lieu == "planque" else habille(n, q.mod == "f", q.arme, n))
 		if q.cart != null and not chariots.has(q.id):
 			var k: Node3D = decor.objet("chariot"); add_child(k); var sacs := []
 			for z in 6: sacs.append(pose("sac", 0.18 if z % 2 else -0.18, 0.3 + (z >> 1) * 0.22, 0.1 if z % 2 else -0.1, 0, k))
@@ -185,10 +187,11 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 			if not p.bouclier: p.bouclier = pose("bouclier", 0.1, 0.62, 0.5, 0, p)
 			p.bouclier.visible = q.st != "hors"
 	_facade(montre)
-	if not moi.is_empty(): var p: Perso = montre.call("moi", moi, func(): return perso("Construction_Male_02", moi.k, "masque2")); if p: p.visible = true; p.armer(decor, moi.k)
+	if not moi.is_empty(): var p: Perso = montre.call("moi", moi, func(): return habille(8, false, moi.k)); if p: p.visible = true; p.armer(decor, moi.k)
 	for k in P.keys(): if not vus.has(k): if k[0] == "p" and k != "pixel": P[k].queue_free(); P.erase(k)
 	elif k == "moi": P[k].visible = false
 	ombres.multimesh.visible_instance_count = nb[0]
+	for f in S.get("fum", []): if randf() < dt * 16: bouffee(Vector3(f.x + randf_range(-1, 1), f.y + randf_range(0.3, 1.5), f.z + randf_range(-1, 1)), 1, 2.6, 0.62, 0.34)
 	_perceuses(dt, c); _butin(dt); _rue(dt, c)
 	for q in traits_: if q[1] > 0: q[1] -= dt; q[0].visible = q[1] > 0
 	eclair.light_energy *= exp(-dt * 34); feu.pas(dt); fumee.pas(dt); secousse = maxf(0, secousse - dt * 1.6)

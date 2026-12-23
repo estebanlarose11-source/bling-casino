@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://duo6q8w3o0pb"
-path="res://.godot/imported/pickup_2.webp-d828d6500dba59c2d44de9d54c56a147.ctex"
+path.s3tc="res://.godot/imported/pickup_2.webp-d828d6500dba59c2d44de9d54c56a147.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "04ee1b29975374a6ddec46ddcc2ed7f7"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/pickup_2.webp"
-dest_files=["res://.godot/imported/pickup_2.webp-d828d6500dba59c2d44de9d54c56a147.ctex"]
+dest_files=["res://.godot/imported/pickup_2.webp-d828d6500dba59c2d44de9d54c56a147.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,13 +3,13 @@ extends Node
 ## godot --headless --path . -- --braqueur=epicerie --n=20 [--niv=0..5] [--equipe] [--diff=dur] [--style=prudent|bete] [--arr=client] [--man=discret] [--sor=voiture] [--journal]
 const DT := 1.0 / 12
 var s: Casse; var S: Dictionary; var p: Dictionary; var way := PackedVector2Array(); var wi := 0; var cle := ""; var hold := 0.0; var cur := ""; var bad := 0; var journal := false; var rate := {}; var vise := ""; var visT := 0.0
-var A := {"n": "10", "niv": "0", "diff": "normal", "style": "prudent", "arr": "", "man": "", "sor": "", "braqueur": "epicerie", "equipe": ""}
+var A := {"n": "10", "niv": "0", "diff": "normal", "style": "prudent", "arr": "", "man": "", "sor": "", "braqueur": "epicerie", "equipe": "", "graine": "0"}
 func _ready() -> void:
 	Campagne.essai = true
 	for a in OS.get_cmdline_user_args(): var k := a.trim_prefix("--").get_slice("=", 0); if A.has(k): A[k] = a.get_slice("=", 1) if "=" in a else "oui"
 	journal = "--journal" in OS.get_cmdline_user_args(); if A.braqueur == "carriere": Carte.charger("epicerie"); await _carriere(); get_tree().quit(); return
 	var murs := Node3D.new(); add_child(murs); Carte.charger(A.braqueur); Carte.construire_murs(murs); await get_tree().physics_frame; await get_tree().physics_frame
-	Campagne.C = Campagne.neuve(); Campagne.C.cible = A.braqueur; var v := []; var ok := 0; var t := 0.0; var nv := int(A.niv); for k in Campagne.C.niv: Campagne.C.niv[k] = mini(nv, Campagne.AM[k].lv.size() - 1)
+	Campagne.C = Campagne.neuve(); Campagne.C.cible = A.braqueur; var v := []; var ok := 0; var t := 0.0; var nv := int(A.niv); Campagne.C.xp = 9999.0; for k in Campagne.C.niv: Campagne.C.niv[k] = mini(nv, Campagne.AM[k].lv.size() - 1)
 	if A.equipe: Campagne.C.equipe = [{"perceur": "ferraille", "conducteur": "bitume", "tireur": "meche"}, {"perceur": "enclume", "conducteur": "machiniste", "tireur": "rempart"}, {"perceur": "marteau", "conducteur": "mistral", "tireur": "balcon"}][clampi(int(A.equipe) - 1, 0, 2)]
 	for i in int(A.n):
 		var ty: Array = ["client", "derriere", "force"]; var o := Campagne.options(); o.diff = A.diff; o.graine = 31 * i + 5; o.arr = A.arr if A.arr else ty[i % 3]; o.man = A.man if A.man else ["menace", "discret", "eclair"][(i / 3) % 3]; o.sor = A.sor if A.sor else ("chauffeur" if A.equipe else ["voiture", "pied"][i % 2])
@@ -100,7 +100,7 @@ func _quoi() -> Array:
 		var q: Dictionary = b[1]; var d := Vector2(p.x - q.x, p.z - q.z); var at: Vector2 = Vector2(q.x, q.z) + d.normalized() * 0.8
 		if q.s >= 0: var w := s.devant(S.surs[q.s], 0.7); at = Vector2(w.x, w.z)
 		return ["prendre:%d" % b[0], at.x, at.y, q.x, q.z]
-	if vi >= 0: var q: Dictionary = Carte.d.vitrines[vi]; return [("couper:%d" if s.N.outils >= 2 and not S.sonore else "casser:%d") % vi, q.x, q.z]
+	if vi >= 0: var q: Dictionary = Carte.d.vitrines[vi]; return [("couper:%d" if s.N.verre >= 1 else "casser:%d") % vi, q.x, q.z]
 	if S.drills.any(func(d): return d.st == "run") or S.hacks.size(): return ["x", p.x, p.z]
 	if S.sacP > 0 and peut: return ["charger", so[0], so[2]]
 	if S.portes.get("arriere", false): return ["porte:arriere", P.porte[0], P.porte[2] + 0.85, P.porte[0], P.porte[2] - 1]
@@ -109,22 +109,33 @@ func _quoi() -> Array:
 ## une carrière entière : on enchaîne les casses et on dépense tout, pour mesurer la progression
 func _carriere() -> void:
 	for g in int(A.n):
-		Campagne.C = Campagne.neuve(); var C: Dictionary = Campagne.C; var T := 0.0; var mars := Node3D.new(); add_child(mars); Carte.lieu = ""; seed(g * 7 + 1); var ici := ""
-		for tour in 60:
+		Campagne.C = Campagne.neuve(); Campagne.fin_prologue(true); var C: Dictionary = Campagne.C; var T := 0.0; var mars := Node3D.new(); add_child(mars); Carte.lieu = ""; seed((g + int(A.graine)) * 7 + 1); var ici := ""; var vus := {}; var rate_ := {}
+		for tour in 90:
 			for f in Campagne.FAM: Campagne.vendre(f)
+			for k in ["doigts", "ombre", "voix", "bagout", "force", "sang"]: while Campagne.apprendre(k): pass
+			# le lieu : le plus riche ouvert à ce rang, sauf après un échec ; de temps en temps on revient compléter les défis
+			var L := Campagne.LIEUX.keys().filter(func(k): return not Campagne.LIEUX[k].get("bientot", false) and k != "banque" and Campagne.LIEUX[k].rang <= Campagne.rang() and Campagne.LIEUX[k].prep * 2.0 <= C.argent and rate_.get(k, 0) <= tour)
+			if L.is_empty(): L = ["laverie"]
+			L.sort_custom(func(a, b): return Campagne.LIEUX[a].seuils > Campagne.LIEUX[b].seuils)
+			var neuf := L.filter(func(k): return not C.faits.has(k)); C.cible = neuf[-1] if neuf else L[mini(tour % 3, L.size() - 1)]
+			# l'équipe : la meilleure qu'on puisse payer sans y laisser plus du dixième du butin attendu
+			for m in Campagne.METIERS:
+				C.equipe[m] = ""
+				for id in Campagne.GENS: var G: Dictionary = Campagne.GENS[id]; if G.m == m and Campagne.dispo(id) and not C.prison.has(id) and G.avance < minf(C.argent * 0.12, Campagne.LIEUX[C.cible].seuils * 0.08): C.equipe[m] = id
+			var gar: float = Campagne.avance() + (0.0 if C.casses < 3 else 200.0)
+			for a in Campagne.ARSENAL: if not a in C.armes and Campagne.ARSENAL[a][0] < (C.argent - gar) * 0.3: Campagne.acheter(a)
 			while true:   # la moins chère d'abord
-				var b := ""; var bp := 1e12; for k in C.niv: var q: float = Campagne.prix(k); if q > 0 and q < bp: bp = q; b = k
-				if b == "" or C.argent - bp < (0 if ici == "" or C.cible == "epicerie" else 12000): break
+				var b := ""; var bp := 1e12
+				for k in C.niv: var q: float = Campagne.prix(k); if q > 0 and q < bp and k != "ecrins" or q > 0 and k == "ecrins" and Campagne.pieces() > 0 and q < bp: bp = q; b = k
+				if b == "" or C.argent - bp < gar: break
 				Campagne.ameliorer(b)
-			var riche := 2 if C.argent > 400000 else (1 if C.argent > 45000 else 0)
-			C.cible = "bijouterie" if C.argent > 12000 and C.casses > 2 else "epicerie"
-			for m in ["perceur", "conducteur", "tireur"]: C.equipe[m] = ""
-			if C.cible == "bijouterie": for m in Campagne.METIERS: for id in Campagne.GENS.keys(): if Campagne.GENS[id].m == m and not C.prison.has(id) and [200, 2500, 20000].find(Campagne.GENS[id].avance) <= riche: C.equipe[m] = id
 			C.plan.petit = {"arr": "derriere", "man": "discret", "sor": "chauffeur" if C.equipe.conducteur else "voiture"}
-			if Campagne.manque() != "": C.cible = "epicerie"; for m in C.equipe: C.equipe[m] = ""
-			if Campagne.manque() != "" or C.equipe.conducteur == "": C.plan.petit.sor = "voiture"
+			if Campagne.manque() != "": print("   ! ", C.cible, " : ", Campagne.manque()); C.cible = "laverie"; for m in C.equipe: C.equipe[m] = ""
+			if C.equipe.conducteur == "": C.plan.petit.sor = "voiture"
 			if C.cible != ici: ici = C.cible; mars.queue_free(); mars = Node3D.new(); add_child(mars); Carte.charger(ici); Carte.construire_murs(mars); await get_tree().physics_frame; await get_tree().physics_frame
-			Campagne.partir(); var o := Campagne.options(); o.graine = g * 1000 + tour; var r := jouer(o); T += S.t + 60; var B := Campagne.encaisser(r)
-			print("%2d  %-10s %-7s %9s  coffre %-12s niv %s  %3d min" % [tour + 1, ici, S.fin.f, Campagne.gros(B.brut), Campagne.gros(C.argent), C.niv.values(), T / 60])
-			if C.argent + Campagne.valeur() > 3e6: break
+			Campagne.partir(); var o := Campagne.options(); o.graine = g * 1000 + tour; var r := jouer(o); T += S.t + 90; var B := Campagne.encaisser(r)
+			if not r.ok: rate_[ici] = tour + 3
+			var pr := "" if vus.has(ici) else "  NOUVEAU LIEU"; vus[ici] = 1
+			print("%2d  %-11s %-7s %9s  coffre %-11s rang %d  %s niv %s  arme %s %3d min%s" % [tour + 1, ici, S.fin.f, Campagne.gros(B.brut), Campagne.gros(C.argent), Campagne.rang(), "*".repeat(r.etoiles).rpad(3), "".join(C.niv.values().map(func(x): return str(x))), "+".join(C.armes.slice(-1)), T / 60, pr])
+			if Campagne.rang() >= 9 and C.argent > 1e6: break
 		mars.queue_free()

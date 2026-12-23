@@ -64,17 +64,20 @@ func titre_planque() -> void:
 	for q in [["marteau", "Construction_Male_02", "v1"], ["velours", "Construction_Female_01", "v3"], ["machiniste", "Male_Adult_02", "v4"], ["enclume", "Male_Adult_08", "v5"]]:
 		if s.crew(q[0]).is_empty(): s._pose_(q[0], q[0], q[1], Carte.d.points[q[2]], "phone" if q[2] == "v4" else "idle")
 	monde.brancher(s); camT.make_current(); camT.fov = 52; sons.musique("titre"); menus.titre()
-func _armes_moi() -> Array: var L: Array = Campagne.C.get("prises", []).duplicate(); L.append("xd"); return L
+func _armes_moi() -> Array: var L: Array = Campagne.C.get("prises", []).duplicate(); L.append(Campagne.C.poche); return L
+func _chiffres(o: bool) -> void:   # tes armes telles que tu les as montées
+	Donnees.mienne = {}; if o: for a in Campagne.C.armes: Donnees.mienne[a] = Campagne.arme(a)
 func planque(x: Dictionary) -> void:
-	s = Repaire.new({"diff": Reglages.v.diff, "ou": x.get("ou", "depart")}, get_world_3d().direct_space_state); S = s.S; _entrer(["xd"])
+	s = Repaire.new({"diff": Reglages.v.diff, "ou": x.get("ou", "depart")}, get_world_3d().direct_space_state); S = s.S; _chiffres(true); _entrer([Campagne.C.poche])
 	sons.musique("infiltration"); sons.brancher(s, j.cam)
 	if x.has("bilan"): bureau("bilan", x.bilan)
-	elif not Campagne.C.vu.has("accueil"): Campagne.C.vu.accueil = 1; Campagne.garder(); hud.carton = {"h": "La planque", "n": "Tout commence ici", "s": "Prépare, braque, revends, améliore", "t": 5.0}; _apres(5.5, func(): sons.dire("Pixel", "Bienvenue chez nous. C’est petit, c’est humide, et dans six mois c’est un palace."); hud._evt("dit", {"who": "Pixel", "txt": "Bienvenue chez nous. C’est petit, c’est humide, et dans six mois c’est un palace.", "t": 6.0}))
+	elif not Campagne.C.vu.has("accueil"): Campagne.C.vu.accueil = 1; Campagne.garder(); hud.carton = {"h": "La planque", "n": "On repart de zéro", "s": "Les billets étaient marqués, la Troupe s’est dispersée" if x.get("arrivee", false) else "Tout a été saisi, la Troupe s’est dispersée", "t": 6.0}; _pixel_dit(6.5, "Il ne reste que toi, moi, un vieux P trente-huit et quelques billets."); _pixel_dit(13.0, "On recommence par des petites boutiques. Laverie, boulangerie, épicerie."); _pixel_dit(20.0, "Avec l’argent, on achète du matériel, des armes, une équipe. Et un jour, on retourne à la banque.")
+func _pixel_dit(q: float, x: String) -> void: _apres(q, func(): sons.dire("Pixel", x); hud._evt("dit", {"who": "Pixel", "txt": x.replace("P trente-huit", "P38"), "t": 6.0}))
 func casse(x: Dictionary) -> void:
-	s = Casse.new(x, get_world_3d().direct_space_state); S = s.S; _entrer(_armes_moi()); var L: Dictionary = s.L; hud.carton = {"h": "Le casse", "n": L.n, "s": L.s, "t": 4.5}; sons.jouer("sting"); sons.brancher(s, j.cam)
+	s = Casse.new(x, get_world_3d().direct_space_state); S = s.S; _chiffres(true); _entrer(_armes_moi()); var L: Dictionary = s.L; hud.carton = {"h": "Le casse", "n": L.n, "s": L.s, "t": 4.5}; sons.jouer("sting"); sons.brancher(s, j.cam)
 	if S.fait.is_empty() and Campagne.C.casses == 0: _apres(5.0, func(): astuce("casse", {"client": "Regarde où sont la caisse, les caméras et la porte du fond. Puis garde H appuyé pour mettre le masque.", "derriere": "Garde E appuyé devant la porte de derrière pour la crocheter.", "force": "Crie avec F : ceux qui te voient se couchent."}[x.arr]))
 func _entrer(armes: Array) -> void:
-	j = Joueur.new(S.pl); j.sorties = armes; add_child(j); j.process_mode = Node.PROCESS_MODE_PAUSABLE; j.tiers = Reglages.v.get("tiers", false); hud.j = j; hud.affiche = true; hud.brancher(s); monde.brancher(s); s.evt.connect(_evt); j.pied.connect(_pied); etat = "jeu"; finT = 0; aide_vue = {}; menus.fermer(); capturer(true); j.cam.make_current()
+	j = Joueur.new(S.pl); j.sorties = armes; j.forme = Campagne.tal("force"); add_child(j); j.process_mode = Node.PROCESS_MODE_PAUSABLE; j.tiers = Reglages.v.get("tiers", false); hud.j = j; hud.affiche = true; hud.brancher(s); monde.brancher(s); s.evt.connect(_evt); j.pied.connect(_pied); etat = "jeu"; finT = 0; aide_vue = {}; menus.fermer(); capturer(true); j.cam.make_current()
 ## partir de la planque : le lieu, le plan et l'équipe choisis
 func partir() -> void:
 	if Campagne.manque() != "": hud._evt("info", {"txt": Campagne.manque(), "cl": "bad"}); sons.jouer("non"); return
@@ -84,14 +87,14 @@ func partir() -> void:
 func rentrer(res: Dictionary) -> void: var b := Campagne.encaisser(res); b.defis = res.get("defis", []); b.t = res.get("t", 0.0); voyage.emit("planque", "planque", {"ou": "voiture", "bilan": b})
 
 # ───── les postes de la planque : la caméra se pose devant, le menu s'ouvre à droite
-const VUES := {"plan": [-0.45, 1.78, -2.55, 0.0, 0.0], "equipe": [3.75, 1.78, -2.95, 0.0, 0.0], "pixel": [-5.75, 1.62, -3.85, 90.0, -6.0], "telephone": [-1.05, 1.42, 3.75, 180.0, -12.0], "argent": [0.75, 1.25, 3.45, 180.0, -5.0], "bijoux": [2.70, 1.35, 3.25, 180.0, -5.0], "etabli": [9.9, 1.62, -0.55, -90.0, -9.0], "armes": [12.0, 1.72, -2.75, 0.0, 0.0], "voiture": [10.9, 1.45, 4.6, 8.0, -7.0], "bilan": [4.6, 1.8, 2.6, 62.0, -5.0]}
+const VUES := {"plan": [-0.45, 1.78, -2.55, 0.0, 0.0], "equipe": [3.75, 1.78, -2.95, 0.0, 0.0], "pixel": [-5.75, 1.62, -3.85, 90.0, -6.0], "telephone": [-1.05, 1.42, 3.75, 180.0, -12.0], "argent": [0.75, 1.25, 3.45, 180.0, -5.0], "bijoux": [2.70, 1.35, 3.25, 180.0, -5.0], "etabli": [9.9, 1.62, -0.55, -90.0, -9.0], "armes": [12.0, 1.72, -2.75, 0.0, 0.0], "voiture": [10.9, 1.45, 4.6, 8.0, -7.0], "penderie": [-5.0, 1.62, 3.35, 180.0, -6.0], "bilan": [4.6, 1.8, 2.6, 62.0, -5.0]}
 func bureau(k: String, x = null) -> void:
 	if k == "sortie": partir(); return
 	if ouvre == "": vise0 = j.cam.global_transform; camT.global_transform = vise0; camT.fov = j.cam.fov; viseT = 0.0
 	else: vise0 = camT.global_transform; viseT = 0.0
 	ouvre = k; etat = "bureau"; capturer(false); hud.affiche = false; hud.queue_redraw(); S.ouvert = [k]; if VUES.has(k): var q: Array = VUES[k]; vise1 = Transform3D(Basis.from_euler(Vector3(deg_to_rad(q[4]), deg_to_rad(q[3]), 0)), Vector3(q[0], q[1], q[2])); camT.make_current()
 	if k != "bilan" and not Campagne.C.vu.has(k): Campagne.C.vu[k] = 1; Campagne.garder()
-	sons.jouer({"pixel": "radio", "telephone": "radio", "argent": "coffre", "bijoux": "coffre", "armes": "meca", "etabli": "meca"}.get(k, "clic"), null, -4); menus.bureau.ouvrir(k, x)
+	sons.jouer({"pixel": "radio", "telephone": "radio", "argent": "coffre", "bijoux": "coffre", "armes": "meca", "etabli": "meca", "penderie": "zip"}.get(k, "clic"), null, -4); menus.bureau.ouvrir(k, x)
 func fermer_bureau() -> void:
 	ouvre = ""; menus.bureau.id = ""; S.ouvert = []; etat = "jeu"; menus.fermer(); hud.affiche = true; capturer(true); j.cam.make_current(); if s is Repaire: s.equipe(); monde.renouer()
 
@@ -109,12 +112,23 @@ func _vider() -> void:
 func partie(garde := {}) -> void:
 	_vider(); rampe.visible = false; monde.lum_max = 1.0; monde.lum = 1.0; monde.expo = 1.0; var opt: Dictionary = garde.S.opt if garde.has("S") else garde.get("opt", {"diff": Reglages.v.diff, "court": Reglages.v.court}); if not garde.has("S"): garde = {}
 	for k in Carte.portes.keys(): Carte.porte(k, true)
-	s = Braquage.new(opt, get_world_3d().direct_space_state, garde.S if garde else {}); S = s.S; j = Joueur.new(S.pl)
-	j.sorties = garde.sorties if garde else (_armes_moi() if opt.get("camp", false) else [Reglages.v.arme1, Reglages.v.arme2, "xd"]); add_child(j); j.process_mode = Node.PROCESS_MODE_PAUSABLE
+	if not opt.has("look"): opt.look = Tenues.defaut()
+	_chiffres(opt.get("camp", false)); s = Braquage.new(opt, get_world_3d().direct_space_state, garde.S if garde else {}); S = s.S; j = Joueur.new(S.pl)
+	j.sorties = garde.sorties if garde else (_armes_moi() if opt.get("camp", false) else [Reglages.v.arme1, Reglages.v.arme2, "xd"]); j.forme = Campagne.tal("force") if opt.get("camp", false) else 0; add_child(j); j.process_mode = Node.PROCESS_MODE_PAUSABLE
 	if garde: j.mun = garde.mun; j.prendre(garde.arme)
 	hud.j = j; hud.affiche = true; hud.brancher(s); monde.brancher(s); sons.brancher(s, j.cam); s.evt.connect(_evt); j.pied.connect(_pied); etat = "jeu"; gardT = 25; finT = 0; aide_vue = {}
 	menus.fermer(); capturer(true); j.cam.make_current()
 	if not garde: hud._evt("acte", 1); sons.jouer("sting"); _apres(6.0, func(): sons.dire("recit", "Une banque, trente-deux otages, soixante coffres. Et personne ne doit mourir."))
+## le premier coup d'une carrière : la banque, avec quelques conseils au bon moment
+const GUIDE := [["Z Q S D pour marcher, Maj pour courir, la souris pour regarder. Les losanges dorés montrent où aller.", "t8"], ["E : agir. Reste appuyé devant une porte ou un objet jusqu’à ce que la barre soit pleine.", "t20"], ["Le poste de sécurité est à vous. Fais encore un tour, puis garde H appuyé : toute l’équipe met le masque.", "poste"],
+	["F : crier. Tout le monde se couche. Un regard et une voix ferme évitent bien des coups de feu.", "masque"], ["Tab : le plan. Donne un travail à chacun : percer, garder les otages, tenir les fenêtres.", "acte3"], ["Les perceuses travaillent seules, mais elles chauffent. Va voir celles qui clignotent.", "perce"], ["Prends les sacs avec E, lance-les avec G et pose-les au quai. Chaque sac compte.", "porte"], ["C’est l’heure. Suis le losange doré jusqu’à la sortie et ne te retourne pas.", "acte5"]]
+func _guide() -> void:
+	if not S.opt.get("prologue", false): return
+	for q in GUIDE:
+		if aide_vue.has(q[1]): continue
+		if {"t8": S.t > 8, "t20": S.t > 20, "poste": S.act == 1 and bool(S.poste) and S.t > 26, "masque": S.masque and S.act >= 2, "acte3": S.act >= 3, "perce": S.act >= 3 and S.drills.size() > 1, "porte": S.porte >= 1, "acte5": S.act >= 5}[q[1]]: astuce(q[1], q[0]); return
+## la fin du prologue : la Troupe se disperse, tu arrives à la planque presque les mains vides
+func apres_prologue(bon: bool) -> void: Campagne.fin_prologue(bon); voyage.emit("planque", "planque", {"arrivee": bon})
 func _apres(x: float, f: Callable) -> void: var q := s; get_tree().create_timer(x, false).timeout.connect(func(): if s == q: f.call())
 func capturer(o: bool) -> void:
 	if not robot: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if o else Input.MOUSE_MODE_VISIBLE
@@ -204,8 +218,10 @@ func _touche(k: int) -> void:
 		KEY_F: if S.masque and criT <= 0 and S.dlg == null: criT = 1.6; var n := s.crier(); sons.crier("moi", Sons.V.moi); if n: hud._evt("info", {"txt": ("%d personne%s à terre" % [n, "s" if n > 1 else ""] if petit() else "%d otage%s obéi%s" % [n, "s" if n > 1 else "", "ssent" if n > 1 else "t"]), "cl": ""})
 		KEY_G: if S.pl.sac > 0: s.lacher(j.lacet, 3.6)
 		KEY_T: s.appeler()
+		KEY_X: if S.masque and s.has_method("fumiger") and (s is Casse or S.opt.get("camp", false)) and S.pl.down <= 0: sons.jouer("sac") if s.fumiger(j.lacet) else sons.jouer("non")
+		KEY_B: if s is Casse: sons.jouer("panne" if s.brouiller() else "non")
 func _rechargee(a: String) -> void:
-	var r: float = Donnees.ARMES[a].rel; _apres(r * 0.45, func(): sons.jouer("meca")); _apres(r * 0.92, func(): if j.arme == a and j.recharge > 0: j.finir_recharge(); sons.jouer("meca"))
+	var r: float = Donnees.arme(a).rel; _apres(r * 0.45, func(): sons.jouer("meca")); _apres(r * 0.92, func(): if j.arme == a and j.recharge > 0: j.finir_recharge(); sons.jouer("meca"))
 func pause(o: bool) -> void:
 	etat = "pause" if o else "jeu"; get_tree().paused = o; capturer(not o); hud.affiche = not o; hud.queue_redraw()
 	if o: garder(); menus.pause()
@@ -226,9 +242,9 @@ func _gachette() -> void:
 	if j.mun[j.arme][0] <= 0 and j.recharge <= 0 and tirT <= 0:
 		sons.jouer("vide"); tirT = 0.25
 		if j.recharger(): _rechargee(j.arme)
-	elif not Donnees.ARMES[j.arme].auto: _feu()
+	elif not Donnees.arme(j.arme).auto: _feu()
 func _feu() -> void:
-	var a: Dictionary = Donnees.ARMES[j.arme]; if tirT > 0 or j.recharge > 0 or j.pret > 0.15 or j.mun[j.arme][0] <= 0: return
+	var a: Dictionary = Donnees.arme(j.arme); if tirT > 0 or j.recharge > 0 or j.pret > 0.15 or j.mun[j.arme][0] <= 0: return
 	tirT = 60.0 / a.rpm; j.mun[j.arme][0] -= 1; j.jouer("fire", 0.0); mitraille += 1; var b := j.cam.global_basis; var o := j.cam.global_position; var m := j.bout()
 	if j.tiers: o += -b.z * 1.6
 	var e: float = a.spr * (0.4 if j.vise and a.pel == 1 else 1.0) * (1 + S.pl.mv * 0.14 + j.kick * 0.18) * (0.75 if S.pl.crouch else 1.0); var touche := ""
@@ -240,14 +256,16 @@ func _feu() -> void:
 		elif not q.mur.is_empty(): monde.impact(p, q.mur.normal); if i < 2: sons.jouer("impact", p)
 	if touche: hud.touche_ = 1.0; hud.touche_k = touche; sons.jouer("touche", null, 3 if touche == "tete" else 0)
 	monde.eclat(m, 7.0); sons.jouer("tir_" + j.arme); if randf() < 0.5: sons.jouer("douille")
-	j.kick = minf(j.kick + (1.0 if a.pel == 1 else 2.4), 3.4); j.pitch = clampf(j.pitch + a.rec * (0.6 if j.vise else 1.0), -1.45, 1.45); j.lacet += randf_range(-0.4, 0.4) * a.rec; s.bruit()
+	j.kick = minf(j.kick + (1.0 if a.pel == 1 else 2.4), 3.4); j.pitch = clampf(j.pitch + a.rec * (0.6 if j.vise else 1.0), -1.45, 1.45); j.lacet += randf_range(-0.4, 0.4) * a.rec
+	if a.bruit > 0: s.bruit()
+	else: s.feutre()
 
 # ───── ce qu'on peut faire ici
 func _actions() -> void:
 	var L := s.actions(); var o := j.cam.global_position; var av := -j.cam.global_basis.z; var b = null; var bs := 1e9
 	if not petit() and S.masque and S.pl.sac <= 0: for q in [[2.9, 0, 11.6], [15.5, -5, -18.5]]:
 		var d := Vector2(q[0] - S.pl.x, q[2] - S.pl.z).length()
-		if d < 1.9 and absf(S.pl.y - q[1]) < 1.5 and j.mun[j.arme][1] < Donnees.ARMES[j.arme].res: L.append({"id": "mun", "txt": "Prendre des munitions", "dur": 1.5, "x": q[0], "y": q[1] + 0.6, "z": q[2], "d": d})
+		if d < 1.9 and absf(S.pl.y - q[1]) < 1.5 and j.mun[j.arme][1] < Donnees.arme(j.arme).res: L.append({"id": "mun", "txt": "Prendre des munitions", "dur": 1.5, "x": q[0], "y": q[1] + 0.6, "z": q[2], "d": d})
 	for q in L:
 		var v := Vector3(q.x, q.y, q.z) - o; var c := av.dot(v.normalized()); var n: float = q.d * 0.4 + (1 - c) * 9.0 if petit() else q.d + (1 - c) * 2.2; if c < 0.2 and q.d > 1.0: continue
 		if act != null and q.id == act.id: n -= 0.3
@@ -267,7 +285,7 @@ func _interagir(dt: float) -> void:
 		tenu += dt / maxf(0.05, act.dur); j.bloc = minf(1, j.bloc + dt * 7)
 		if tenu >= 1:
 			tenu = 0; relache = true
-			if act.id == "mun": for a in j.sorties: j.mun[a][1] = Donnees.ARMES[a].res; sons.jouer("meca")
+			if act.id == "mun": for a in j.sorties: j.mun[a][1] = Donnees.arme(a).res; sons.jouer("meca")
 			else: s.faire(act.id)
 			if act != null and act.get("raf", false): relache = false   # ramassage en continu
 			act = null; scan = 0
@@ -328,7 +346,7 @@ func _process(dt: float) -> void:
 	if etat == "jeu" and _peut() and S.pl.arme:
 		var gj := Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) > 0.4
 		if (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or gj:
-			if Donnees.ARMES[j.arme].auto: _feu() if j.mun[j.arme][0] > 0 else _gachette()
+			if Donnees.arme(j.arme).auto: _feu() if j.mun[j.arme][0] > 0 else _gachette()
 			elif gj and mitraille == 0: _gachette()
 		else: mitraille = 0
 	j.bouger(dt, lent); j.image(dt, monde.secousse); scan -= dt
@@ -337,7 +355,7 @@ func _process(dt: float) -> void:
 	else: hud.act = null
 	var moi := {}
 	if j.tiers: moi = {"x": S.pl.x, "y": S.pl.y, "z": S.pl.z, "yaw": S.pl.yaw, "mv": S.pl.mv, "an": "lie" if S.pl.down > 0 else ("work" if j.bloc > 0.3 else ("crouch" if S.pl.crouch and S.pl.mv < 0.3 else ("aim" if j.vise or tirT > 0 else "idle"))), "arme": j.arme if S.pl.arme and S.pl.sac <= 0 else "", "k": j.arme, "masque": S.masque, "port": 1 if S.pl.sac > 0 else 0, "pit": j.pitch}
-	monde.pas(dt, j.cam, moi); gardT -= dt
+	monde.pas(dt, j.cam, moi); gardT -= dt; if not petit() and Engine.get_process_frames() % 30 == 0: _guide()
 	if gardT <= 0: gardT = 25; garder()
 	if S.fin != null:
 		finT += dt; hud.queue_redraw()

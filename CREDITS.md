@@ -35,6 +35,12 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | trousse | [Wall mount first aid kit](https://sketchfab.com/3d-models/wall-mount-first-aid-kit-e6177c57f52e4e76970d1349472a21eb) | AlexKurts | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | vestiaire | [Locker Room - 1MB](https://sketchfab.com/3d-models/locker-room-1mb-cce67ec0e42b417a969869482c5b2d3a) | Mehdi Shahsavan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | vitrine_frais | [Display Case for Groceries](https://sketchfab.com/3d-models/display-case-for-groceries-2b777f898a3d4ee9bf124390f0440b31) | Kirill Chechin | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Desert Eagle (pistolet : ELIZION, bras : Blue-Spirit) | [Desert Eagle | First Person Animations](https://sketchfab.com/models/09a213d8510a42d1b747135e85712eff) | 1Matzh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| MPA 30 SST (arme : eNse7en, bras : DJMaesen) | [SMG FPS Animations](https://sketchfab.com/models/ca37ea9148dc4fcc9cc632175d311b23) | Cransh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Saiga-9 (arme : rwroclav, bras : DJMaesen) | [FPS Saiga animations](https://sketchfab.com/models/8c911e4dbe9145dfaf7b269bb351f6b4) | Cransh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Saiga-9, course | [FPS Arms saiga animations remake](https://sketchfab.com/models/74e30b71e4a049b2a82b9d18f58e623c) | Cransh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Carabine à lunette (fusil : Oleg Anufriev « Naches », bras : DJMaesen) | [FPS animations sniper rifle](https://sketchfab.com/models/c15ae8393d824f5b929e3f69691cdd31) | Cransh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Walther P38 | [Service Pistol](https://polyhaven.com/a/service_pistol) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
 
 **Personnages et animations** : Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox
 

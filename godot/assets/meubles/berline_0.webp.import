@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bo87arw6mabbm"
-path="res://.godot/imported/berline_0.webp-ee921dd67c365c6014b4350ea3227230.ctex"
+path.s3tc="res://.godot/imported/berline_0.webp-ee921dd67c365c6014b4350ea3227230.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0629fcff047052a4c3ece14c0eb1c138"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/berline_0.webp"
-dest_files=["res://.godot/imported/berline_0.webp-ee921dd67c365c6014b4350ea3227230.ctex"]
+dest_files=["res://.godot/imported/berline_0.webp-ee921dd67c365c6014b4350ea3227230.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

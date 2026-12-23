@@ -17,6 +17,16 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
   au plus dur (bijouteries, banques, avec une vraie équipe). Les lieux « Bientôt » de `Campagne.LIEUX` sont les prochains.
 - Armes réelles seulement. Vraie qualité visuelle. Configuration minimum GTX 960 / 1050 Ti, 8 Go, disque dur ; maximum RTX 3060.
 
+### Nouvelle direction (décembre 2026) : un jeu « vraiment très évolutif »
+
+- **Au moins une bonne dizaine de petits commerces** à braquer au début (tabac, épicerie, station-service…), chacun avec son décor, son butin.
+- **Les tenues et les masques changent à chaque braquage** : combinaisons, costume-cravate, survêtement, ouvriers… masques drôles (animaux,
+  clowns) ou sérieux (cagoule, porcelaine). « Plein de styles différents ». On en achète d'autres dans la planque.
+- **Les armes s'achètent** : on commence avec une arme médiocre, les bonnes coûtent cher et s'améliorent.
+- **Le tout premier braquage d'une carrière = la grande banque**, guidée, pour apprendre le jeu. Ensuite seulement on arrive à la planque, presque
+  sans rien, et il faut **s'améliorer pour devenir un braqueur compétent**. La banque, refaite pour de bon, est le grand but.
+- **Tout s'améliore, à fond** : équipes plus fortes, perceuses plus rapides, coffres, sacs, voiture, planque, le joueur lui-même.
+
 ## Où est quoi (`godot/`)
 
 - `scripts/campagne.gd` (autoload `Campagne`) : argent, stock, améliorations (`AM`), équipe (`GENS`), lieux (`LIEUX`), plan (`PLAN`), sauvegarde.

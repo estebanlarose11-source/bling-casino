@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cg1cqf3dnv0wy"
-path="res://.godot/imported/vestiaire_0.webp-fcd74a5433a8938e47944476a74d48d5.ctex"
+path.s3tc="res://.godot/imported/vestiaire_0.webp-fcd74a5433a8938e47944476a74d48d5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "95dd44ede89399edb9e9d5ec23d9c79a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/vestiaire_0.webp"
-dest_files=["res://.godot/imported/vestiaire_0.webp-fcd74a5433a8938e47944476a74d48d5.ctex"]
+dest_files=["res://.godot/imported/vestiaire_0.webp-fcd74a5433a8938e47944476a74d48d5.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

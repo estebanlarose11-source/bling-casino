@@ -17,7 +17,7 @@ func tape(k: int, t := 0.12) -> void: touche(k, true); await att(t); touche(k, f
 func bouton(txt: String) -> bool:
 	if jeu() == null or jeu().menus == null: return false
 	for b: Button in jeu().menus.find_children("*", "Button", true, false):
-		if b.is_visible_in_tree() and not b.disabled and txt in b.text: b.pressed.emit(); await att(0.15); return true
+		if b.is_visible_in_tree() and not b.disabled and (txt in b.text or b.find_children("*", "Label", true, false).any(func(l): return txt in l.text)): b.pressed.emit(); await att(0.15); return true
 	return false
 func dans(lieu: String, etat: String) -> bool:   # attend d'être arrivé
 	for i in 200:
@@ -35,10 +35,13 @@ func _ready() -> void:
 	seed(3); Campagne.C = Campagne.neuve(); Engine.time_scale = 3.0; main.aller("planque", "titre", {}); var P: Dictionary; var C: Dictionary
 	verif("écran titre", await dans("planque", "titre"))
 	verif("crédits, retour, partie libre", await bouton("Crédits") and await bouton("Retour") and await bouton("Partie libre") and await bouton("Retour"))
-	verif("bouton pour commencer", await bouton("Préparer") or await bouton("Commencer") or await bouton("Nouvelle"))
-	verif("on marche dans la planque", await dans("planque", "jeu")); C = Campagne.C; P = Carte.d.points; await att(1.0)
+	verif("bouton pour commencer", await bouton("Nouvelle"))
+	# le premier coup : la banque, guidée ; puis l'arrivée à la planque
+	verif("commencer par la banque", await bouton("Commencer par la banque") and await dans("banque", "jeu")); verif("c’est le prologue", jeu().S.opt.get("prologue", false) and jeu().S.crew.size() == 8, jeu().S.crew.size()); await att(1.2)
+	await tape(KEY_ESCAPE); verif("passer la banque", await bouton("Passer la banque"))
+	verif("on marche dans la planque", await dans("planque", "jeu")); verif("presque les mains vides", Campagne.C.argent <= 900 and Campagne.C.prologue == 1 and Campagne.C.armes == ["p38"], Campagne.C.argent); C = Campagne.C; P = Carte.d.points; await att(1.0)
 	if jeu().etat == "bureau": await tape(KEY_ESCAPE)
-	for k in ["plan", "equipe", "pixel", "telephone", "argent", "bijoux", "etabli", "armes", "voiture"]:
+	for k in ["plan", "equipe", "pixel", "telephone", "argent", "bijoux", "etabli", "armes", "voiture", "penderie"]:
 		var q: Array = P[k]; var r := await fais(k, q[0], q[2], q[0] + sin(q[3]), q[2] + cos(q[3])); await att(0.3); verif("poste " + k, r and jeu().etat == "bureau" and jeu().ouvre == k, jeu().ouvre); await tape(KEY_ESCAPE); verif("  fermé", jeu().etat == "jeu", jeu().etat)
 	var tv: bool = jeu().j.tiers; await tape(KEY_V); verif("troisième personne", jeu().j.tiers != tv); await tape(KEY_V)
 	# seul à l'épicerie, par la porte des clients
@@ -63,9 +66,24 @@ func _ready() -> void:
 	# revente et amélioration
 	C.stock = {"montre": 3, "produit": 6, "bague": 4}; var a0: float = C.argent; jeu().bureau("telephone"); await att(0.3); verif("tout vendre", await bouton("Tout vendre") and C.argent > a0, C.argent - a0); await tape(KEY_ESCAPE)
 	C.argent = 400000.0; var n0: int = C.niv.outils; jeu().bureau("etabli"); await att(0.3); verif("améliorer", await bouton("Améliorer") and C.niv.outils + C.niv.sac + C.niv.gilet > n0, C.niv); await tape(KEY_ESCAPE)
-	C.niv.coffre = 3; C.argent = 2500000.0; C.niv.contacts = 2
+	verif("un seul point de talent", Campagne.gagner(200) == 2 and C.points >= 2, C.points); jeu().bureau("talents"); await att(0.3); verif("apprendre un talent", await bouton("Apprendre") and C.talents.doigts == 1, C.talents); await tape(KEY_ESCAPE)
+	jeu().bureau("armes"); await att(0.3); verif("acheter une arme", await bouton("Acheter") and C.armes.size() == 2, C.armes); verif("la monter", await bouton("Monter") and C.mods.size() == 1, C.mods); await tape(KEY_ESCAPE)
+	jeu().bureau("penderie"); await att(0.3); var nt: int = C.masques.size(); verif("acheter des masques", await bouton("Le zoo") and C.masques.size() == nt + 1 and C.masque == "zoo", C.masques); await tape(KEY_ESCAPE)
+	var vus := {}; C.masque = ""; for i in 20: var lk := Tenues.tirer(C); vus[lk.tenue + lk.masque] = 1
+	verif("jamais la même tenue", vus.size() >= 5, vus.keys())
+	# chaque petit lieu s'ouvre, on peut y mettre le masque et en repartir
+	C.xp = 5000.0
+	for l in ["laverie", "boulangerie", "tabac", "friperie", "station", "pharmacie", "bar", "caviste", "telephonie", "preteur", "change"]:
+		C.cible = l; for m in C.equipe: C.equipe[m] = ""
+		C.equipe.perceur = "ferraille"; C.argent = 90000.0; C.plan.petit.sor = "voiture"; jeu().partir(); verif("arrivé : " + l, await dans(l, "jeu") and Campagne.manque() == "", Campagne.manque()); jeu().s.masquer(false); await att(1.5); jeu().s.finir("rate", "Essai.")
+		for i in 100:
+			if Carte.lieu == "planque" or await bouton("Rentrer"): break
+			await att(0.1)
+		if not await dans("planque", "bureau"): verif("  retour de " + l, false, jeu().etat)
+		await tape(KEY_ESCAPE)
+	C.niv.coffre = 4; C.argent = 700000.0; C.niv.contacts = 2
 	for id in Campagne.GENS: if C.equipe[Campagne.GENS[id].m] == "" and Campagne.GENS[id].get("lv", 0) <= 2: Campagne.engager(id)
-	verif("trois spécialistes engagés", Campagne.engages().size() == 3, Campagne.engages())
+	verif("quatre spécialistes engagés", Campagne.engages().size() == 4, Campagne.engages())
 	# bijouterie : elle s'ouvre, l'équipe est là, on se fait prendre, on rentre
 	C.cible = "bijouterie"; C.ouverts = Campagne.LIEUX.keys() if C.has("ouverts") else null; verif("prêt pour la bijouterie", Campagne.manque() == "", Campagne.manque()); jeu().partir(); verif("à la bijouterie", await dans("bijouterie", "jeu")); verif("l’équipe est là", jeu().S.crew.size() >= 1, jeu().S.crew.size())
 	jeu().s.masquer(true); await att(2.0); jeu().s.finir("rate", "Essai.")

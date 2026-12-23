@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmwpk3y5eeniw"
-path="res://.godot/imported/caisse_armes_1.webp-d81443c463882a13c466509ec85ca8d8.ctex"
+path.s3tc="res://.godot/imported/caisse_armes_1.webp-d81443c463882a13c466509ec85ca8d8.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "bb0226d365aa8506d7b868a3029014b7"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/caisse_armes_1.webp"
-dest_files=["res://.godot/imported/caisse_armes_1.webp-d81443c463882a13c466509ec85ca8d8.ctex"]
+dest_files=["res://.godot/imported/caisse_armes_1.webp-d81443c463882a13c466509ec85ca8d8.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

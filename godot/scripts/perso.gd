@@ -32,7 +32,8 @@ func jouer(n: String, v := 1.0) -> void:
 	ap.speed_scale = v
 
 # ───── tenue du braquage : arme en main, masque, poses (cinématique inverse)
-const MAINS := {"m4a1": [Vector3(-0.10, 1.40, 0.22), Vector3(0, -0.075, -0.03), Vector3(0, -0.015, 0.30)], "ak74": [Vector3(-0.10, 1.40, 0.22), Vector3(0, -0.07, -0.05), Vector3(0, 0, 0.27)], "spas12": [Vector3(-0.10, 1.40, 0.24), Vector3(0, -0.06, -0.12), Vector3(0, -0.01, 0.22)], "scorpion": [Vector3(-0.10, 1.40, 0.24), Vector3(0, -0.05, -0.05), Vector3(0, -0.01, 0.22)], "xd": [Vector3(-0.03, 1.45, 0.46), Vector3(0, -0.045, -0.035), Vector3(0.02, -0.055, -0.02)]}
+const MAINS := {"m4a1": [Vector3(-0.10, 1.40, 0.22), Vector3(0, -0.075, -0.03), Vector3(0, -0.015, 0.30)], "ak74": [Vector3(-0.10, 1.40, 0.22), Vector3(0, -0.07, -0.05), Vector3(0, 0, 0.27)], "spas12": [Vector3(-0.10, 1.40, 0.24), Vector3(0, -0.06, -0.12), Vector3(0, -0.01, 0.22)], "scorpion": [Vector3(-0.10, 1.40, 0.24), Vector3(0, -0.05, -0.05), Vector3(0, -0.01, 0.22)], "xd": [Vector3(-0.03, 1.45, 0.46), Vector3(0, -0.045, -0.035), Vector3(0.02, -0.055, -0.02)],
+	"p38": [Vector3(-0.03, 1.45, 0.46), Vector3(0, -0.025, -0.06), Vector3(0.02, -0.035, -0.045)], "deagle": [Vector3(-0.03, 1.45, 0.46), Vector3(0, -0.035, -0.07), Vector3(0.02, -0.045, -0.055)], "kdw": [Vector3(-0.09, 1.38, 0.34), Vector3(0, 0.02, -0.09), Vector3(0, 0.05, 0.09)], "saiga": [Vector3(-0.10, 1.40, 0.24), Vector3(0, -0.015, -0.12), Vector3(0, 0.0, 0.10)], "sniper": [Vector3(-0.10, 1.38, 0.26), Vector3(0, 0.03, -0.11), Vector3(0, 0.02, 0.18)]}
 var femme := false
 var variante := 0
 var arme: Node3D
@@ -56,7 +57,7 @@ func equiper(decor: Node, k := "", m := "") -> Perso:
 	if k: armer(decor, k)
 	if m:
 		var b := BoneAttachment3D.new(); sq.add_child(b); b.bone_name = "Bip01 Head"
-		masque = Node3D.new(); b.add_child(masque); masque.add_child(decor.objet(m)); masque.add_child(decor.objet("capuche"))
+		masque = Node3D.new(); b.add_child(masque); masque.add_child(decor.objet(m.trim_prefix("+"))); if m[0] == "+": masque.add_child(decor.objet("capuche"))
 		var t := Transform3D.IDENTITY; var n: Node = sq
 		while n != self: t = (n as Node3D).transform * t; n = n.get_parent()
 		var g := t * sq.get_bone_global_pose(os.Head); masque.transform = g.affine_inverse() * Transform3D(Basis.IDENTITY, g.origin + (Vector3(0, 0.078, 0.062) if femme else Vector3(0, 0.085, 0.062))); masque.transform = Transform3D(Basis.from_scale(Vector3.ONE * 100.0)) * masque.transform; masque.visible = false

@@ -5,7 +5,7 @@ var racine := Control.new()
 var th := Theme.new()
 var ou := ""
 var bureau: Bureau
-const TOUCHES := [["Z Q S D", "Se déplacer"], ["Maj", "Courir"], ["C", "S’accroupir"], ["Souris", "Regarder"], ["Clic gauche", "Tirer"], ["Clic droit", "Viser"], ["1  2  3", "Changer d’arme (la même touche la range pendant l’entrée)"], ["R", "Recharger"], ["E", "Agir (rester appuyé)"], ["H", "Mettre le masque (rester appuyé)"], ["F", "Crier : tout le monde à terre"], ["G", "Lancer le sac"], ["T", "Pixel coupe les caméras (petits casses) ; appeler Varga (banque)"], ["Tab", "Le plan"], ["V", "Vue derrière l’épaule"], ["1 à 4", "Répondre dans un dialogue"], ["Échap", "Pause"], ["F11", "Plein écran"]]
+const TOUCHES := [["Z Q S D", "Se déplacer"], ["Maj", "Courir"], ["C", "S’accroupir"], ["Souris", "Regarder"], ["Clic gauche", "Tirer"], ["Clic droit", "Viser"], ["1  2  3", "Changer d’arme (la même touche la range pendant l’entrée)"], ["R", "Recharger"], ["E", "Agir (rester appuyé)"], ["H", "Mettre le masque (rester appuyé)"], ["F", "Crier : tout le monde à terre"], ["G", "Lancer le sac"], ["X  /  B", "Fumigène / brouilleur portable (à acheter à l’établi)"], ["T", "Pixel coupe les caméras (petits casses) ; appeler Varga (banque)"], ["Tab", "Le plan"], ["V", "Vue derrière l’épaule"], ["1 à 4", "Répondre dans un dialogue"], ["Échap", "Pause"], ["F11", "Plein écran"]]
 
 func _init(g: Jeu) -> void: jeu = g; bureau = Bureau.new(self); process_mode = Node.PROCESS_MODE_ALWAYS
 func _ready() -> void:
@@ -43,7 +43,7 @@ func _premier(b: Button) -> void: if Input.get_connected_joypads(): b.grab_focus
 # ───── écran titre
 func titre() -> void:
 	fermer(); ou = "titre"; _fond(0.93, true); var v := _colonne(110, 640, 150, 60)
-	_txt(v, "Dernier Acte", 128, Hud.T1); _txt(v, "De l’épicerie du coin aux 104 millions de la banque." if jeu.petit() else "Un seul braquage. Neuf masques. 104 millions.", 30, Hud.T4, Hud.OR); _vide(v, 60)
+	_txt(v, "Dernier Acte", 128, Hud.T1); _txt(v, "De la laverie du coin aux 104 millions de la banque." if jeu.petit() else "Un seul braquage. Neuf masques. 104 millions.", 30, Hud.T4, Hud.OR); _vide(v, 60)
 	var d := VBoxContainer.new(); d.add_theme_constant_override("separation", 10); d.custom_minimum_size.x = 470; d.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; v.add_child(d); var g := jeu.gardee(); var b: Button
 	if jeu.petit():
 		var C: Dictionary = Campagne.C
@@ -58,9 +58,11 @@ func titre() -> void:
 	if c.load(Jeu.FR) == OK: var f: Array = c.get_value("r", "fins", []); if f: _vide(v, 20); _txt(v, "Fins vues : %d / 7   %s" % [f.size(), "  ·  ".join(f.map(func(k): return Donnees.FINS[k].n))], 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 640)
 
 func nouvelle() -> void:
-	if not Campagne.commencee(): Campagne.recommencer(); jeu.voyage.emit("planque", "planque", {}); return
-	fermer(); ou = "nouvelle"; _fond(0.95, true); var v := _colonne(110, 760, 260, 60); _txt(v, "Tout recommencer ?", 70, Hud.T1); _txt(v, "Ta carrière actuelle sera effacée : %s, %d casses réussis et toutes les améliorations de la planque." % [Campagne.eur(Campagne.C.argent), Campagne.C.casses], 26, Hud.T3, Color(Hud.IVOIRE, 0.88), 740); _vide(v, 16)
-	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); _premier(_bouton(h, "Garder ma carrière", titre, 28)); _bouton(h, "Tout effacer et recommencer", func(): Campagne.recommencer(); jeu.voyage.emit("planque", "planque", {}), 28)
+	fermer(); ou = "nouvelle"; _fond(0.95, true); var v := _colonne(110, 800, 200, 60); var vieux := Campagne.commencee(); _txt(v, "Tout recommencer ?" if vieux else "Le premier coup", 70, Hud.T1)
+	if vieux: _txt(v, "Ta carrière actuelle sera effacée : %s, %d casses réussis et toutes les améliorations de la planque." % [Campagne.eur(Campagne.C.argent), Campagne.C.casses], 26, Hud.T3, Hud.ROUGE.lightened(0.25), 760); _vide(v, 10)
+	_txt(v, "Tout commence par la Banque Centrale de Valmère, à neuf, avec la meilleure équipe de la ville. Tu y apprends le métier, 25 minutes environ. Ensuite tu arrives à la planque avec trois fois rien, et il faut tout reconstruire.", 26, Hud.T3, Color(Hud.IVOIRE, 0.88), 760); _vide(v, 16)
+	var a := _bouton(v, "Commencer par la banque", func(): Campagne.recommencer(); jeu.oublier(); jeu.voyage.emit("banque", "banque", {"opt": {"diff": Reglages.v.diff, "court": true, "prologue": true}}), 32); _premier(a)
+	_bouton(v, "Passer la banque, aller à la planque", func(): Campagne.recommencer(); Campagne.fin_prologue(false); jeu.voyage.emit("planque", "planque", {}), 27); _bouton(v, "Garder ma carrière" if vieux else "Retour", titre, 27)
 
 func prepare() -> void:
 	fermer(); ou = "prepare"; _fond(0.96, true); var v := _colonne(110, 900, 90, 50); var R: Dictionary = Reglages.v
@@ -99,6 +101,7 @@ func credits() -> void:
 func pause() -> void:
 	fermer(); ou = "pause"; _fond(0.8); var v := _colonne(110, 560, 190, 60); var cs: bool = jeu.s is Casse; _txt(v, "Entracte", 90, Hud.T1); _txt(v, ("Si tu pars maintenant, tu perds ce que tu portes." if jeu.S.masque else "Personne ne t’a vu : tu peux repartir sans risque.") if cs else "Partie enregistrée.", 24, Hud.T4, Hud.OR, 540); _vide(v, 24); _premier(_bouton(v, "Reprendre", func(): jeu.pause(false), 31)); _bouton(v, "Réglages", func(): reglages(pause)); _bouton(v, "Commandes", func(): commandes(pause))
 	if cs: _bouton(v, "Abandonner et rentrer à la planque", func(): get_tree().paused = false; jeu.s.finir("arrete" if jeu.S.masque else "rate", "Tu as abandonné en plein casse." if jeu.S.masque else "Tu as préféré repartir."); jeu.rentrer(jeu.s.resultat()))
+	if jeu.S.opt.get("prologue", false): _bouton(v, "Passer la banque, aller à la planque", func(): get_tree().paused = false; jeu.oublier(); jeu.apres_prologue(false))
 	_bouton(v, "Revenir au titre", func(): jeu.garder(); jeu.vers_titre())
 
 # ───── plan tactique
@@ -133,7 +136,8 @@ func fin(S: Dictionary, r: Dictionary) -> void:
 	var L := [["Butin sorti", Braquage.nb(f.m) + " M€"], ["Par personne", Braquage.nb(f.m / f.libres) + " M€" if f.libres and f.m else "Rien"], ["La Troupe", "Tous morts" if f.f == "carnage" else ("Arrêtée" if f.f == "echec" else "%d sur %d libres" % [n, S.crew.size() + 1])], ["Coffres ouverts", "%d / 60" % S.ouverts], ["Otages libérés", str(S.stat.liberes)], ["Morts", str(S.morts.otages + S.morts.police + S.morts.equipe)], ["Assauts repoussés", str(S.vague)], ["Durée", Hud.mmss(f.t)]]
 	for x in L: var c := VBoxContainer.new(); c.custom_minimum_size.x = 220; g.add_child(c); _txt(c, x[1], 40, Hud.T1); _txt(c, x[0], 21, Hud.T3, Color(Hud.IVOIRE, 0.7))
 	if r.bat: _txt(v, "Nouveau record pour cette difficulté : avant, %s M€." % Braquage.nb(r.avant), 24, Hud.T2, Hud.OR)
-	_vide(v, 8); _txt(v, q.e, 30, Hud.T4, Hud.IVOIRE, 980); _vide(v, 12); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); if jeu.S.opt.get("camp", false): _premier(_bouton(h, "Rentrer à la planque", func(): jeu.rentrer(jeu.s.resultat()), 32))
+	_vide(v, 8); _txt(v, q.e, 30, Hud.T4, Hud.IVOIRE, 980); _vide(v, 12); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); if jeu.S.opt.get("prologue", false): _premier(_bouton(h, "La suite : la planque", func(): jeu.apres_prologue(not jeu.S.fin.f in ["echec", "carnage"]), 32))
+	elif jeu.S.opt.get("camp", false): _premier(_bouton(h, "Rentrer à la planque", func(): jeu.rentrer(jeu.s.resultat()), 32))
 	else: _premier(_bouton(h, "Refaire le braquage", prepare2, 30)); _bouton(h, "Revenir au titre", jeu.vers_titre, 30)
 	; _txt(v, "Fins vues : %d / 7" % r.fins, 21, Hud.T3, Color(Hud.IVOIRE, 0.65))
 func prepare2() -> void: jeu.voyage.emit("banque", "banque", {"opt": jeu.S.opt})

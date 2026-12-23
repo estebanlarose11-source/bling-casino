@@ -91,6 +91,8 @@ func _evt(n: String, d: Variant) -> void:
 		"tir": jouer("tir_" + d.q, Vector3(d.a.x, d.a.y + 1.4, d.a.z), -5 if d.q != "sniper" else 2)
 		"acte": jouer("sting"); baisse = 1.0
 		"porte": jouer("porte", Vector3(-4, -3.3, 3), 4)
+		"boom": jouer("boum", Vector3(d.x, 1, d.z), 4); jouer("verre", Vector3(d.x, 1, d.z), -6)
+		"fumigene": jouer("eau", Vector3(d.x, 0.4, d.z), 2); jouer("clic", null, -2)
 		"tunnel": jouer("boum", Vector3(8, -4, 10))
 		"caisse": jouer("caisse", d)
 		"porte_l": var g: Dictionary = Carte.d.gates[d]; jouer("serrure", Vector3((g.x0 + g.x1) / 2, 1.1, (g.z0 + g.z1) / 2), 3)

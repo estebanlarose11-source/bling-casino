@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5wf1enax3vla"
-path="res://.godot/imported/coupe_3.webp-891d60b506246045bceedfd736a31dd4.ctex"
+path.s3tc="res://.godot/imported/coupe_3.webp-891d60b506246045bceedfd736a31dd4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c7e5bed07e7a9723a0ce618ad4aad89e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/coupe_3.webp"
-dest_files=["res://.godot/imported/coupe_3.webp-891d60b506246045bceedfd736a31dd4.ctex"]
+dest_files=["res://.godot/imported/coupe_3.webp-891d60b506246045bceedfd736a31dd4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

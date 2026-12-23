@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5msk56pcv1yd"
-path="res://.godot/imported/etabli_5.webp-1d1d58aacb1931b9e0ea40499bc7a6e1.ctex"
+path.s3tc="res://.godot/imported/etabli_5.webp-1d1d58aacb1931b9e0ea40499bc7a6e1.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a1fa1a990d4e6da56ae627abb9beaad8"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/etabli_5.webp"
-dest_files=["res://.godot/imported/etabli_5.webp-1d1d58aacb1931b9e0ea40499bc7a6e1.ctex"]
+dest_files=["res://.godot/imported/etabli_5.webp-1d1d58aacb1931b9e0ea40499bc7a6e1.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

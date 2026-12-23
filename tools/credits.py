@@ -10,6 +10,13 @@ for f in sorted(glob.glob('assets/armes/*.glb'))+sorted(glob.glob('assets/meuble
     elif x: t,a,u=x['title'],re.sub(r' \(http.*','',x['author']),x['source']; lic=re.sub(r' \(http.*','',x['license']).replace('CC-BY-','CC BY ')
     else: print('SANS CRÉDIT :',f); continue
     L.append((R.get(k,k),t,a,u,lic))
+K='https://sketchfab.com/models/'; L+=[
+ ('Desert Eagle (pistolet : ELIZION, bras : Blue-Spirit)','Desert Eagle | First Person Animations','1Matzh',K+'09a213d8510a42d1b747135e85712eff','CC BY 4.0'),
+ ('MPA 30 SST (arme : eNse7en, bras : DJMaesen)','SMG FPS Animations','Cransh',K+'ca37ea9148dc4fcc9cc632175d311b23','CC BY 4.0'),
+ ('Saiga-9 (arme : rwroclav, bras : DJMaesen)','FPS Saiga animations','Cransh',K+'8c911e4dbe9145dfaf7b269bb351f6b4','CC BY 4.0'),
+ ('Saiga-9, course','FPS Arms saiga animations remake','Cransh',K+'74e30b71e4a049b2a82b9d18f58e623c','CC BY 4.0'),
+ ('Carabine à lunette (fusil : Oleg Anufriev « Naches », bras : DJMaesen)','FPS animations sniper rifle','Cransh',K+'c15ae8393d824f5b929e3f69691cdd31','CC BY 4.0'),
+ ('Walther P38','Service Pistol','Poly Haven','https://polyhaven.com/a/service_pistol','CC0')]
 A=[('Personnages et animations','Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox'),('Matières','béton, brique, métal, tôle et rideau de fer : Poly Haven (CC0), https://polyhaven.com. Les autres (marbre, bois, cuir, tapis, tableaux…) sont dessinées par le jeu.'),('Voix','synthèse vocale Piper avec sherpa-onnx. Voix « siwis » (corpus SIWIS, CC BY 4.0) et « upmc » Jessica et Pierre (CC BY-SA 4.0), retravaillées. Les répliques enregistrées avec « upmc » sont partagées sous CC BY-SA 4.0.'),('Polices','Bodoni Moda et Barlow Semi Condensed (SIL Open Font License)'),('Moteur','Godot Engine 4.8 (licence MIT), https://godotengine.org'),('Outils','Blender, Intel Open Image Denoise'),('Musique, bruitages, décor, éclairage, scénario','originaux, faits pour ce jeu')]
 T='Une fiction. Valmère, sa banque et ses habitants n’existent pas.\n\nMODÈLES 3D (allégés pour le jeu)\n'+'\n'.join(f'•  {t}, par {a} : {r}. {lic}' for r,t,a,u,lic in L)+'\n\n'+'\n\n'.join(f'{k.upper()}\n{v}' for k,v in A)+'\n'
 open('godot/data/credits.txt','w').write(T)
