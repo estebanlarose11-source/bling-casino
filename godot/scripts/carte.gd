@@ -1,5 +1,5 @@
 extends Node
-## Le plan de la banque (data/carte.json, fabriqué par src/map.js) : murs, sols, coffres, zones, chemins.
+## Le plan du lieu où l'on est : murs, sols, coffres, zones, chemins. La banque : data/carte.json (src/map.js) ; les autres : data/<lieu>.json (tools/art/lieux.py).
 const PAS := 0.5
 var d: Dictionary
 var coffres: Array
@@ -8,16 +8,23 @@ var portes := {"coffre": true, "tunnel": true, "quai": true}  # true = fermée
 var niveaux := {}      # nom -> { y, x0, z0, g: AStarGrid2D }
 var corps_portes := {}
 
-func _ready() -> void:
-	d = JSON.parse_string(FileAccess.get_file_as_string("res://data/carte.json"))
-	coffres = d.coffres
-	zones = d.zones
+var lieu := ""
+
+## charge le plan d'un lieu : "banque", "planque", "epicerie", "bijouterie"
+func charger(nom: String) -> void:
+	if lieu == nom: portes_neuves(); return
+	lieu = nom; d = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % ("carte" if nom == "banque" else nom)))
+	coffres = d.coffres; zones = d.zones; niveaux = {}; portes_neuves()
+func portes_neuves() -> void:
+	portes = {}; corps_portes = {}
+	for k in d.gates: portes[k] = true
 	refaire_chemins()
 
 func zone(p: Vector3) -> Dictionary:
 	for q in zones:
 		if p.x >= q.x0 and p.x <= q.x1 and p.z >= q.z0 and p.z <= q.z1 and p.y > q.y - 1.2 and p.y < q.y + 4.0:
 			return q
+	if lieu != "banque": return {"n": "Rue" if p.z > -4 else "Ruelle", "l": "rue"}
 	return {"n": "Parvis" if p.z > 20 else "Banque", "l": "rue" if p.z > 20 else ("anti" if p.y < -1 else "bureau")}
 
 func sol(x: float, z: float, y: float, haut := 0.7) -> float:
@@ -63,7 +70,7 @@ func _boite(corps: Node, b: Dictionary) -> void:
 
 func ouvrir_tout_selon_etat() -> void:
 	for k in corps_portes:
-		corps_portes[k].collision_layer = 1 if portes[k] else 0
+		if is_instance_valid(corps_portes[k]): corps_portes[k].collision_layer = 1 if portes[k] else 0
 
 func porte(k: String, fermee: bool) -> void:
 	if portes[k] == fermee: return
@@ -73,6 +80,7 @@ func porte(k: String, fermee: bool) -> void:
 
 # ───── chemins : une grille de 0,5 m par étage, reliées par les escaliers
 func refaire_chemins() -> void:
+	if d.has("bornes"): var b: Array = d.bornes; _grille("rdc", 0.0, b[0], b[1], b[2], b[3]); return
 	_grille("sous", -5.0, -33, -45, 27, 61)
 	_grille("rdc", 0.0, -40, -36, 40, 70)
 	_grille("etage", 4.6, -25, -21, 25, 21)
@@ -88,6 +96,7 @@ func _grille(nom: String, y: float, x0: float, z0: float, x1: float, z1: float) 
 		if f.y != y: continue
 		var bx: float = 0.1 if fmod(f.x1, 1.0) != 0.0 else -0.1
 		g.fill_solid_region(_cases(x0, z0, w, h, f.x0 + 0.1, f.z0 - 0.1, f.x1 - bx, f.z1 + 0.1), false)
+	if lieu != "banque": for k in d.gates: var q: Dictionary = d.gates[k]; g.fill_solid_region(_cases(x0, z0, w, h, q.x0 - 0.3, q.z0 - 0.4, q.x1 + 0.3, q.z1 + 0.4), false)   # le seuil des portes
 	var bs: Array = d.boxes.duplicate()
 	for k in d.gates:
 		if portes[k]: bs.append(d.gates[k])
@@ -98,7 +107,7 @@ func _grille(nom: String, y: float, x0: float, z0: float, x1: float, z1: float) 
 			for i in range(r.position.x, r.end.x):
 				var x := x0 + (i + 0.5) * PAS; var z := z0 + (j + 0.5) * PAS
 				var e := Vector2(maxf(maxf(b.x0 - x, 0), x - b.x1), maxf(maxf(b.z0 - z, 0), z - b.z1)).length()
-				if e < 0.33: g.set_point_solid(Vector2i(i, j))
+				if e < (0.33 if lieu == "banque" else 0.29): g.set_point_solid(Vector2i(i, j))
 				elif e < 0.75: g.set_point_weight_scale(Vector2i(i, j), 3.0)
 	niveaux[nom] = {"y": y, "x0": x0, "z0": z0, "w": w, "h": h, "g": g}
 

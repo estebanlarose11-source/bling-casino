@@ -18,6 +18,7 @@ boot_splash/show_image=false
 Carte="*res://scripts/carte.gd"
 Reglages="*res://scripts/reglages.gd"
 Donnees="*res://scripts/donnees.gd"
+Campagne="*res://scripts/campagne.gd"
 
 [display]
 

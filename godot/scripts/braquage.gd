@@ -47,6 +47,10 @@ func _nouveau(opt: Dictionary) -> void:
 		S.ot.append({"id": i, "t": "v" if v else "c", "mod": 13 + i % 2 if v else i % 13, "key": {25: "directeur", 9: "medecin", 3: "fille"}.get(i, ""), "x": float(q[0]), "y": y, "z": float(q[1]), "hx": float(q[0]), "hz": float(q[1]), "hy": y, "yaw": R(0, 6), "st": "libre", "w": R(2, 9 if v else 14), "hp": 100.0 if v else 60.0, "an": "idle", "cd": 0.0, "att": false, "go": null, "mv": 0.0, "but": null})
 	for i in 3: _ajoute_perceuse(-2.0 + i * 1.1)
 
+# ───── ce que les petits lieux redéfinissent (casse.gd, repaire.gd)
+func masquable() -> bool: return S.act == 1 and not S.masque
+func reperes() -> Array: return []
+
 # ───── petits outils
 func R(a: float, b: float) -> float: return a + alea.randf() * (b - a)
 func h() -> float: return alea.randf()

@@ -27,15 +27,73 @@ var aide_vue := {}
 var robot := false
 var rampe := Node3D.new()   # projecteurs de l’écran titre
 
-func _init(d: Node3D) -> void: decor = d
+var mode := ""              # "" et "banque" : la banque ; "titre", "planque", "casse" : les autres lieux
+var garde0 := {}
+var ouvre := ""             # poste de la planque ouvert
+var vise0 := Transform3D()
+var vise1 := Transform3D()
+var viseT := 1.0
+signal voyage(lieu: String, mode: String, x: Dictionary)
+
+func _init(d: Node3D, m := "", g := {}) -> void: decor = d; mode = m; garde0 = g
+func vers_titre() -> void:
+	get_tree().paused = false
+	if mode == "": titre()
+	else: voyage.emit("planque", "titre", {})
+func petit() -> bool: return Carte.lieu != "banque"
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	monde = Monde.new(decor); add_child(monde); monde.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(sons)
+	monde = MondeLieu.new(decor) if petit() else Monde.new(decor); add_child(monde); monde.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(sons)
 	var c := CanvasLayer.new(); c.layer = 1; add_child(c); c.add_child(hud); hud.process_mode = Node.PROCESS_MODE_PAUSABLE; menus = Menus.new(self); menus.layer = 5; add_child(menus); add_child(camT); camT.fov = 46; camT.far = 200
+	Reglages.change.connect(_regle)
+	match mode:
+		"titre": titre_planque(); return
+		"planque": planque(garde0); return
+		"casse": casse(garde0); return
 	add_child(rampe)
 	for q in [[-0.6, 6.2, 11.6, -0.4, 1.0, 15.2, 9.0, 34.0, Color(1, 0.86, 0.68)], [4.6, 5.0, 12.6, 1.6, 1.2, 15.4, 5.0, 30.0, Color(1, 0.62, 0.36)], [-5.6, 5.0, 12.4, -2.4, 1.2, 15.2, 4.0, 30.0, Color(0.5, 0.66, 1)]]:
 		var l := SpotLight3D.new(); rampe.add_child(l); l.look_at_from_position(Vector3(q[0], q[1], q[2]), Vector3(q[3], q[4], q[5])); l.light_energy = q[6]; l.spot_angle = q[7]; l.light_color = q[8]; l.spot_range = 14; l.spot_attenuation = 0.7; l.shadow_enabled = true; l.light_volumetric_fog_energy = 3.0
-	Reglages.change.connect(func(): Reglages.appliquer(decor.env, decor.soleil, get_viewport())); titre()
+	if mode == "banque": _projos(false); partie(garde0)
+	else: titre()
+func _projos(o: bool) -> void: rampe.visible = o
+func _regle() -> void: Reglages.appliquer(decor.env, decor.soleil, get_viewport())
+
+# ───── la planque, les petits braquages
+func titre_planque() -> void:
+	etat = "titre"; hud.affiche = false; t = 0; s = Repaire.new({"graine": 5}, get_world_3d().direct_space_state); S = s.S
+	for q in [["marteau", "Construction_Male_02", "v1"], ["velours", "Construction_Female_01", "v3"], ["machiniste", "Male_Adult_02", "v4"], ["enclume", "Male_Adult_08", "v5"]]:
+		if s.crew(q[0]).is_empty(): s._pose_(q[0], q[0], q[1], Carte.d.points[q[2]], "phone" if q[2] == "v4" else "idle")
+	monde.brancher(s); camT.make_current(); camT.fov = 52; sons.musique("titre"); menus.titre()
+func _armes_moi() -> Array: var L: Array = Campagne.C.get("prises", []).duplicate(); L.append("xd"); return L
+func planque(x: Dictionary) -> void:
+	s = Repaire.new({"diff": Reglages.v.diff, "ou": x.get("ou", "depart")}, get_world_3d().direct_space_state); S = s.S; _entrer(["xd"])
+	sons.musique("infiltration"); sons.brancher(s, j.cam)
+	if x.has("bilan"): bureau("bilan", x.bilan)
+	elif not Campagne.C.vu.has("accueil"): Campagne.C.vu.accueil = 1; Campagne.garder(); hud.carton = {"h": "La planque", "n": "Tout commence ici", "s": "Prépare, braque, revends, améliore", "t": 5.0}; _apres(5.5, func(): sons.dire("Pixel", "Bienvenue chez nous. C’est petit, c’est humide, et dans six mois c’est un palace."); hud._evt("dit", {"who": "Pixel", "txt": "Bienvenue chez nous. C’est petit, c’est humide, et dans six mois c’est un palace.", "t": 6.0}))
+func casse(x: Dictionary) -> void:
+	s = Casse.new(x, get_world_3d().direct_space_state); S = s.S; _entrer(_armes_moi()); var L: Dictionary = s.L; hud.carton = {"h": "Le casse", "n": L.n, "s": L.s, "t": 4.5}; sons.jouer("sting"); sons.brancher(s, j.cam)
+	if S.fait.is_empty() and Campagne.C.casses == 0: _apres(5.0, func(): astuce("casse", {"client": "Regarde où sont la caisse, les caméras et la porte du fond. Puis garde H appuyé pour mettre le masque.", "derriere": "Garde E appuyé devant la porte de derrière pour la crocheter.", "force": "Crie avec F : ceux qui te voient se couchent."}[x.arr]))
+func _entrer(armes: Array) -> void:
+	j = Joueur.new(S.pl); j.sorties = armes; add_child(j); j.process_mode = Node.PROCESS_MODE_PAUSABLE; j.tiers = Reglages.v.get("tiers", false); hud.j = j; hud.affiche = true; hud.brancher(s); monde.brancher(s); s.evt.connect(_evt); j.pied.connect(_pied); etat = "jeu"; finT = 0; aide_vue = {}; menus.fermer(); capturer(true); j.cam.make_current()
+## partir de la planque : le lieu, le plan et l'équipe choisis
+func partir() -> void:
+	if Campagne.manque() != "": hud._evt("info", {"txt": Campagne.manque(), "cl": "bad"}); sons.jouer("non"); return
+	Campagne.partir(); var o := Campagne.options()
+	if o.lieu == "banque": o.court = Reglages.v.court; o.camp = true; oublier(); voyage.emit("banque", "banque", {"opt": o})
+	else: voyage.emit(o.lieu, "casse", o)
+func rentrer(res: Dictionary) -> void: var b := Campagne.encaisser(res); b.defis = res.get("defis", []); b.t = res.get("t", 0.0); voyage.emit("planque", "planque", {"ou": "voiture", "bilan": b})
+
+# ───── les postes de la planque : la caméra se pose devant, le menu s'ouvre à droite
+const VUES := {"plan": [-0.45, 1.78, -2.55, 0.0, 0.0], "equipe": [3.75, 1.78, -2.95, 0.0, 0.0], "pixel": [-5.75, 1.62, -3.85, 90.0, -6.0], "telephone": [-1.05, 1.42, 3.75, 180.0, -12.0], "argent": [0.75, 1.25, 3.45, 180.0, -5.0], "bijoux": [2.70, 1.35, 3.25, 180.0, -5.0], "etabli": [9.9, 1.62, -0.55, -90.0, -9.0], "armes": [12.0, 1.72, -2.75, 0.0, 0.0], "voiture": [10.9, 1.45, 4.6, 8.0, -7.0], "bilan": [4.6, 1.8, 2.6, 62.0, -5.0]}
+func bureau(k: String, x = null) -> void:
+	if k == "sortie": partir(); return
+	if ouvre == "": vise0 = j.cam.global_transform; camT.global_transform = vise0; camT.fov = j.cam.fov; viseT = 0.0
+	else: vise0 = camT.global_transform; viseT = 0.0
+	ouvre = k; etat = "bureau"; capturer(false); hud.affiche = false; hud.queue_redraw(); S.ouvert = [k]; if VUES.has(k): var q: Array = VUES[k]; vise1 = Transform3D(Basis.from_euler(Vector3(deg_to_rad(q[4]), deg_to_rad(q[3]), 0)), Vector3(q[0], q[1], q[2])); camT.make_current()
+	if k != "bilan" and not Campagne.C.vu.has(k): Campagne.C.vu[k] = 1; Campagne.garder()
+	sons.jouer({"pixel": "radio", "telephone": "radio", "argent": "coffre", "bijoux": "coffre", "armes": "meca", "etabli": "meca"}.get(k, "clic"), null, -4); menus.bureau.ouvrir(k, x)
+func fermer_bureau() -> void:
+	ouvre = ""; S.ouvert = []; etat = "jeu"; menus.fermer(); hud.affiche = true; capturer(true); j.cam.make_current(); if s is Repaire: s.equipe(); monde.renouer()
 
 # ───── écran titre : la Troupe devant le grand rideau
 func titre() -> void:
@@ -49,21 +107,21 @@ func _vider() -> void:
 	if j: j.queue_free(); j = null
 
 func partie(garde := {}) -> void:
-	_vider(); rampe.visible = false; monde.lum_max = 1.0; monde.lum = 1.0; monde.expo = 1.0; var opt: Dictionary = garde.S.opt if garde else {"diff": Reglages.v.diff, "court": Reglages.v.court}
+	_vider(); rampe.visible = false; monde.lum_max = 1.0; monde.lum = 1.0; monde.expo = 1.0; var opt: Dictionary = garde.S.opt if garde.has("S") else garde.get("opt", {"diff": Reglages.v.diff, "court": Reglages.v.court}); if not garde.has("S"): garde = {}
 	for k in Carte.portes.keys(): Carte.porte(k, true)
 	s = Braquage.new(opt, get_world_3d().direct_space_state, garde.S if garde else {}); S = s.S; j = Joueur.new(S.pl)
-	j.sorties = garde.sorties if garde else [Reglages.v.arme1, Reglages.v.arme2, "xd"]; add_child(j); j.process_mode = Node.PROCESS_MODE_PAUSABLE
+	j.sorties = garde.sorties if garde else (_armes_moi() if opt.get("camp", false) else [Reglages.v.arme1, Reglages.v.arme2, "xd"]); add_child(j); j.process_mode = Node.PROCESS_MODE_PAUSABLE
 	if garde: j.mun = garde.mun; j.prendre(garde.arme)
 	hud.j = j; hud.affiche = true; hud.brancher(s); monde.brancher(s); sons.brancher(s, j.cam); s.evt.connect(_evt); j.pied.connect(_pied); etat = "jeu"; gardT = 25; finT = 0; aide_vue = {}
 	menus.fermer(); capturer(true); j.cam.make_current()
-	if not garde: hud.carton = {"n": 1, "t": 5.0}; sons.jouer("sting"); _apres(6.0, func(): sons.dire("recit", "Une banque, trente-deux otages, soixante coffres. Et personne ne doit mourir."))
+	if not garde: hud._evt("acte", 1); sons.jouer("sting"); _apres(6.0, func(): sons.dire("recit", "Une banque, trente-deux otages, soixante coffres. Et personne ne doit mourir."))
 func _apres(x: float, f: Callable) -> void: var q := s; get_tree().create_timer(x, false).timeout.connect(func(): if s == q: f.call())
 func capturer(o: bool) -> void:
 	if not robot: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if o else Input.MOUSE_MODE_VISIBLE
 
 # ───── sauvegarde (toutes les 25 s)
 func garder() -> void:
-	if robot or not s or not j or S.fin != null or S.dlg != null: return
+	if robot or petit() or not s or not j or S.fin != null or S.dlg != null: return
 	var f := FileAccess.open(F, FileAccess.WRITE); if f: f.store_var({"v": 1, "S": S, "mun": j.mun, "arme": j.arme, "sorties": j.sorties})
 func gardee() -> Dictionary:
 	if not FileAccess.file_exists(F): return {}
@@ -79,14 +137,16 @@ func record() -> Dictionary:
 
 func _evt(n: String, d: Variant) -> void:
 	match n:
+		"bureau": bureau(d)
 		"dlg": if d != null and etat == "plan": plan(false)
 		"acte": garder()
 		"masque": S.pl.arme = true; j.prendre(j.sorties[0]); astuce("combat", "Clic gauche : tirer  ·  Clic droit : viser  ·  1 2 3 : armes  ·  F : crier")
 		"down": if is_same(d, S.pl): j.vise = false; tenu = 0
-		"siege": astuce("tel", "T pour répondre à Varga ou l’appeler. Une bonne réponse peut acheter deux minutes.")
-		"porte": astuce("sacs", "Prends des sacs avec E, lance-les avec G, et dépose-les au quai.")
-		"panne": astuce("panne", "Une perceuse en panne ne repart pas seule. Va la réparer, ou laisse Marteau et Enclume s’en charger.")
-		"fin": finT = 0.01; oublier()
+		"siege": if not petit(): astuce("tel", "T pour répondre à Varga ou l’appeler. Une bonne réponse peut acheter deux minutes.")
+		"porte": if not petit(): astuce("sacs", "Prends des sacs avec E, lance-les avec G, et dépose-les au quai.")
+		"panne": astuce("panne", "Une perceuse bloquée ne repart pas seule. Va la débloquer avec E." if petit() else "Une perceuse en panne ne repart pas seule. Va la réparer, ou laisse Marteau et Enclume s’en charger.")
+		"fin": finT = 0.01; if not petit(): oublier()
+		"coffre_l": astuce("sac", "Reste appuyé sur E et balaie du regard : tu ramasses tout ce qui passe.")
 func astuce(k: String, x: String) -> void:
 	if aide_vue.has(k): return
 	aide_vue[k] = 1; _apres(1.5, func(): hud._evt("info", {"txt": x, "cl": "aide"}))
@@ -112,6 +172,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif b == JOY_BUTTON_Y and etat == "jeu": _roue(1)
 func _roue(d: int) -> void: if S.dlg == null and S.pl.arme: _arme(posmod(j.sorties.find(j.arme) + d, j.sorties.size()))
 func _arme(i: int) -> void:
+	if s is Repaire: return
 	if i >= j.sorties.size() or S.pl.down > 0: return
 	if not S.masque and S.pl.arme and j.sorties[i] == j.arme: S.pl.arme = false; return
 	S.pl.arme = true
@@ -121,19 +182,26 @@ func _touche(k: int) -> void:
 	if k == KEY_F11: Reglages.v.plein = not Reglages.v.plein; Reglages.garder(); menus.fenetre(); return
 	if etat == "pause" and k == KEY_ESCAPE: pause(false); return
 	if etat == "plan" and k in [KEY_ESCAPE, KEY_TAB]: plan(false); return
+	if etat == "bureau":
+		if k == KEY_ESCAPE or k == KEY_TAB and ouvre == "plan":
+			if menus.ou == "ville": menus.bureau.ouvrir("plan")
+			else: fermer_bureau()
+		return
 	if etat != "jeu" or S.fin != null: return
 	if S.dlg != null and k >= KEY_1 and k <= KEY_4: _choix(k - KEY_1); return
 	if S.dlg != null and k >= KEY_KP_1 and k <= KEY_KP_4: _choix(k - KEY_KP_1); return
 	match k:
 		KEY_ESCAPE: pause(true)
-		KEY_TAB: if S.dlg == null: plan(true)
+		KEY_TAB:
+			if s is Repaire: bureau("plan")
+			elif S.dlg == null and not petit(): plan(true)
 		KEY_1: _arme(0)
 		KEY_2: _arme(1)
 		KEY_3: _arme(2)
 		KEY_C: S.pl.crouch = not S.pl.crouch
-		KEY_V: j.tiers = not j.tiers
+		KEY_V: j.tiers = not j.tiers; Reglages.v.tiers = j.tiers
 		KEY_R: if j.recharger(): sons.jouer("meca"); _rechargee(j.arme)
-		KEY_F: if S.masque and criT <= 0 and S.dlg == null: criT = 1.6; var n := s.crier(); sons.crier("moi", Sons.V.moi); if n: hud._evt("info", {"txt": "%d otage%s obéi%s" % [n, "s" if n > 1 else "", "ssent" if n > 1 else "t"], "cl": ""})
+		KEY_F: if S.masque and criT <= 0 and S.dlg == null: criT = 1.6; var n := s.crier(); sons.crier("moi", Sons.V.moi); if n: hud._evt("info", {"txt": ("%d personne%s à terre" % [n, "s" if n > 1 else ""] if petit() else "%d otage%s obéi%s" % [n, "s" if n > 1 else "", "ssent" if n > 1 else "t"]), "cl": ""})
 		KEY_G: if S.pl.sac > 0: s.lacher(j.lacet, 3.6)
 		KEY_T: s.appeler()
 func _rechargee(a: String) -> void:
@@ -177,7 +245,7 @@ func _feu() -> void:
 # ───── ce qu'on peut faire ici
 func _actions() -> void:
 	var L := s.actions(); var o := j.cam.global_position; var av := -j.cam.global_basis.z; var b = null; var bs := 1e9
-	if S.masque and S.pl.sac <= 0: for q in [[2.9, 0, 11.6], [15.5, -5, -18.5]]:
+	if not petit() and S.masque and S.pl.sac <= 0: for q in [[2.9, 0, 11.6], [15.5, -5, -18.5]]:
 		var d := Vector2(q[0] - S.pl.x, q[2] - S.pl.z).length()
 		if d < 1.9 and absf(S.pl.y - q[1]) < 1.5 and j.mun[j.arme][1] < Donnees.ARMES[j.arme].res: L.append({"id": "mun", "txt": "Prendre des munitions", "dur": 1.5, "x": q[0], "y": q[1] + 0.6, "z": q[2], "d": d})
 	for q in L:
@@ -189,8 +257,8 @@ func _actions() -> void:
 func _interagir(dt: float) -> void:
 	var e := Input.is_physical_key_pressed(KEY_E) or Input.is_joy_button_pressed(0, JOY_BUTTON_A) or robot and Input.is_action_pressed("ui_accept")
 	if not e: relache = false
-	if S.act == 1 and not S.masque and (Input.is_physical_key_pressed(KEY_H) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN)):
-		masqT += dt; hud.act = {"txt": "Mettre les masques et lancer le braquage", "k": "H"}; hud.tenu = minf(1, masqT / 0.9)
+	if s.masquable() and (Input.is_physical_key_pressed(KEY_H) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN)):
+		masqT += dt; hud.act = {"txt": "Mettre le masque et lancer le braquage" if petit() else "Mettre les masques et lancer le braquage", "k": "H"}; hud.tenu = minf(1, masqT / 0.9)
 		if masqT > 0.9: masqT = 0; s.masquer(false)
 		return
 	masqT = 0
@@ -201,12 +269,15 @@ func _interagir(dt: float) -> void:
 			tenu = 0; relache = true
 			if act.id == "mun": for a in j.sorties: j.mun[a][1] = Donnees.ARMES[a].res; sons.jouer("meca")
 			else: s.faire(act.id)
+			if act != null and act.get("raf", false): relache = false   # ramassage en continu
 			act = null; scan = 0
 	else: tenu = maxf(0, tenu - dt * 3); j.bloc = maxf(0, j.bloc - dt * 7)
 	hud.act = act; hud.tenu = tenu
 func _reperes() -> void:
 	var R := []; var p: Dictionary = S.pl; var O := Hud.OR; var V := Hud.ROUGE; var I := Color("cfe0f2")
 	var a := func(q, n: String, c: Color, h := 1.4): var y := float(q[1]) + h; R.append({"x": float(q[0]), "y": y, "z": float(q[2]), "t": n, "c": c, "d": Vector3(q[0] - p.x, q[1] - p.y, q[2] - p.z).length()})
+	if petit(): for q in s.reperes(): a.call(q[0], q[1], {"or": O, "rouge": V, "clair": I}[q[2]], q[3])
+	if petit(): hud.reperes = R; return
 	var P := Donnees.POINTS
 	match int(S.act):
 		1:
@@ -232,6 +303,10 @@ func _reperes() -> void:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.06); t += dt
+	if etat == "titre" and petit():
+		var x := sin(t * 0.07); camT.look_at_from_position(Vector3(1.6 + x * 1.1, 1.62 + 0.06 * sin(t * 0.11), 3.9), Vector3(0.9 + x * 0.5, 1.45, -5.5)); s.pas(dt); monde.pas(dt, camT, {}); return
+	if etat == "bureau":
+		viseT = minf(1, viseT + dt * 1.9); var e := smoothstep(0, 1, viseT); camT.global_transform = vise0.interpolate_with(vise1, e); camT.fov = lerpf(camT.fov, 56.0, minf(1, dt * 4)); s.t_(dt); monde.pas(dt, camT, {}); return
 	if etat == "titre":
 		var x := sin(t * 0.09) * 1.5; camT.look_at_from_position(Vector3(x + 1.0, 1.35 + 0.12 * sin(t * 0.13), 11.2), Vector3(1.35, 1.52, 16)); monde.pas(dt, camT, {}); return
 	if etat == "fin" or not s or not j: 
@@ -257,7 +332,7 @@ func _process(dt: float) -> void:
 			elif gj and mitraille == 0: _gachette()
 		else: mitraille = 0
 	j.bouger(dt, lent); j.image(dt, monde.secousse); scan -= dt
-	if scan <= 0 and S.fin == null: scan = 0.1; _actions(); _reperes()
+	if scan <= 0 and S.fin == null: scan = 0.05 if petit() else 0.1; _actions(); _reperes()
 	if etat == "jeu" and S.fin == null: _interagir(dt)
 	else: hud.act = null
 	var moi := {}
@@ -266,4 +341,7 @@ func _process(dt: float) -> void:
 	if gardT <= 0: gardT = 25; garder()
 	if S.fin != null:
 		finT += dt; hud.queue_redraw()
-		if finT > 2.6 and etat == "jeu": etat = "fin"; capturer(false); menus.fin(S, record())
+		if finT > 2.6 and etat == "jeu":
+			etat = "fin"
+			if petit(): rentrer(s.resultat())
+			else: capturer(false); menus.fin(S, record())

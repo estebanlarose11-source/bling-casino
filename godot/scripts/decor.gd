@@ -1,22 +1,26 @@
 extends Node3D
-## La banque : matières, lumières, reflets, meubles, objets du braquage.
+## Le décor d'un lieu (banque, planque, commerces) : matières, lumières, reflets, meubles, objets du braquage.
 const M := {  # matière : [texture, relief, rugosité, métal, brillant, teinte]
 	"marbre": ["marbre", 0.0, 1.0, 0.0, 0.55], "marbre_mur": ["marbre_mur", 0.0, 0.22, 0.0, 0.5], "colonne": ["marbre_mur", 0.0, 0.2, 0.0, 0.5], "marbre_blanc": ["", 0.0, 0.3, 0.0, 0.5, Color(0.80, 0.78, 0.74)], "plateau": ["marbre_noir", 0.0, 0.1, 0.0, 0.6],
 	"comptoir": ["bois", 0.5, 1.0, 0.0, 0.5], "boiserie": ["boiserie", 0.9, 1.0, 0.0, 0.5], "pierre": ["pierre", 1.0, 0.85, 0.0, 0.4], "platre": ["platre", 0.6, 0.95, 0.0, 0.3], "cuir": ["cuir", 0.3, 1.0, 0.0, 0.5],
 	"moquette": ["moquette", 0.6, 1.0, 0.0, 0.1], "tapis": ["tapis", 0.6, 1.0, 0.0, 0.1], "technique": ["granit", 0.0, 1.0, 0.0, 0.5], "granit": ["granit", 0.0, 1.0, 0.0, 0.5], "granit_mur": ["granit", 0.0, 1.0, 0.0, 0.5], "coffre_sol": ["coffre_sol", 0.7, 1.0, 0.55, 0.5],
 	"beton": ["beton_sol", 1.0, 0.6, 0.0, 0.4], "beton_mur": ["beton", 1.0, 0.9, 0.0, 0.3], "beton_plafond": ["beton", 0.0, 1.0, 0.0, 0.2], "brique": ["brique", 1.2, 0.95, 0.0, 0.3],
 	"metal": ["metal", 0.7, 0.36, 0.8, 0.5], "blinde": ["blinde", 0.7, 0.36, 0.45, 0.5], "laiton": ["laiton", 0.0, 1.0, 1.0, 0.5], "plafond": ["plafond", 0.0, 1.0, 0.0, 0.2], "plafond_hall": ["plafond", 0.0, 1.0, 0.0, 0.2], "zinc": ["", 0.0, 0.42, 0.7, 0.5, Color(0.42, 0.45, 0.48)],
+	"parquet": ["parquet", 0.7, 0.42, 0.0, 0.5], "carrelage": ["carrelage", 0.6, 0.34, 0.0, 0.5], "bois": ["bois", 0.5, 1.0, 0.0, 0.5], "rideau_fer": ["rideau_fer", 1.0, 0.5, 0.5, 0.5], "affiches": ["affiches", 0.0, 0.6, 0.0, 0.4], "tableau_plan": ["tableau_plan", 0.0, 0.85, 0.0, 0.3], "tableau_equipe": ["tableau_equipe", 0.0, 0.85, 0.0, 0.3], "plan_ville": ["plan_ville", 0.0, 0.8, 0.0, 0.3],
+	"brique_claire": ["brique_claire", 1.2, 0.95, 0.0, 0.3], "rideau_bleu": ["", 0.0, 0.92, 0.0, 0.25, Color(0.15, 0.21, 0.47)], "velours": ["", 0.0, 0.95, 0.0, 0.15, Color(0.09, 0.12, 0.26)], "blanc": ["", 0.0, 0.5, 0.0, 0.4, Color(0.83, 0.82, 0.80)], "vert_devanture": ["", 0.0, 0.32, 0.0, 0.5, Color(0.08, 0.29, 0.19)], "nuit": ["", 0.0, 0.22, 0.0, 0.55, Color(0.05, 0.065, 0.13)],
 	"asphalte": ["asphalte", 0.8, 1.0, 0.0, 0.5], "immeuble": ["immeuble", 0.0, 0.8, 0.0, 0.4], "noir": ["", 0.0, 0.45, 0.0, 0.4, Color(0.11, 0.11, 0.12)], "bande": ["", 0.0, 0.9, 0.0, 0.2, Color(0.79, 0.76, 0.7)], "jaune": ["", 0.0, 0.5, 0.0, 0.4, Color(0.83, 0.6, 0.06)], "bleu": ["", 0.0, 0.5, 0.0, 0.4, Color(0.08, 0.16, 0.36)], "rideau": ["rideau", 1.0, 1.0, 0.0, 0.2],
 	"livres": ["livres", 0.0, 0.7, 0.0, 0.3], "tableaux": ["tableaux", 0.0, 0.45, 0.0, 0.4], "cadran": ["cadran", 0.0, 0.25, 0.0, 0.5], "rosace": ["rosace", 0.0, 0.1, 0.0, 0.55], "etendard": ["etendard", 0.0, 0.85, 0.0, 0.3], "feuille": ["feuille", 0.0, 0.45, 0.0, 0.4], "buis": ["feuille", 0.0, 0.9, 0.0, 0.2, Color(0.75, 0.8, 0.7)], "danger": ["danger", 0.0, 0.7, 0.0, 0.3],
 	"eau": ["", 0.0, 0.02, 0.0, 0.7, Color(0.10, 0.15, 0.18)], "rouge": ["", 0.0, 0.5, 0.0, 0.4, Color(0.52, 0.09, 0.10)], "vert": ["", 0.0, 0.12, 0.0, 0.6, Color(0.05, 0.34, 0.24)], "carton": ["", 0.0, 0.95, 0.0, 0.2, Color(0.58, 0.48, 0.36)], "caoutchouc": ["", 0.0, 0.85, 0.0, 0.3, Color(0.12, 0.12, 0.12)],
 }
-const RELIEFS := ["beton", "beton_sol", "blinde", "boiserie", "brique", "metal", "pierre", "rideau", "bois", "cuir", "platre", "moquette", "tapis", "coffre_sol", "asphalte"]
+const RELIEFS := ["beton", "beton_sol", "blinde", "boiserie", "brique", "metal", "pierre", "rideau", "bois", "cuir", "platre", "moquette", "tapis", "coffre_sol", "asphalte", "parquet", "carrelage", "rideau_fer", "brique_claire"]
 const RUGO := ["marbre", "granit", "bois", "boiserie", "cuir", "coffre_sol", "asphalte", "laiton"]
-const LUMINEUX := {"lampe": Color(3.4, 3.1, 2.7), "globe": Color(4.6, 3.0, 1.5), "ecrans": Color(1.5, 1.5, 1.5)}
+const LUMINEUX := {"lampe": Color(3.4, 3.1, 2.7), "globe": Color(4.6, 3.0, 1.5), "ecrans": Color(1.5, 1.5, 1.5), "neon": Color(2.4, 2.4, 2.4), "ens_epicerie": Color(1.15, 1.15, 1.15), "ens_bijou": Color(1.35, 1.3, 1.2)}
 var env: Environment
 var soleil: DirectionalLight3D
 var objets := {}       # nom -> Array de [Mesh, Transform3D]
 var dirs: Array = []
+var lieu := "banque"
+func _init(l := "banque") -> void: lieu = l
 static var blanc: ImageTexture
 
 func _ready() -> void:
@@ -30,8 +34,10 @@ func _tex(n: String) -> Texture2D:
 	return load("res://assets/tex/%s.webp" % n)
 
 func _banque() -> void:
-	var s: Node3D = load("res://assets/decor/banque.glb").instantiate(); s.name = "Banque"; add_child(s)
-	var lum := [load("res://assets/decor/lum0.webp"), load("res://assets/decor/lum1.webp")]; dirs = [load("res://assets/decor/dir0.webp"), load("res://assets/decor/dir1.webp")]
+	var s: Node3D = load("res://assets/decor/%s.glb" % lieu).instantiate(); s.name = "Bati"; add_child(s)
+	var lum := []
+	if lieu != "banque": lum = [load("res://assets/decor/%s_lum.webp" % lieu)]; dirs = [load("res://assets/decor/%s_dir.webp" % lieu)]
+	else: lum = [load("res://assets/decor/lum0.webp"), load("res://assets/decor/lum1.webp")]; dirs = [load("res://assets/decor/dir0.webp"), load("res://assets/decor/dir1.webp")]
 	for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 		var g := 1 if mi.name.begins_with("g1") else 0
 		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.layers = 1
@@ -39,7 +45,7 @@ func _banque() -> void:
 			var n: String = mi.mesh.surface_get_material(k).resource_name.get_slice(".", 0)
 			if n in LUMINEUX:
 				var l := StandardMaterial3D.new(); l.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; l.albedo_color = LUMINEUX[n]; mi.set_surface_override_material(k, l)
-				if n == "ecrans": l.albedo_texture = _tex("ecrans")
+				if n in ["ecrans", "ens_epicerie", "ens_bijou"]: l.albedo_texture = _tex(n)
 				continue
 			if n == "verre_perle":
 				var c := StandardMaterial3D.new(); c.albedo_color = Color(0.95, 0.93, 0.9); c.metallic = 1.0; c.roughness = 0.06; c.emission_enabled = true; c.emission = Color(1, 0.8, 0.55); c.emission_energy_multiplier = 0.35; mi.set_surface_override_material(k, c); continue
@@ -67,6 +73,8 @@ func _ciel() -> void:
 	env.glow_enabled = true; env.glow_intensity = 0.55; env.glow_bloom = 0.04; env.glow_hdr_threshold = 1.3; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.volumetric_fog_enabled = true; env.volumetric_fog_density = 0.011; env.volumetric_fog_albedo = Color(0.95, 0.9, 0.85); env.volumetric_fog_anisotropy = 0.55; env.volumetric_fog_length = 48; env.volumetric_fog_ambient_inject = 0.0; env.volumetric_fog_sky_affect = 0.0
 	env.adjustment_enabled = true; env.adjustment_contrast = 1.08; env.adjustment_saturation = 1.08
+	if lieu == "planque": env.volumetric_fog_density = 0.016; env.tonemap_exposure = 1.32; env.background_energy_multiplier = 0.05
+	elif lieu != "banque": env.volumetric_fog_density = 0.006
 	var w := WorldEnvironment.new(); w.environment = env; add_child(w)
 
 func _lumieres() -> void:
@@ -75,19 +83,30 @@ func _lumieres() -> void:
 	# les lampes du plafond éclairent en direct tout ce qui bouge ; sur le décor, leur lumière est déjà calculée
 	for l in Carte.d.lamps:
 		var o := OmniLight3D.new(); o.light_cull_mask = 2 | 4; o.position = Vector3(l.x, l.y - 0.4, l.z); o.light_color = Color(l.c[0], l.c[1], l.c[2]).linear_to_srgb(); o.omni_range = 13.0 if l.y > 8 else 7.5; o.light_energy = clampf(l.e * (0.016 if l.y > 8 else 0.02), 0.4, 5.0); o.omni_attenuation = 1.1; o.light_volumetric_fog_energy = 0.5; o.light_specular = 0.7; o.distance_fade_enabled = true; o.distance_fade_begin = 26; o.distance_fade_length = 8; add_child(o)
+	soleil.visible = lieu != "planque"
+	if lieu in ["epicerie", "bijouterie"]: for x in [-3.2, 3.2]: var o := OmniLight3D.new(); o.position = Vector3(x, 2.5, 1.5); o.light_color = Color(1, 0.8, 0.58); o.omni_range = 6.5; o.light_energy = 0.9; o.omni_attenuation = 0.9; o.light_specular = 0.5; add_child(o)   # lampes sous le store
+	if lieu != "banque":
+		# toits et dos des murs : ils arrêtent le soleil sans se voir
+		for q in Carte.d.ceils:
+			var x0: float = q.x0 - 0.25; var x1: float = q.x1 + 0.25; var z0: float = q.z0 - 0.25; var z1: float = q.z1 + (0.0 if q.z1 > -1 else 0.25); var y: float = q.y
+			for b in [[Vector3(x1 - x0, 0.3, z1 - z0), Vector3((x0 + x1) / 2, y + 0.2, (z0 + z1) / 2)], [Vector3(0.12, y, z1 - z0 - 0.4), Vector3(x0 - 0.05, y / 2, (z0 + z1) / 2)], [Vector3(0.12, y, z1 - z0 - 0.4), Vector3(x1 + 0.05, y / 2, (z0 + z1) / 2)]]:
+				var m := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = b[0]; m.mesh = bm; m.position = b[1]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; add_child(m)
+		_sondes(); return
 	# la rue : réverbères et lueur du ciel pour les voitures, la police et les passants
 	for x in [-21.0, -9.5, 9.5, 21.0]:
 		for z in [25.6, 54.0]: var o := OmniLight3D.new(); o.light_cull_mask = 2 | 4; o.position = Vector3(x, 3.7, z); o.light_color = Color(1, 0.68, 0.36).linear_to_srgb(); o.omni_range = 15; o.light_energy = 3.2; o.omni_attenuation = 1.0; o.light_volumetric_fog_energy = 0.4; o.distance_fade_enabled = true; o.distance_fade_begin = 45; o.distance_fade_length = 15; add_child(o)
 	var rue := ReflectionProbe.new(); rue.size = Vector3(110, 24, 60); rue.position = Vector3(0, 11.5, 51); rue.interior = false; rue.cull_mask = 1; rue.max_distance = 120; rue.update_mode = ReflectionProbe.UPDATE_ONCE; rue.reflection_mask = 2 | 4; rue.origin_offset = Vector3(0, -8.5, -12); rue.ambient_mode = ReflectionProbe.AMBIENT_COLOR; rue.ambient_color = Color(0.62, 0.56, 0.8); rue.ambient_color_energy = 0.5; rue.blend_distance = 1.0; add_child(rue)
+	_sondes()
+func _sondes() -> void:
 	# reflets : une sonde par salle pour le décor, une pour ce qui bouge (avec la lumière ambiante de la salle)
 	for z in Carte.zones:
 		if z.n in ["Galerie", "Couloir du quai"]: continue
-		var h := 9.0 if z.n == "Hall" else 4.3
+		var h: float = z.get("h", 9.0 if z.n == "Hall" else 4.3)
 		for mob in [false, true]:
 			var s := ReflectionProbe.new(); s.size = Vector3(z.x1 - z.x0 + 0.6, h + 0.4, z.z1 - z.z0 + 0.6); s.position = Vector3((z.x0 + z.x1) / 2, z.y + h / 2, (z.z0 + z.z1) / 2); s.box_projection = not mob; s.interior = true; s.cull_mask = 1; s.update_mode = ReflectionProbe.UPDATE_ONCE; s.max_distance = 60; s.intensity = 1.0; s.blend_distance = 0.6
 			s.origin_offset = Vector3(0, 1.7 - h / 2, 0) if z.n != "Hall" else Vector3(0, -2.6, 2.5)
 			s.reflection_mask = 2 | 4 if mob else 1; s.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT if mob else ReflectionProbe.AMBIENT_DISABLED
-			if mob: s.interior = true; s.ambient_mode = ReflectionProbe.AMBIENT_COLOR; s.ambient_color = {"hall": Color(1, 0.86, 0.7), "coffre": Color(0.75, 0.85, 1), "tunnel": Color(1, 0.65, 0.35), "secu": Color(0.6, 0.8, 1)}.get(z.l, Color(1, 0.9, 0.78)); s.ambient_color_energy = 0.34
+			if mob: s.interior = true; s.ambient_mode = ReflectionProbe.AMBIENT_COLOR; s.ambient_color = {"hall": Color(1, 0.86, 0.7), "coffre": Color(0.75, 0.85, 1), "tunnel": Color(1, 0.65, 0.35), "secu": Color(0.6, 0.8, 1), "planque": Color(1, 0.74, 0.5), "garage": Color(0.8, 0.86, 1), "ruelle": Color(0.7, 0.6, 0.75)}.get(z.l, Color(1, 0.9, 0.78)); s.ambient_color_energy = 0.34
 			add_child(s)
 
 # ───── objets de Blender
@@ -95,7 +114,13 @@ func _objets() -> void:
 	var s: Node3D = load("res://assets/decor/objets.glb").instantiate()
 	for c in s.get_children(): objets[str(c.name)] = [[(c as MeshInstance3D).mesh, Transform3D.IDENTITY]] if c is MeshInstance3D else []
 	s.free()
-	for n in ["baie", "pc", "chaise", "armoire", "casiers", "caisse", "police", "ambulance", "suv"]:
+	if lieu != "banque":
+		s = load("res://assets/decor/lieux.glb").instantiate()
+		for c in s.get_children(): if c is MeshInstance3D: objets["l_" + str(c.name)] = [[(c as MeshInstance3D).mesh, Transform3D.IDENTITY]]
+		s.free(); return
+	_modeles(["baie", "pc", "chaise", "armoire", "casiers", "caisse", "police", "ambulance", "suv"])
+func _modeles(noms: Array) -> void:
+	for n in noms:
 		var g: Node3D = load("res://assets/meubles/%s.glb" % n).instantiate(); objets[n] = []
 		for mi: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
 			var t := mi.transform; var p := mi.get_parent()
@@ -105,6 +130,7 @@ func _objets() -> void:
 
 func objet(n: String, couche := 2) -> Node3D:
 	var o := Node3D.new(); o.name = n
+	if not objets.has(n): _modeles([n])
 	for q in objets[n]:
 		var m := MeshInstance3D.new(); m.mesh = q[0]; m.transform = q[1]; m.layers = couche; o.add_child(m)
 	return o
@@ -112,10 +138,10 @@ func objet(n: String, couche := 2) -> Node3D:
 func poser(n: String, x: float, y: float, z: float, r := 0.0) -> Node3D:
 	var o := objet(n); o.position = Vector3(x, y, z); o.rotation.y = r; add_child(o); return o
 
-const POSE := {"baie": [1.0, 1.0, 0.0], "pc": [0.55, 0.18, 0.0], "chaise": [1.0, 0.0, PI], "armoire": [1.1, 0.0, 0.0], "casiers": [1.0, 0.0, PI / 2], "caisse": [0.28, 0.0, PI], "bureau": [1.0, 0.0, 0.0]}
+const POSE := {"baie": [1.0, 1.0, 0.0], "pc": [0.55, 0.18, 0.0], "chaise": [1.0, 0.0, PI], "armoire": [1.1, 0.0, 0.0], "casiers": [1.0, 0.0, PI / 2], "caisse": [0.28, 0.0, PI], "bureau": [1.0, 0.0, 0.0], "congelateur": [0.82, 0.0, 0.0], "vestiaire": [1.0, 0.0, 0.0]}
 func _meubles() -> void:
 	for p in Carte.d.props:
-		var q: Array = POSE[p.k]; var o := poser(p.k, p.x, p.y + q[1], p.z, p.r + q[2]); o.scale = Vector3.ONE * q[0]
+		var q: Array = POSE.get(p.k, [1.0, 0.0, 0.0]); var o := poser(p.k, p.x, p.y + q[1], p.z, p.r + q[2]); o.scale = Vector3.ONE * q[0]
 
 func _vitres() -> void:
 	var v := StandardMaterial3D.new(); v.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; v.albedo_color = Color(0.7, 0.82, 0.86, 0.10); v.roughness = 0.04; v.metallic_specular = 0.8; v.cull_mode = BaseMaterial3D.CULL_DISABLED

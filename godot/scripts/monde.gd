@@ -80,6 +80,14 @@ func pose(n: String, x: float, y: float, z: float, r := 0.0, p: Node = null) -> 
 
 func _init(d: Node3D) -> void: decor = d
 func _ready() -> void:
+	eclair = OmniLight3D.new(); eclair.light_color = Color(1, 0.78, 0.5); eclair.omni_range = 14; eclair.light_energy = 0; add_child(eclair)
+	etinc = OmniLight3D.new(); etinc.light_color = Color(1, 0.62, 0.3); etinc.omni_range = 9; etinc.light_energy = 0; add_child(etinc)
+	feu = Pool.new(500, true); add_child(feu.noeud); fumee = Pool.new(160, false); add_child(fumee.noeud)
+	var tm := StandardMaterial3D.new(); tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; tm.albedo_color = Color(6, 4, 1.8, 0.8); tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; tm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	for i in 24: var m := MeshInstance3D.new(); var q := BoxMesh.new(); q.size = Vector3(0.012, 0.012, 1); q.material = tm; m.mesh = q; m.visible = false; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); traits_.append([m, 0.0])
+	ombres = _plaques(110, Vector2(1.15, 1.15), Color(0, 0, 0, 0.8), true); impacts = _plaques(120, Vector2(0.075, 0.075), Color(0.03, 0.028, 0.025, 0.95), false).multimesh
+	_batir()
+func _batir() -> void:
 	ouv.resize(60)
 	for k in ["s", "r", "o"]: portes[k] = serie("porte_" + k, 60)
 	piles = serie("pile", 88); lingots = serie("lingot", 64); quai_b = serie("sac", 90); quai_o = serie("sac_or", 20); libres = serie("sac", 40)
@@ -108,12 +116,6 @@ func _ready() -> void:
 	for i in range(-4, 5): pose("barriere", i * 2.6, 0, 28.5, 0, rue)
 	helico = Node3D.new(); helico.transform = T(19, 9.5, 27, -1.2); add_child(helico); pose("helico", 0, 0, 0, 0, helico); pose("rotor", 0, 1.5, 0, 0, helico).name = "Rotor"; helico.visible = false
 	for q in [[Color(1, 0.08, 0.04), -8.0], [Color(0.06, 0.2, 1), 8.0]]: var l := OmniLight3D.new(); l.light_color = q[0]; l.omni_range = 42; l.omni_attenuation = 0.9; l.position = Vector3(q[1], 3, 24); l.light_volumetric_fog_energy = 2.5; l.visible = false; add_child(l); gyros.append(l)
-	eclair = OmniLight3D.new(); eclair.light_color = Color(1, 0.78, 0.5); eclair.omni_range = 14; eclair.light_energy = 0; add_child(eclair)
-	etinc = OmniLight3D.new(); etinc.light_color = Color(1, 0.62, 0.3); etinc.omni_range = 9; etinc.light_energy = 0; add_child(etinc)
-	feu = Pool.new(500, true); add_child(feu.noeud); fumee = Pool.new(160, false); add_child(fumee.noeud)
-	var tm := StandardMaterial3D.new(); tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; tm.albedo_color = Color(6, 4, 1.8, 0.8); tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; tm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	for i in 24: var m := MeshInstance3D.new(); var q := BoxMesh.new(); q.size = Vector3(0.012, 0.012, 1); q.material = tm; m.mesh = q; m.visible = false; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); traits_.append([m, 0.0])
-	ombres = _plaques(110, Vector2(1.15, 1.15), Color(0, 0, 0, 0.8), true); impacts = _plaques(120, Vector2(0.075, 0.075), Color(0.03, 0.028, 0.025, 0.95), false).multimesh
 	# statue de bronze de la fontaine
 	var st2 := Perso.new("Business_Female_02"); add_child(st2); st2.equiper(decor); st2.transform = T(0, 1.42, 9, 0, 1.12); st2.jouer("gestic_talk_angry_01"); st2.ap.seek(2.2, true); st2.bras("R", Vector3(-0.30, 2.05, 0.12), Vector3(-1, 0, -0.2)); st2.bras("L", Vector3(0.16, 1.05, 0.30), Vector3(1, -0.6, -0.3)); var br := StandardMaterial3D.new(); br.albedo_color = Color(0.55, 0.36, 0.16); br.metallic = 1; br.roughness = 0.34
 	for m: MeshInstance3D in st2.find_children("*", "MeshInstance3D", true, false): m.material_override = br
@@ -130,6 +132,9 @@ func brancher(b: Braquage) -> void:
 	for k in barr: barr[k].queue_free()
 	barr.clear()
 
+func renouer() -> void:   # refaire les personnages
+	for k in P: P[k].queue_free()
+	P.clear()
 func _evt(n: String, d: Variant) -> void:
 	match n:
 		"tir": tir(d)
@@ -159,7 +164,7 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 		if q.st == "capture": continue
 		q.masque = S.masque; var e: Dictionary = q
 		if not (S.masque and q.st == "ok"): e = q.duplicate(); e.arme = ""
-		var n := i; var o: Perso = montre.call(q.id, e, func(): return perso("Construction_Female_01" if q.mod == "f" else "Construction_Male_02", q.arme, "masque2" if n % 2 else "masque", n))
+		var n := i; var o: Perso = montre.call(q.id, e, func(): return perso(q.get("mod2", "Construction_Female_01" if q.mod == "f" else "Construction_Male_02"), q.arme, "masque2" if n % 2 else "masque", n))
 		if q.cart != null and not chariots.has(q.id):
 			var k: Node3D = decor.objet("chariot"); add_child(k); var sacs := []
 			for z in 6: sacs.append(pose("sac", 0.18 if z % 2 else -0.18, 0.3 + (z >> 1) * 0.22, 0.1 if z % 2 else -0.1, 0, k))
@@ -173,13 +178,13 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 			if P.has(k): P[k].queue_free(); P.erase(k)
 			continue
 		o.arme = "xd" if o.t == "v" and o.st == "arme" else ""
-		montre.call(k, o, func(): return perso(CIV[{"medecin": 11, "directeur": 0, "fille": 9}.get(o.key, o.mod)], "xd" if o.t == "v" else "", "", o.id))
+		montre.call(k, o, func(): return perso(o.mod2 if o.get("mod2", "") else CIV[{"medecin": 11, "directeur": 0, "fille": 9}.get(o.key, o.mod)], "xd" if o.t == "v" else "", "", o.id))
 	for q in S.pol:
-		q.arme = "" if q.st == "hors" else "m4a1"; var p: Perso = montre.call("p%d" % q.id, q, func(): return perso("Police_Female_01" if q.t == "lourd" else ("Police_Male_02" if q.id % 3 else "Police_Male_07"), "m4a1", "", q.id))
+		q.arme = "" if q.st == "hors" else q.get("k", "m4a1"); var p: Perso = montre.call("p%d" % q.id, q, func(): return perso("Police_Female_01" if q.t == "lourd" else ("Police_Male_02" if q.id % 3 else "Police_Male_07"), q.get("k", "m4a1"), "", q.id))
 		if p and q.t == "lourd":
 			if not p.bouclier: p.bouclier = pose("bouclier", 0.1, 0.62, 0.5, 0, p)
 			p.bouclier.visible = q.st != "hors"
-	if S.siege: for q in [["v0", 1.2, 30.4, "Business_Female_02", "talk"], ["v1", -4, 31, "Police_Male_07", "aim"], ["v2", 8.5, 31, "Police_Male_02", "aim"], ["v3", -9.8, 34, "Police_Male_02", "aim"]]: montre.call(q[0], {"x": q[1], "y": 0.0, "z": q[2], "yaw": PI, "an": q[4], "arme": "m4a1" if q[4] == "aim" else "", "mv": 0.0}, func(): return perso(q[3], "m4a1" if q[4] == "aim" else ""))
+	_facade(montre)
 	if not moi.is_empty(): var p: Perso = montre.call("moi", moi, func(): return perso("Construction_Male_02", moi.k, "masque2")); if p: p.visible = true; p.armer(decor, moi.k)
 	for k in P.keys(): if not vus.has(k): if k[0] == "p" and k != "pixel": P[k].queue_free(); P.erase(k)
 	elif k == "moi": P[k].visible = false
@@ -187,9 +192,11 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 	_perceuses(dt, c); _butin(dt); _rue(dt, c)
 	for q in traits_: if q[1] > 0: q[1] -= dt; q[0].visible = q[1] > 0
 	eclair.light_energy *= exp(-dt * 34); feu.pas(dt); fumee.pas(dt); secousse = maxf(0, secousse - dt * 1.6)
-	var zl: String = Carte.zone(c).l; var ex: float = {"hall": 0.86, "rue": 1.0, "coffre": 1.6, "tunnel": 1.3}.get(zl, 1.3); decor.env.tonemap_exposure += (ex * expo - decor.env.tonemap_exposure) * minf(1, dt * 1.6)
+	var zl: String = Carte.zone(c).l; var ex: float = {"hall": 0.86, "rue": 1.0, "coffre": 1.6, "tunnel": 1.3, "magasin": 0.92, "bijou": 0.95, "ruelle": 1.5, "reserve": 1.2, "planque": 1.35, "garage": 1.2}.get(zl, 1.3); decor.env.tonemap_exposure += (ex * expo - decor.env.tonemap_exposure) * minf(1, dt * 1.6)
 	var L := lum_max if S.courant >= 1 else 0.32 * lum_max; lum += (L - lum) * minf(1, dt * 6); RenderingServer.global_shader_parameter_set("courant", lum * randf_range(0.9, 1.0) if S.courant < 1 else lum)
 
+func _facade(montre: Callable) -> void:
+	if S.siege: for q in [["v0", 1.2, 30.4, "Business_Female_02", "talk"], ["v1", -4, 31, "Police_Male_07", "aim"], ["v2", 8.5, 31, "Police_Male_02", "aim"], ["v3", -9.8, 34, "Police_Male_02", "aim"]]: montre.call(q[0], {"x": q[1], "y": 0.0, "z": q[2], "yaw": PI, "an": q[4], "arme": "m4a1" if q[4] == "aim" else "", "mv": 0.0}, func(): return perso(q[3], "m4a1" if q[4] == "aim" else ""))
 func _perceuses(dt: float, c: Vector3) -> void:
 	var pres := 1e9
 	for i in S.drills.size():
