@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Fidélité Pil'Vite</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Couleurs provisoires : à remplacer par celles de l'enseigne, tout le site suit */
+:root{color-scheme:light;--main:#0c4a5a;--deep:#07313d;--soft:#e3f0f1;--hot:#e2452f;--hot-d:#b93320;--bg:#fff;--ink:#12262c;--mute:#53686f;--line:#d3dfe1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em}h2{font-size:20px;line-height:1.2;font-weight:800}h3{font-size:16px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;padding:8px 16px;font-weight:600}
+button:hover{border-color:var(--main)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.go{background:var(--hot-d);border-color:var(--hot-d);color:#fff;font-weight:700}.go:hover{background:#96271a}
+.alt{background:var(--main);border-color:var(--main);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;padding:8px;color:var(--main);text-decoration:underline;text-underline-offset:3px}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid #8fa5ab;border-radius:10px;padding:9px 12px;background:#fff}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--main)}
+label{display:block;font-weight:600;font-size:15px}label>input:not([type=checkbox]),label>select,label>textarea{margin-top:5px;font-weight:400}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.mute{color:var(--mute);font-size:15px}
+header{background:var(--deep);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.brand{font-size:24px;font-weight:800;letter-spacing:-.03em}.brand small{display:block;font-size:13px;font-weight:600;letter-spacing:0;opacity:.85}
+.side{display:flex;background:#ffffff1f;border-radius:12px;padding:4px;margin-left:auto}
+.side button{border:0;background:none;color:#fff;padding:8px 16px}.side [aria-current]{background:#fff;color:var(--deep)}
+.demo{background:var(--soft);padding:8px max(4vw,16px);font-size:14px}
+.sub{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px);border-bottom:1px solid var(--line);align-items:center}
+.sub button{flex:none;border:0;border-radius:0;background:none;padding:14px 14px 11px;border-bottom:3px solid transparent}
+.sub [aria-current]{border-bottom-color:var(--hot);color:var(--main)}
+.sub label{margin-left:auto;flex:none;padding:6px 0}.sub select{margin:0;width:auto;font-weight:600}
+main{max-width:1240px;margin:auto;padding:28px max(4vw,16px) 64px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;align-items:start}
+.stackv{display:grid;gap:16px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row.between{justify-content:space-between}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.list{list-style:none;margin:0;padding:0}
+.pick{display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 8px;font-weight:400}
+.pick:hover,.pick[aria-pressed=true]{background:var(--soft)}
+.pick b,.pick span span{display:block}.pick>span:first-child{flex:1}
+.lv{display:inline-block;border-radius:99px;padding:3px 11px;font-size:14px;font-weight:700;white-space:nowrap}
+.l0{background:#f0ddcc;color:#6b3d17}.l1{background:#e2e6ea;color:#38444d}.l2{background:#fbe69a;color:#5c4500}.l3{background:var(--deep);color:#fff}
+.panel{border-radius:18px;background:var(--soft);padding:22px}
+.head{background:var(--main);color:#fff;border-radius:18px;padding:22px;display:grid;gap:14px}
+.big{font-size:52px;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+progress{appearance:none;border:0 solid;overflow:clip;width:100%;height:12px;border-radius:99px;background:#ffffff3d}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:#fff;border-radius:99px;transition:inline-size .4s}
+progress::-moz-progress-bar{background:#fff;border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips [aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.amount{display:block;font-size:28px;font-weight:800;max-width:180px}
+.offer{display:flex;gap:14px;align-items:center;background:#fff;border:2px dashed var(--hot);border-radius:14px;padding:12px 14px}.offer>div{flex:1}.pct{font-size:26px;font-weight:800;color:var(--hot-d);white-space:nowrap}
+.code{font-weight:800;letter-spacing:.06em}
+.hist li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.hist li>span:first-child{flex:1}.hist small{display:block;color:var(--mute);font-size:14px}.hist b{white-space:nowrap}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mute)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}.stats b{display:block;font-size:34px;line-height:1.1;font-weight:800;color:var(--main)}
+.phone{width:min(100%,390px);margin:auto;border:10px solid #10191c;border-radius:42px;overflow:hidden;background:#fff}
+.app{background:var(--main);color:#fff;padding:26px 22px 24px;text-align:center}.app .lv{font-size:16px}
+.app svg{display:block;width:min(100%,270px);margin:18px auto 14px}
+.body{padding:22px;display:grid;gap:22px}
+.qr{display:flex;gap:16px;align-items:center}.qr svg{width:124px;height:124px;flex:none}
+.sms{background:#e9ecee;border-radius:18px 18px 18px 5px;padding:13px 15px;white-space:pre-wrap;overflow-wrap:anywhere;margin:20px 18px 40px}
+.adv{padding-left:0;list-style:none;margin:8px 0 0;display:grid;gap:8px}.adv li{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center}.adv .off{opacity:.6}
+dialog{border:0;border-radius:20px;padding:24px;width:min(520px,calc(100% - 32px));color:var(--ink)}dialog h1{font-size:26px;margin-bottom:16px}
+dialog:modal{overscroll-behavior:contain}dialog::backdrop{background:#07313db3;overflow:hidden;overscroll-behavior:contain}
+#toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;background:var(--deep);color:#fff;border-radius:14px;padding:14px 20px;font-weight:600;width:max-content;max-width:calc(100% - 32px);z-index:9}#toast:empty{display:none}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.side{margin:0;width:100%}.side button{flex:1}h1{font-size:28px}.chosen .finder,.cols:not(.chosen)>#fiche{display:none}}
+@media(min-width:861px){.back{display:none}}
+@media(max-width:600px){.hide{display:none}main{padding-top:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="brand">Pil'Vite<small>Programme fidélité · Plaisir et Bois d'Arcy</small></div>
+<nav class="side" aria-label="Choisir la vue"><button data-side="shop">Vue boutique</button><button data-side="client">Vue client</button></nav></header>
+<div class="demo">Démo : clients inventés, aucun message n'est envoyé. Nom écrit en texte et couleurs provisoires.</div>
+<nav class="sub" aria-label="Pages" id="sub"></nav>
+<main id="main"></main><div id="toast" role="status"></div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<script>/*QR*/</script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SHOPS=["Plaisir","Bois d'Arcy"],KEY='pilvite_demo_v1',DAY=864e5;
+const TYPES=['Pile','Bracelet','Réparation','Révision','Montre','Clé','Autre'];
+const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const frd=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const eur=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' €';
+const rnd=n=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(n));return[...b].map(x=>a[x%a.length]).join('')};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const tel=s=>s.replace(/\D/g,'');
+
+function seed(){
+ const ago=n=>iso(Date.now()-n*DAY),m=new Date().getMonth()+1,mm=k=>String((m-1+k)%12+1).padStart(2,'0');
+ const P=[ // prénom, nom, anniversaire, boutique, accord pub, achats [jours, type, €, boutique]
+ ['Sophie','Martin','1988-'+mm(0)+'-28',0,1,[[210,'Pile',12,0],[95,'Bracelet',35,0],[30,'Réparation',59,0],[4,'Bracelet',29,1]]],
+ ['Julien','Martin','1979-'+mm(4)+'-11',1,1,[[120,'Pile',12,1]]],
+ ['Karim','Benali','1984-'+mm(2)+'-03',0,1,[[300,'Montre',289,0],[180,'Révision',120,0],[40,'Bracelet',45,0],[12,'Pile',12,0]]],
+ ['Nathalie','Rousseau','1966-'+mm(0)+'-15',1,1,[[400,'Montre',650,1],[260,'Révision',140,1],[130,'Montre',590,0],[25,'Réparation',145,1]]],
+ ['Thomas','Lefèvre','1995-'+mm(7)+'-21',0,0,[[60,'Pile',12,0],[59,'Clé',9,0]]],
+ ['Inès','Moreau','2001-'+mm(1)+'-09',1,1,[[20,'Bracelet',25,1],[3,'Pile',12,0]]],
+ ['Patrick','Garnier','1958-'+mm(9)+'-30',0,1,[[420,'Montre',199,0],[330,'Pile',12,0],[240,'Réparation',85,0]]],
+ ['Awa','Diallo','1991-'+mm(5)+'-17',1,1,[[75,'Montre',149,1],[10,'Bracelet',39,1]]],
+ ['Claire','Fontaine','1973-'+mm(3)+'-02',0,1,[[280,'Pile',12,0]]],
+ ['Mehdi','Haddad','1987-'+mm(6)+'-24',1,1,[[150,'Révision',110,1],[70,'Bracelet',49,1],[8,'Montre',320,1]]]];
+ return{ppe:1,levels:[
+ {n:'Bronze',min:0,a:"Offre d'anniversaire"},{n:'Argent',min:150,a:'-10 % sur bracelets et piles'},{n:'Or',min:500,a:'-10 % sur une montre'},{n:'Platine',min:1500,a:'-15 % sur une montre, contrôle offert'}],
+ auto:{bday:true,near:true,away:false},
+ clients:P.map((p,i)=>({id:'c'+i,code:rnd(8),pre:p[0],nom:p[1],tel:'06 39 98 '+String(10+i*7)+' '+String(21+i*6),mail:norm(p[0]+'.'+p[1])+'@exemple.fr',bday:p[2],shop:p[3],ok:!!p[4],hist:p[5].map(h=>({id:rnd(6),d:ago(h[0]),t:h[1],e:h[2],s:h[3],p:h[2]}))})),
+ camps:[{id:'k0',occ:'Noël',pct:10,on:'une montre',until:iso(Date.now()+12*DAY),sent:ago(6),canal:'SMS',codes:Object.fromEntries([0,2,3,5,7].map(i=>['c'+i,'NOEL-'+rnd(4)])),used:{c3:ago(2)}}]}
+}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}S??=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let side='shop',page='caisse',sel=null,cli='c0',q='',shop=0,typ='Pile',amt='',tt;
+const pts=c=>c.hist.reduce((a,h)=>a+h.p,0),li=n=>S.levels.reduce((a,l,i)=>n>=l.min?i:a,0);
+const badge=i=>`<span class="lv l${i}">${esc(S.levels[i].n)}</span>`,full=c=>c.pre+' '+c.nom,get=id=>S.clients.find(c=>c.id===id);
+const last=c=>c.hist.map(h=>h.d).sort().at(-1),today=()=>iso(Date.now());
+const pl=n=>n.toLocaleString('fr-FR')+(n>1?' points':' point');
+function prog(c){const p=pts(c),i=li(p),nx=S.levels[i+1],base=S.levels[i].min;return{p,i,nx,left:nx?nx.min-p:0,r:nx?(p-base)/(nx.min-base):1}}
+const nextTxt=o=>o.nx?`Plus que ${pl(o.left)} avant le niveau ${o.nx.n}`:'Niveau le plus haut atteint';
+const offers=c=>S.camps.filter(k=>k.codes[c.id]&&!k.used[c.id]&&k.until>=today());
+function toast(t){$('#toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',4500)}
+const histHTML=(c,act)=>`<ul class="list hist">${c.hist.toSorted?.((a,b)=>b.d<a.d?-1:1).map((h)=>`<li><span>${esc(h.t)}${h.e?' · '+eur(h.e):''}<small>${frd(h.d)}, ${esc(SHOPS[h.s])}</small></span><b>+${h.p}</b>${act?`<button class="link" data-del="${h.id}" aria-label="Annuler ${esc(h.t)} du ${frd(h.d)}">Annuler</button>`:''}</li>`).join('')||''}</ul>`;
+
+/* ---------- Boutique ---------- */
+function found(){const n=norm(q.trim()),t=tel(q);return S.clients.filter(c=>!n||norm(full(c)+' '+c.nom+' '+c.pre).includes(n)||(t.length>2&&tel(c.tel).includes(t))||c.code.toLowerCase()===n).sort((a,b)=>(last(b)||'9')<(last(a)||'9')?-1:1)}
+const listHTML=()=>found().slice(0,8).map(c=>{const p=pts(c);return`<li><button class="pick" data-sel="${c.id}" aria-pressed="${sel===c.id}"><span><b>${esc(full(c))}</b><span class="mute">${esc(c.tel)}</span></span><span>${badge(li(p))}</span></button></li>`}).join('')||'<li class="mute" style="padding:14px 8px">Aucun client à ce nom. Crée sa carte avec le bouton ci-dessus.</li>';
+function ficheHTML(){const c=get(sel);if(!c)return`<div class="panel"><h2>Choisis un client</h2><p class="mute">Ses points, ses réductions et ses achats s'affichent ici.</p></div>`;
+ const o=prog(c),n=Math.floor((parseFloat(String(amt).replace(',','.'))||0)*S.ppe);
+ return`<div class="stackv"><button class="link back" data-back style="justify-self:start">Retour aux clients</button>
+ <section class="head"><div class="row between"><h2 style="font-size:26px">${esc(full(c))}</h2>${badge(o.i)}</div>
+ <div class="row" style="align-items:baseline"><span class="big">${o.p.toLocaleString('fr-FR')}</span><span>${o.p>1?'points':'point'}</span></div>
+ <progress id="pr" max="1" value="${o.r}" aria-label="Progression vers le niveau suivant"></progress><p>${esc(nextTxt(o))}</p>
+ <p><b>Son avantage :</b> ${esc(S.levels[o.i].a)}</p></section>
+ ${offers(c).map(k=>`<div class="offer"><span class="pct">-${k.pct} %</span><div><b>${esc(k.occ)} : sur ${esc(k.on)}</b><br><span class="mute">Code <span class="code">${esc(k.codes[c.id])}</span>, jusqu'au ${frd(k.until)}</span></div><button class="alt" data-use="${k.id}">Utiliser</button></div>`).join('')}
+ <form id="buy" class="panel stackv"><h2>Ajouter un achat à ${esc(SHOPS[shop])}</h2>
+ <div class="chips" role="group" aria-label="Type d'achat">${TYPES.map(t=>`<button type="button" data-typ="${t}" aria-pressed="${t===typ}">${t}</button>`).join('')}</div>
+ <div class="row" style="align-items:flex-end"><label>Montant payé en €<input class="amount" id="amt" inputmode="decimal" autocomplete="off" placeholder="10" value="${esc(amt)}"></label><button class="go" id="add" style="min-height:58px">Ajouter <span id="np">${n?pl(n):'les points'}</span></button></div></form>
+ <section><div class="row between"><h2>Ses achats</h2><button class="link" data-see="${c.id}">Voir sa page client</button></div>${histHTML(c,true)}</section>
+ <p class="mute">${esc(c.tel)} · ${esc(c.mail||'pas d\'e-mail')} · Messages publicitaires : ${c.ok?'acceptés':'refusés'}</p></div>`}
+const caisse=()=>`<div class="cols ${sel?'chosen':''}"><section class="stackv finder"><h1>Qui est devant toi ?</h1><label>Nom, téléphone ou code de la carte<input id="q" type="search" autocomplete="off" placeholder="Martin" value="${esc(q)}"></label><button class="alt" data-new>Nouveau client</button><ul class="list" id="found">${listHTML()}</ul></section><section id="fiche">${ficheHTML()}</section></div>`;
+function clients(){const n=S.clients.length,mois=today().slice(0,7);const near=S.clients.filter(c=>{const o=prog(c);return o.nx&&o.r>=.7});
+ return`<h1 style="margin-bottom:22px">Tous les clients</h1><div class="stats"><div><b>${n}</b>clients inscrits</div><div><b>${S.clients.flatMap(c=>c.hist).filter(h=>h.d.startsWith(mois)).length}</b>achats ce mois-ci</div><div><b>${near.length}</b>proches du niveau suivant</div><div><b>${S.camps.reduce((a,k)=>a+Object.keys(k.used).length,0)}</b>codes utilisés</div></div>
+ <div class="wrap"><table><thead><tr><th>Client</th><th>Niveau</th><th class="n">Points</th><th class="hide">Reste avant le suivant</th><th class="hide">Dernière visite</th><th class="hide">Inscrit à</th></tr></thead><tbody>${[...S.clients].sort((a,b)=>pts(b)-pts(a)).map(c=>{const o=prog(c);return`<tr><td><button class="link" style="padding-left:0;text-align:left" data-open="${c.id}">${esc(full(c))}</button></td><td>${badge(o.i)}</td><td class="n"><b>${o.p.toLocaleString('fr-FR')}</b></td><td class="hide">${o.nx?pl(o.left):'Niveau maximum'}</td><td class="hide">${last(c)?frd(last(c)):'Aucune'}</td><td class="hide">${esc(SHOPS[c.shop])}</td></tr>`}).join('')}</tbody></table></div>`}
+
+const OCC={'Noël':'pour Noël','Saint-Valentin':'pour la Saint-Valentin','Fête des Mères':'pour la fête des Mères','Fête des Pères':'pour la fête des Pères','Anniversaire':'joyeux anniversaire !','Sans occasion':'bonne nouvelle :'};
+const mk=o=>`Bonjour {prenom}, ${OCC[o]}${/[!:]$/.test(OCC[o])?'':','} Pil'Vite vous offre {offre}. Code {code} jusqu'au {date}, à Plaisir et Bois d'Arcy.`;
+const GSM='èéùìòàäöñüÇ',plain=t=>t.replace(/[À-ÿœŒ’…]/g,c=>GSM.includes(c)?c:({'œ':'oe','Œ':'OE','’':"'",'…':'...'})[c]??c.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+let M={occ:'Saint-Valentin',pct:10,on:'une montre',who:'all',canal:'SMS',until:iso(Date.now()+14*DAY)};M.txt=mk(M.occ);
+const AUD={all:['Tous les clients',()=>1],l1:['Argent et plus',c=>li(pts(c))>=1],l2:['Or et plus',c=>li(pts(c))>=2],bday:['Anniversaire ce mois-ci',c=>c.bday?.slice(5,7)===today().slice(5,7)],away:['Pas venus depuis 6 mois',c=>(last(c)||'')<iso(Date.now()-182*DAY)],s0:['Clients de Plaisir',c=>c.shop===0],s1:["Clients de Bois d'Arcy",c=>c.shop===1]};
+const aim=()=>S.clients.filter(AUD[M.who][1]);
+const fill=(c,code)=>(M.canal==='SMS'?plain:x=>x)(M.txt.replaceAll('{prenom}',c.pre).replaceAll('{offre}',`-${M.pct} % sur ${M.on}`).replaceAll('{code}',code).replaceAll('{date}',new Date(M.until+'T12:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})))+(M.canal==='SMS'?'\nSTOP au 36XXX':'\nSe désinscrire');
+function smsN(t){const g=/^[\n\r @£$¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!"#¤%&'()*+,\-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà]*$/.test(t),l=t.length;return g?(l<=160?1:Math.ceil(l/153)):(l<=70?1:Math.ceil(l/67))}
+function previewHTML(){const a=aim(),ok=a.filter(c=>c.ok),c=ok[0]||S.clients[0],t=fill(c,'EXEMPLE-7K2P'),n=smsN(t);
+ return`<div class="stackv"><div class="phone"><div class="app" style="padding:16px"><b>Pil'Vite</b><br><span style="font-size:14px">${M.canal}</span></div><p class="sms">${esc(t)}</p></div><p style="text-align:center"><b>${ok.length} client${ok.length>1?'s':''} ${ok.length>1?'recevront':'recevra'} ce message</b><br><span class="mute">${a.length-ok.length?`${a.length-ok.length} non envoyé${a.length-ok.length>1?'s':''} : publicité refusée. `:''}${M.canal==='SMS'?`${n} SMS facturé${n>1?'s':''} par client.`:''}</span></p><button class="go" data-send ${ok.length?'':'disabled'}>Envoyer (simulation)</button></div>`}
+const opt=(l,v)=>l.map(x=>{const[k,t]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`}).join('');
+const messages=()=>`<h1 style="margin-bottom:22px">Envoyer une offre</h1><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><form class="stackv" id="msg"><div class="two"><label>Occasion<select id="m-occ">${opt(Object.keys(OCC),M.occ)}</select></label><label>Pour qui<select id="m-who">${opt(Object.entries(AUD).map(([k,v])=>[k,v[0]]),M.who)}</select></label><label>Réduction<select id="m-pct">${opt([5,10,15,20,30].map(x=>[x,'-'+x+' %']),M.pct)}</select></label><label>Sur<select id="m-on">${opt(['une montre','un bracelet','une révision','toute la boutique'],M.on)}</select></label><label>Valable jusqu'au<input type="date" id="m-until" min="${today()}" value="${M.until}"></label><label>Envoyer par<select id="m-canal">${opt(['SMS','E-mail'],M.canal)}</select></label></div><label>Message<textarea id="m-txt" rows="6">${esc(M.txt)}</textarea></label><p class="mute">{prenom}, {offre}, {code} et {date} se remplissent tout seuls. Chaque client a son code, utilisable une fois.</p>
+ <h2>Envois automatiques</h2>${[['bday',"Une offre le jour de l'anniversaire"],['near','Un mot quand il est proche du niveau suivant'],['away',"Une offre après 6 mois sans visite"]].map(([k,t])=>`<label class="check"><input type="checkbox" id="a-${k}" data-auto="${k}" ${S.auto[k]?'checked':''}>${t}</label>`).join('')}</form><div id="prev">${previewHTML()}</div></div>
+ <h2 style="margin:36px 0 8px">Offres envoyées</h2><ul class="list hist">${S.camps.toReversed().map(k=>{const n=Object.keys(k.codes).length,u=Object.keys(k.used).length;return`<li><span><b>${esc(k.occ)}, -${k.pct} % sur ${esc(k.on)}</b><small>${esc(k.canal)} du ${frd(k.sent)}, valable jusqu'au ${frd(k.until)}</small></span><b>${u} sur ${n} utilisé${u>1?'s':''}</b></li>`}).join('')}</ul>`;
+const reglages=()=>`<form id="set" class="stackv" style="max-width:820px"><h1>Points et niveaux</h1><label style="max-width:260px">Points gagnés pour 1 €<input id="ppe" type="number" min="0.1" step="0.1" value="${S.ppe}"></label>${S.levels.map((l,i)=>`<fieldset class="panel" style="border:0;margin:0"><legend style="float:left;margin-bottom:12px">${badge(i)}</legend><div style="clear:both" class="two"><label>Nom<input id="n${i}" required value="${esc(l.n)}"></label><label>À partir de (points)<input id="p${i}" type="number" min="0" ${i?'':'readonly'} value="${l.min}"></label><label style="grid-column:1/-1">Avantage<input id="a${i}" value="${esc(l.a)}"></label></div></fieldset>`).join('')}<p id="set-e" role="alert" style="color:var(--hot-d);font-weight:600"></p><div class="row"><button class="go">Enregistrer</button><button type="button" class="link" data-reset>Remettre la démo à zéro</button></div></form>`;
+
+/* ---------- Client ---------- */
+function dial(o){const C=140,at=(r,a)=>{const t=(a-90)*Math.PI/180;return[C+r*Math.cos(t),C+r*Math.sin(t)].map(x=>x.toFixed(1)).join(' ')},a=Math.min(o.r,.9999)*360;
+ return`<svg viewBox="0 0 280 280" role="img" aria-label="${pl(o.p)}. ${esc(nextTxt(o))}"><circle cx="140" cy="140" r="136" fill="#07313d"/><circle cx="140" cy="140" r="124" fill="none" stroke="#ffffff30" stroke-width="13"/>${a>1?`<path d="M${at(124,0)}A124 124 0 ${a>180?1:0} 1 ${at(124,a)}" fill="none" stroke="#ff6a4f" stroke-width="13" stroke-linecap="round"/>`:''}<circle cx="140" cy="140" r="108" fill="#fff"/>${Array.from({length:60},(_,i)=>`<path d="M${at(i%5?98:90,i*6)}L${at(103,i*6)}" stroke="#12262c" stroke-width="${i%5?1.3:4}"/>`).join('')}<text x="140" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#0c4a5a">Pil'Vite</text><text x="140" y="160" text-anchor="middle" font-size="54" font-weight="800" fill="#12262c">${o.p.toLocaleString('fr-FR')}</text><text x="140" y="186" text-anchor="middle" font-size="17" font-weight="600" fill="#53686f">${o.p>1?'points':'point'}</text></svg>`}
+function qr(t){const g=qrcode(0,'M');g.addData(t);g.make();return g.createSvgTag({scalable:true,margin:0})}
+function carte(){const c=get(cli)||S.clients[0],o=prog(c),of=offers(c);cli=c.id;
+ return`<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><section class="stackv"><h1>Ce que voit le client</h1><p>Il ouvre son lien personnel sur son téléphone, sans appli ni mot de passe. Ses points changent dès que tu ajoutes un achat.</p><label>Voir la page de<select id="who">${opt(S.clients.map(x=>[x.id,full(x)]),cli)}</select></label></section>
+ <div class="phone"><div class="app"><p style="font-size:20px;font-weight:700;margin-bottom:8px">Bonjour ${esc(c.pre)}</p>${badge(o.i)}${dial(o)}<p style="font-weight:600">${esc(nextTxt(o))}</p></div><div class="body">
+ ${of.length?`<section class="stackv"><h2>Mes offres</h2>${of.map(k=>`<div class="offer"><span class="pct">-${k.pct} %</span><div><b>Sur ${esc(k.on)}</b><br><span class="code">${esc(k.codes[c.id])}</span><br><span class="mute">Jusqu'au ${frd(k.until)}</span></div></div>`).join('')}</section>`:''}
+ <section class="qr">${qr('https://fidelite.exemple.fr/c/'+c.code)}<div><h2>Ma carte</h2><p class="mute">À montrer en boutique</p><p class="code">${esc(c.code)}</p></div></section>
+ <section><h2>Mes avantages</h2><ul class="adv">${S.levels.map((l,i)=>`<li class="${i>o.i?'off':''}"><span>${badge(i)}</span><span>${esc(l.a)}<br><span class="mute">${i<o.i?'Niveau dépassé':i===o.i?'Ton niveau actuel':'Dès '+pl(l.min)}</span></span></li>`).join('').replace('Ton niveau','Votre niveau')}</ul></section>
+ <section><h2>Mes achats</h2>${histHTML(c)||''}${c.hist.length?'':'<p class="mute">Vos prochains achats apparaîtront ici.</p>'}</section></div></div></div>`}
+const formHTML=(id,b)=>`<form id="${id}" class="stackv"><div class="two"><label>Prénom<input id="${id}-pre" required autocomplete="given-name"></label><label>Nom<input id="${id}-nom" required autocomplete="family-name"></label></div><label>Téléphone<input id="${id}-tel" type="tel" required autocomplete="tel"></label><label>E-mail (facultatif)<input id="${id}-mail" type="email" autocomplete="email"></label><label>Date de naissance (facultatif)<input id="${id}-bday" type="date" autocomplete="bday"></label><label class="check"><input id="${id}-ok" type="checkbox">J'accepte de recevoir les offres de Pil'Vite Plaisir et Bois d'Arcy par SMS et e-mail. Je peux arrêter à tout moment.</label><p class="err" role="alert" style="color:var(--hot-d);font-weight:600"></p><div class="row"><button class="go">${b}</button>${id==='nw'?'<button type="button" data-close>Annuler</button>':''}</div></form>`;
+const inscription=()=>`<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><section class="stackv"><h1>Le client s'inscrit lui-même</h1><p>Il scanne un QR code posé sur le comptoir et remplit ce formulaire en une minute. Essaie : sa carte s'ouvre juste après.</p></section><div class="phone"><div class="app"><p style="font-size:22px;font-weight:800">Ma carte Pil'Vite</p><p>1 € dépensé = ${pl(S.ppe)}</p></div><div class="body">${formHTML('su','Créer ma carte')}</div></div></div>`;
+function create(id){const v=k=>$(`#${id}-${k}`).value.trim(),t=tel(v('tel')),e=$(`#${id} .err`);
+ if(t.length<10){e.textContent='Le numéro de téléphone doit avoir 10 chiffres.';return}
+ const d=S.clients.find(c=>tel(c.tel)===t);if(d){e.textContent=id==='nw'?`Ce numéro a déjà une carte : ${full(d)}.`:'Ce numéro a déjà une carte.';return}
+ const c={id:'c'+rnd(8),code:rnd(8),pre:v('pre'),nom:v('nom'),tel:v('tel'),mail:v('mail'),bday:v('bday'),shop,ok:$(`#${id}-ok`).checked,hist:[]};S.clients.push(c);save();return c}
+
+const PAGES={shop:[['caisse','Au comptoir',caisse],['clients','Clients',clients],['messages','Messages',messages],['reglages','Niveaux',reglages]],client:[['carte','Sa carte',carte],['inscription','Inscription',inscription]]};
+function draw(top){document.querySelectorAll('[data-side]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.side===side));
+ $('#sub').innerHTML=PAGES[side].map(([k,t])=>`<button data-page="${k}" ${k===page?'aria-current="page"':''}>${t}</button>`).join('')+(side==='shop'?`<label class="row"><span class="hide">Boutique</span><select id="shop" aria-label="Boutique">${opt(SHOPS.map((s,i)=>[i,s]),shop)}</select></label>`:'');
+ $('#main').innerHTML=PAGES[side].find(x=>x[0]===page)[2]();if(top)scrollTo(0,0)}
+const goto=(s,p)=>{side=s;page=p;$('#toast').textContent='';draw(true)};
+const dlg=$('#dlg');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.side)goto(d.side,PAGES[d.side][0][0]);
+ else if(d.page)goto(side,d.page);
+ else if(d.sel){sel=d.sel;amt='';draw(innerWidth<861)}
+ else if('back'in d){sel=null;draw(true)}
+ else if(d.open){sel=d.open;amt='';goto('shop','caisse')}
+ else if(d.see){cli=d.see;goto('client','carte')}
+ else if(d.typ){typ=d.typ;amt=$('#amt').value;$('#fiche').innerHTML=ficheHTML();$('#amt').focus()}
+ else if(d.use){const k=S.camps.find(x=>x.id===d.use);k.used[sel]=today();save();draw();toast(`Code utilisé : applique -${k.pct} % sur ${k.on}, puis ajoute le montant payé.`)}
+ else if(d.del){const c=get(sel),i=c.hist.findIndex(h=>h.id===d.del);if(i>=0){const h=c.hist.splice(i,1)[0];save();draw();toast(`Achat annulé, ${pl(h.p)} en moins.`)}}
+ else if('new'in d){dlg.innerHTML='<h1 id="dlg-t">Nouveau client</h1>'+formHTML('nw','Créer sa carte');$('#nw-pre').autofocus=true;dlg.showModal()}
+ else if('close'in d)dlg.close();
+ else if('send'in d){const ok=aim().filter(c=>c.ok);if(!ok.length)return;const pre=norm(M.occ).replace(/[^a-z]/g,'').toUpperCase().slice(0,5);S.camps.push({id:'k'+rnd(6),occ:M.occ,pct:M.pct,on:M.on,until:M.until,sent:today(),canal:M.canal,codes:Object.fromEntries(ok.map(c=>[c.id,pre+'-'+rnd(4)])),used:{}});save();draw();toast(`Simulation : offre ajoutée à la carte de ${ok.length} client${ok.length>1?'s':''}. Aucun message envoyé.`)}
+ else if('reset'in d){S=seed();save();sel=null;cli='c0';draw(true);toast('La démo est revenue au départ.')}
+});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='q'){q=t.value;$('#found').innerHTML=listHTML()}
+ else if(t.id==='amt'){amt=t.value;const n=Math.floor((parseFloat(amt.replace(',','.'))||0)*S.ppe);$('#np').textContent=n>0?pl(n):'les points'}
+ else if(t.id==='m-txt'){M.txt=t.value;$('#prev').innerHTML=previewHTML()}});
+document.addEventListener('change',e=>{const t=e.target,k=t.id;
+ if(k==='shop'){shop=+t.value;if(page==='caisse')$('#fiche').innerHTML=ficheHTML()}
+ else if(k==='who'){cli=t.value;draw()}
+ else if(t.dataset.auto){S.auto[t.dataset.auto]=t.checked;save()}
+ else if(/^m-(occ|who|pct|on|until|canal)$/.test(k)){const f=k.slice(2);if(f==='until'&&!t.value)t.value=M.until;M[f]=f==='pct'?+t.value:t.value;if(f==='occ'){M.txt=mk(M.occ);$('#m-txt').value=M.txt}$('#prev').innerHTML=previewHTML()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
+ if(f==='buy'){const v=Math.round(parseFloat($('#amt').value.replace(/\s/g,'').replace(',','.'))*100)/100;if(!(v>0)){toast('Écris le montant payé, par exemple 10.');$('#amt').focus();return}
+  const c=get(sel),b=li(pts(c)),p=Math.floor(v*S.ppe);c.hist.push({id:rnd(6),d:today(),t:typ,e:v,s:shop,p});amt='';save();const o=prog(c);draw();toast(o.i>b?`${c.pre} passe au niveau ${o.nx||o.i?S.levels[o.i].n:''} ! Avantage : ${S.levels[o.i].a}.`:`+${pl(p)} pour ${c.pre}. ${nextTxt(o)}.`)}
+ else if(f==='nw'){const c=create('nw');if(c){dlg.close();sel=c.id;q='';draw(true);toast(`Carte créée pour ${full(c)}.`)}}
+ else if(f==='su'){const c=create('su');if(c){cli=c.id;goto('client','carte')}}
+ else if(f==='set'){const L=S.levels.map((_,i)=>({n:$('#n'+i).value.trim(),min:+$('#p'+i).value,a:$('#a'+i).value.trim()})),pp=+$('#ppe').value;if(!(pp>0)||L.some((l,i)=>i&&l.min<=L[i-1].min)){$('#set-e').textContent='Chaque niveau doit demander plus de points que le précédent.';return}S.levels=L;S.ppe=pp;save();draw();toast('Enregistré. Les niveaux des clients sont à jour.')}});
+sel='c0';if(innerWidth<861)sel=null;draw();
+}
+</script></body></html>
