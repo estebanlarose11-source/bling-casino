@@ -78,9 +78,19 @@ box(-14, E, -1.12, 14, E + 1.05, -1, 'laiton', 'verre');
 box(-22, E, .8, -14, E + 1.05, .92, 'laiton', 'verre');
 for (const x of [-20, -15, -10, -5]) for (const z of [-16.5, -11.5]) { prop('bureau', x, E, z, 0, [2.2, .78, 1]); prop('pc', x - .4, E + .78, z - .1, 0); prop('chaise', x, E, z + 1, 0); }
 prop('bureau', 18, E, -14, Math.PI, [2.2, .78, 1]); prop('pc', 18.4, E + .78, -13.9, Math.PI); prop('chaise', 18, E, -15.1, Math.PI);
-for (const x of [12.5, 14, 21, 22.5]) prop('armoire', x, E, -19.2, 0, [1.1, 2, .7]);
 box(16, E, 3, 22, E + .76, 5.4, 'comptoir', 'meuble');
 for (const x of [17, 19, 21]) { prop('chaise', x, E, 6.1, 0); prop('chaise', x, E, 2.3, Math.PI); }
+
+// objets du décor (dessinés dans Blender, tools/art/decor.py) : ici, seulement leur place
+export const deco = [];
+const D = (k, x, y, z, r = 0, col) => { deco.push({ k, x, y, z, r }); if (col) box(x - col[0] / 2, y, z - col[2] / 2, x + col[0] / 2, y + col[1], z + col[2] / 2, 'deco', 'meuble'); };
+for (const s of [-1, 1]) { D('plante', s * 12.9, 0, 18.9, 0, [.8, 1, .8]); D('plante', s * 3.1, 0, 18.9, 1, [.8, 1, .8]); D('plante', s * 12.9, 0, .4, 2, [.8, 1, .8]); }
+for (const x of [-4.5, -1.5, 1.5, 4.5]) D('corde', x, 0, 2.7, 0, [.16, .95, 2.1]);
+D('canape', -23, 0, 15, Math.PI / 2, [1, .8, 2.3]); D('plante', -23.3, 0, 19.2, 0, [.8, 1, .8]); D('plante', -23.3, 0, 4.8, 1, [.8, 1, .8]);
+D('biblio', 13.4, E, -19.55, 0, [5.6, 2.6, .5]); D('biblio', 21.6, E, -19.55, 0, [3.6, 2.6, .5]);
+D('fauteuil', 16.6, E, -11.4, Math.PI, [.95, .8, .95]); D('fauteuil', 19.4, E, -11.4, Math.PI, [.95, .8, .95]); D('canape', 23.2, E, -8, -Math.PI / 2, [1, .8, 2.3]); D('plante', 23.2, E, -5, 0, [.8, 1, .8]); D('plante', 10.8, E, -5, 1, [.8, 1, .8]); D('globe', 11.4, E, -14, 0, [.8, 1.1, .8]);
+D('plante', 23.2, E, 19.2, 0, [.8, 1, .8]); D('plante', 14.8, E, 19.2, 1, [.8, 1, .8]); D('plante', -23.2, E, -4.8, 0, [.8, 1, .8]); D('plante', 9.2, E, -19.2, 1, [.8, 1, .8]);
+D('biblio', -20, E, -19.6, 0, [5, 2.6, .5]);
 
 // ───────── Sous-sol
 const S = YS.sous, SH = 4.3;
@@ -103,6 +113,8 @@ boxes.forEach(b => { if (b.m === 'grille') b.t = 'verre'; });
 prop('caisse', 0, S, -20.6, .2, [1.2, .8, .9]); prop('caisse', 1.4, S, -20.4, 0, [1.2, .8, .9]); prop('caisse', 24.6, S, -6, .1, [1.2, .8, .9]); prop('caisse', 24.7, S, -7.4, 0, [1.2, .8, .9]);
 box(11.2, S, 8.7, 13.6, S + .9, 9.7, 'metal', 'meuble');
 
+for (const x of [-13.5, -20]) { D('table', x, S, 1, 0, [2.6, .92, 1.1]); }
+D('palette', 22.6, S, -20.2, 0, [1.3, 1.2, 1.1]); D('palette', 24.3, S, -16, 1.57, [1.1, 1.2, 1.3]); D('futs', 24.8, S, -19.6, 0, [1.2, .9, 1.2]); D('futs', -1.1, S, -5.2, 0, [1.2, .9, 1.2]);
 export const VANS = [{ x: 9.8, z: -16.5 }, { x: 14.6, z: -16.5 }];
 for (const v of VANS) box(v.x - 1.05, S, v.z - 2.7, v.x + 1.05, S + 2.4, v.z + 2.7, 'rien', 'fourgon');
 
@@ -117,7 +129,7 @@ ceil(-24, -20, 24, -4, E + EH - .1); ceil(-24, -4, -14, 20, E + EH - .1); ceil(1
 ceil(-4, 0, 14, 10, S + SH - .1, 'beton_plafond'); ceil(-32, -12, -4, 14, S + SH - .1, 'beton_plafond'); ceil(4, -4, 8, 0, S + SH - .1, 'beton_plafond'); ceil(-2, -22, 26, -4, S + SH - .1, 'beton_plafond'); ceil(6, 10, 10, 60, S + 2.9, 'beton_plafond');
 
 // éclairage
-for (const x of [-9.5, 0, 9.5].map(v => v * .55)) for (const z of [3, 9, 15]) lamp(x, 8.9, z, 1.8, 1.8, 330);
+for (const x of [-4, 4]) for (const z of [2, 6, 10, 14, 18]) lamp(x, 8.9, z, 2.7, 2.7, 230);
 for (const x of [-6, 0, 6]) lamp(x, GH - .06, -2.4, 1.6, .35, 45);
 for (const [x, z] of [[-19, 8], [-19, 15], [-18, -3], [19, 11], [19, 16.5], [18, -2], [-19, -10], [-19, -16], [19, -10], [19, -16], [-8, -8], [0, -8], [8, -8], [-8, -16], [0, -16], [8, -16]]) lamp(x, GH - .06, z, 1.2, 1.2, z > 8 && x > 0 ? 40 : 85, x > 0 && z > 8 ? [.7, .85, 1] : undefined);
 for (const [x, z] of [[-19, -17], [-19, -10], [-10, -17], [-10, -10], [0, -17], [0, -10], [6, -14], [17, -15], [17, -8], [-19, -2], [19, 1], [19, 9], [19, 16]]) lamp(x, E + EH - .16, z, 1.2, 1.2, 80);

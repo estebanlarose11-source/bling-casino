@@ -163,7 +163,7 @@ export function createSim(opt = {}, saved) {
   }
   function hitPolice(q, d, head, by) {
     if (q.st === 'hors') return; q.hp -= d * (q.t === 'lourd' && !head ? .55 : 1); q.hit = .3; q.see = 3; if (q.hp > 0) return; q.st = 'hors'; q.w = 6; q.an = 'lie';
-    if (head && by === S.pl) { S.morts.police++; press(25); g('peur', 15); moral(-10); moral(-8, 'velours'); S.negB = S.t + 240 / k; info('Un policier est mort. La négociation est coupée.', 'bad'); } else { S.blesses++; press(1.2); }
+    if (head && by === S.pl) { S.morts.police++; press(25); g('peur', 15); moral(-10); moral(-8, 'velours'); S.negB = S.t + 240 / k; info('Un policier est mort. La négociation est coupée.', 'bad'); } else { S.blesses++; press(.5); }
   }
   function killHostage(o, byPl) { if (o.st === 'mort') return; o.st = 'mort'; o.an = 'lie'; S.morts.otages++; g('conf', -40); g('peur', 40); press(30); moral(-20); info('Un otage est mort. La fin parfaite n’est plus possible.', 'bad'); if (byPl) say('Velours', 'Qu’est-ce que tu as fait ? On avait dit : personne !', 6); }
   function alarm() { if (S.alarme) return; S.alarme = true; if (!S.siege) S.tSiege = Math.min(S.tSiege || 1e9, S.t + 360 / k); emit('alarme'); }
@@ -268,7 +268,7 @@ export function createSim(opt = {}, saved) {
     if (S.act === 2) { const loose = S.ot.filter(o => ['panique', 'fuite', 'arme', 'sol2'].includes(o.st) || (o.t === 'v' && !o.att && !['parti', 'mort'].includes(o.st))).length; if ((loose === 0 && S.lignes) || S.t - S.tA > 300 / k) { goAct(3); say('Marteau', 'La lance thermique est en place. On attaque la porte blindée.'); } }
     if (S.masque) {
       const a = S.t - S.tc; if (a > 70 / k) once('malaise', () => { const o = S.ot[27]; if (!['parti', 'mort'].includes(o.st)) { S.mal = 27; o.st = 'malade'; ask('malaise'); } }); if (a > 170 / k && !S.phones) once('direct', () => ask('direct'));
-      S.peur += (50 - S.peur) * m * .06; if (S.siege) S.press = clamp(S.press + m * D.press * (inJob('negocier').length ? 2 : 4), 0, 100); S.reb -= dt * k; if (S.reb <= 0) { S.reb = 120; rebellion(); }
+      S.peur += (50 - S.peur) * m * .06; if (S.siege) S.press = clamp(S.press + m * D.press * (inJob('negocier').length ? 1.5 : 3.2), 0, 100); S.reb -= dt * k; if (S.reb <= 0) { S.reb = 120; rebellion(); }
       if (S.conf < 15 && rnd() < m * .4) { const d = S.drills.find(d => d.st === 'run'); if (d) { d.st = 'panne'; info('Sabotage : un otage a débranché une perceuse', 'bad'); emit('panne', d); } }
     }
     drills(dt);
@@ -278,7 +278,7 @@ export function createSim(opt = {}, saved) {
     }
     if (S.siege) {
       const a = S.t - (S.fait.sg ||= S.t); if (a > 330 / k) once('courant', () => ask('courant')); if (a > 520 / k) once('ultim', () => ask('ultimatum')); if (a > 760 / k) once('medecin', () => ask('medecin')); if (S.curT && S.t > S.curT) { S.curT = 0; S.courant = 1; emit('courant', 1); }
-      if (S.vOn > 0) { S.vOn -= dt; if (S.vOn <= 0 && !S.final) { S.vOn = 0; S.vT = S.t + 150 / k; emit('repit'); info('Ils se replient. Répit de ' + Math.round(150 / k) + ' s', 'ok'); } } else if (S.t > S.vT) { wave(); } else if (inJob('guet').length && inJob('hack').length && S.vT - S.t < 45 / k && S.wa !== S.vague) { S.wa = S.vague; say('Le Balcon', 'Ils se mettent en place. Assaut dans ' + Math.round(45 / k) + ' secondes.'); emit('alerte'); }
+      if (S.vOn > 0) { S.vOn -= dt; if (S.vOn <= 0 && !S.final) { S.vOn = 0; S.vT = S.t + 150 / k; emit('repit'); press(-5); info('Ils se replient. Répit de ' + Math.round(150 / k) + ' s', 'ok'); } } else if (S.t > S.vT) { wave(); } else if (inJob('guet').length && inJob('hack').length && S.vT - S.t < 45 / k && S.wa !== S.vague) { S.wa = S.vague; say('Le Balcon', 'Ils se mettent en place. Assaut dans ' + Math.round(45 / k) + ' secondes.'); emit('alerte'); }
       if (!S.sonneOn && S.t > S.sonne && S.t > S.negB) { S.sonneOn = S.t + 45; emit('sonne'); } if (S.sonneOn && S.t > S.sonneOn) { S.sonneOn = 0; S.sonne = S.t + 180 / k; press(3); info('Tu n’as pas répondu à Varga : Pression +3', 'bad'); }
       if (S.prom.length && S.t > S.prom[0] && !S.dlg) { S.prom.shift(); ask('tel', { txt: 'L’heure de votre promesse, c’est maintenant. Trois otages.', o: [['Tenir la promesse', '3 otages libérés, Varga vous croit', 'promTenir'], ['Rompre la promesse', 'Pression +12, Le Ténor furieux', 'promRompre']] }); } if (S.mens && S.t > S.mens) { S.mens = 0; press(20); info('Le mensonge est découvert : Pression +20', 'bad'); }
       snipers(dt); if (S.t > S.tEnd) goExfil();
