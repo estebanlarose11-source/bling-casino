@@ -62,6 +62,7 @@ func _plan() -> void:
 		for o in Campagne.PLAN[g][e]: var q: Array = Campagne.PLAN[g][e][o]; _carte(li, q[0], q[1], C.plan[g][e] == o, func(): Campagne.choisir(e, o); refaire(), "Engage d’abord un conducteur au tableau de l’équipe." if o == "chauffeur" and C.equipe.conducteur == "" else "", 128)
 	if g == "banque": m._txt(v, "Durée", 25, Hud.T2, Hud.OR); m._choix(v, [[false, "Complète : 45 minutes"], [true, "Courte : 25 minutes"]], Reglages.v.court, func(z): Reglages.v.court = z; Reglages.garder(), 21)
 	var n := Campagne.engages(); m._txt(v, "Équipe : %s" % ("tu y vas seul" if n.is_empty() else "%s   ·   ils prennent %d %% du butin" % [", ".join(n.map(func(i): return Campagne.GENS[i].n)), Campagne.part()]), 22, Hud.T3); if Campagne.avance() > 0: m._txt(v, "À payer avant de partir : %s" % Campagne.eur(Campagne.avance()), 22, Hud.T2, Hud.OR)
+	if g == "banque" and Campagne.place() < 40e6: m._txt(v, "Attention : il reste %s de place dans ton coffre-fort. La moitié de ce qui dépasse sera perdue." % Campagne.gros(Campagne.place()), 21, Hud.T2, Hud.ROUGE.lightened(0.2), 900)
 	var w := Campagne.manque(); _pied([["Partir braquer" if w == "" else w, m.jeu.partir, w == ""], ["L’équipe", func(): m.jeu.bureau("equipe"), true]])
 func _ville() -> void:
 	m.fermer(); m.ou = "ville"; var n := ColorRect.new(); n.color = Color(0.012, 0.018, 0.04, 0.97); m.racine.add_child(n); n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

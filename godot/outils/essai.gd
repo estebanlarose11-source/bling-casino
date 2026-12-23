@@ -23,7 +23,7 @@ func va(x: float, y: float, z: float, vers: Vector3) -> void:
 	var j := jeu.j; j.position = Vector3(x, y, z); j.y = y; jeu.S.pl.x = x; jeu.S.pl.y = y; jeu.S.pl.z = z; var d := vers - Vector3(x, y + 1.62, z); j.lacet = atan2(d.x, d.z); j.pitch = atan2(d.y, Vector2(d.x, d.z).length()); await img(6)
 func _ready() -> void:
 	get_viewport().disable_3d = true; await img(5); DirAccess.remove_absolute(Jeu.F) if FileAccess.file_exists(Jeu.F) else null
-	verif("écran titre", jeu.etat == "titre"); await bouton("Réglages"); await bouton("Enregistrer"); await bouton("Commandes"); await bouton("Retour"); await bouton("Crédits"); await bouton("Retour"); await bouton("Préparer"); await bouton("Courte"); await bouton("Complète"); await bouton("AK-74M"); await bouton("Colt M4A1"); await bouton("Entrer")
+	verif("écran titre", jeu.etat == "titre"); await bouton("Réglages"); await bouton("Enregistrer"); await bouton("Commandes"); await bouton("Retour"); await bouton("Préparer"); await bouton("Courte"); await bouton("Complète"); await bouton("AK-74M"); await bouton("Colt M4A1"); await bouton("Entrer")
 	verif("la partie commence", jeu.etat == "jeu" and jeu.S.act == 1); var S := jeu.S; var j := jeu.j; await img(5)
 	verif("souris capturée", Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 	await va(-10, 0, 16, Vector3(-10, 1.6, 8)); var z0: float = S.pl.z; await tape(KEY_W, 0.8); var d1: float = z0 - S.pl.z; verif("avancer (Z)", d1 > 0.8, d1)
@@ -48,5 +48,5 @@ func _ready() -> void:
 	await tape(KEY_ESCAPE); await bouton("Revenir au titre"); verif("retour au titre", jeu.etat == "titre"); await bouton("Reprendre   "); S = jeu.S; j = jeu.j; await img(4); verif("partie reprise depuis le fichier", jeu.etat == "jeu" and S.act >= 2 and S.masque and absf(S.t - t1) < 5, [S.act, S.t, t1])
 	if S.dlg != null: await tape(KEY_1)
 	S.pl.sac = 1; S.pl["sacK"] = "s"; await img(3); var ns: int = S.sol.size() if S.has("sol") else -1; await tape(KEY_G); verif("lancer un sac (G)", S.pl.sac == 0, ns); await attendre(0.8)
-	jeu.s.finir("jackpot", "essai"); await attendre(3.6); verif("écran de fin", jeu.etat == "fin" and jeu.menus.ou != "", jeu.menus.ou); verif("sauvegarde effacée à la fin", not FileAccess.file_exists(Jeu.F)); await bouton("Refaire"); await bouton("Retour"); verif("retour au titre après la fin", jeu.etat == "titre", jeu.etat)
+	jeu.s.finir("jackpot", "essai"); await attendre(3.6); verif("écran de fin", jeu.etat == "fin" and jeu.menus.ou != "", jeu.menus.ou); verif("sauvegarde effacée à la fin", not FileAccess.file_exists(Jeu.F)); await bouton("Revenir au titre"); await img(4); verif("retour au titre après la fin", jeu.etat == "titre", jeu.etat)
 	print("ESSAI ", ok, " bons, ", mal, " mauvais"); get_tree().quit()

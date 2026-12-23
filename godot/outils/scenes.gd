@@ -29,7 +29,7 @@ func _ready() -> void:
 			j = await main._monter(lieu, "casse", o, true); ici = lieu; await _casse(j, v); n = 10
 		j.hud.carton.t = 0.0; j.viseT = 1.0 if j.etat == "bureau" else j.viseT
 		for i in n: await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, v]); print("CAPTURE ", v, " ", Time.get_ticks_msec() - t0, " ms")
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, v]); print("CAPTURE ", v, " ", Time.get_ticks_msec() - t0, " ms, vidéo ", int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576), " Mo, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " k triangles, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " dessins")
 		if "--ombres" in OS.get_cmdline_user_args():   # essai : d'où vient une tache de soleil
 			var d: Node = j.decor; var so: DirectionalLight3D = d.soleil
 			var T := {"dure": func(): so.light_angular_distance = 0.0, "biais": func(): so.shadow_normal_bias = 0.2, "vus": func(): for q in d.get_children(): if q is MeshInstance3D and q.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY: q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "sondes": func(): for q in d.get_children(): if q is ReflectionProbe: q.visible = false, "sans": func(): so.visible = false}

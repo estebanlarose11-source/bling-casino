@@ -18,7 +18,7 @@
 | Lieu | Étoiles | Équipe | Butin |
 |---|---|---|---|
 | Épicerie des Halles | 1 | seul | 2 000 à 15 000 € |
-| Aurèle & Fils, joailliers | 3 | 1 équipier au moins | 80 000 à 500 000 € |
+| Aurèle & Fils, joailliers | 3 | 1 équipier au moins | 80 000 € à 1,4 M€ |
 | Banque Centrale de Valmère | 5 | les 3 spécialistes | jusqu'à 104 M€ |
 
 Chaque lieu a trois défis (trois étoiles). Prochains : tabac, station-service, galerie, horlogerie, casino, musée, puis toute la ville.

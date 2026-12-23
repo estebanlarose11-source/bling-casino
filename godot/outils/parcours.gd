@@ -34,6 +34,7 @@ func fais(id: String, x: float, z: float, vx: float, vz: float, duree := 14.0, i
 func _ready() -> void:
 	seed(3); Campagne.C = Campagne.neuve(); Engine.time_scale = 3.0; main.aller("planque", "titre", {}); var P: Dictionary; var C: Dictionary
 	verif("écran titre", await dans("planque", "titre"))
+	verif("crédits, retour, partie libre", await bouton("Crédits") and await bouton("Retour") and await bouton("Partie libre") and await bouton("Retour"))
 	verif("bouton pour commencer", await bouton("Préparer") or await bouton("Commencer") or await bouton("Nouvelle"))
 	verif("on marche dans la planque", await dans("planque", "jeu")); C = Campagne.C; P = Carte.d.points; await att(1.0)
 	if jeu().etat == "bureau": await tape(KEY_ESCAPE)
