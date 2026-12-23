@@ -155,7 +155,7 @@ func amenager() -> void:
 	for a in Campagne.ARSENAL:
 		if not a in Campagne.C.armes: i += 1; continue
 		var o: Node3D = decor.objet("arme_" + a); o.transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3(RATEL[i][0], RATEL[i][1], -5.86)); A.add_child(o); i += 1
-	if N.gilet: for z in int(N.gilet): _cube(Vector3(0.40, 0.50, 0.14), Vector3(9.3 + z * 0.5, 2.62, -5.86), _mat([Color(0.10, 0.13, 0.2), Color(0.13, 0.15, 0.11), Color(0.06, 0.07, 0.08), Color(0.03, 0.03, 0.035)][z], 0.85), A)
+	if N.gilet: for z in int(N.gilet): _gilet(Vector3(9.3 + z * 0.5, 2.58, -5.84), _mat([Color(0.10, 0.13, 0.2), Color(0.16, 0.18, 0.12), Color(0.09, 0.10, 0.11), Color(0.045, 0.045, 0.05)][z], 0.9), A)
 	# la penderie : tous les masques de l'équipe, exposés devant le vieux rideau
 	var bois := _mat(Color(0.17, 0.10, 0.06), 0.5); var nm := 0
 	for y: float in [1.18, 1.62]: _cube(Vector3(3.3, 0.035, 0.24), Vector3(-3.75, y, 5.66), bois, A)
@@ -168,6 +168,13 @@ func amenager() -> void:
 	# la voiture
 	var w := _voiture(["berline", "pickup", "coupe"][int(N.garage)]); w.reparent(A); var t: Vector3 = w.get_meta("t"); w.position = Vector3(9.6, 0, -1.3 if t.x > t.z else -1.0); w.rotation.y = PI / 2 if t.x > t.z else 0.0
 	Bu.clear(); ver = -1
+## un gilet pare-balles accroché au mur : plastron, bretelles, poches, sangles
+func _gilet(p: Vector3, m: Material, A: Node3D) -> void:
+	var noir := _mat(Color(0.03, 0.03, 0.03), 0.8)
+	_cube(Vector3(0.30, 0.30, 0.09), p + Vector3(0, -0.04, 0), m, A); _cube(Vector3(0.23, 0.12, 0.08), p + Vector3(0, 0.16, 0), m, A); _cube(Vector3(0.36, 0.14, 0.07), p + Vector3(0, -0.12, -0.01), m, A)
+	for x: float in [-0.085, 0.085]: var b := _cube(Vector3(0.055, 0.20, 0.03), p + Vector3(x, 0.27, -0.01), m, A); b.rotation.z = -x * 1.2; _cube(Vector3(0.04, 0.03, 0.035), p + Vector3(x, 0.215, 0.02), noir, A)
+	for x: float in [-0.10, 0.0, 0.10]: _cube(Vector3(0.085, 0.13, 0.035), p + Vector3(x, -0.10, 0.06), m, A); _cube(Vector3(0.05, 0.02, 0.04), p + Vector3(x, -0.045, 0.062), noir, A)
+	for y: float in [0.04, 0.09]: _cube(Vector3(0.28, 0.012, 0.012), p + Vector3(0, y, 0.048), noir, A)
 var _sig2 := ""
 func _planque(dt: float) -> void:
 	amenager(); var C: Dictionary = Campagne.C; var ou: Array = S.get("ouvert", [])
@@ -201,3 +208,4 @@ func _tableaux(C: Dictionary) -> void:
 	i = 0
 	for m in ["perceur", "conducteur", "tireur"]:
 		var id: String = C.equipe[m]; _papier(2.75 - 0.68 + i * 0.68, 1.98, 0.52, 0.42, Campagne.GENS[id].n if id else "?", "%d %% du butin" % Campagne.GENS[id].part if id else "Personne", Color(0.93, 0.90, 0.82) if id else Color(0.55, 0.50, 0.42), [0.02, -0.03, 0.02][i]); i += 1
+	var gu: String = C.equipe.get("guetteur", ""); _papier(2.75 - 0.68, 1.60, 0.44, 0.28, Campagne.GENS[gu].n if gu else "?", "Guetteur" if gu else "Pas de guetteur", Color(0.80, 0.88, 0.80) if gu else Color(0.55, 0.50, 0.42), -0.04)

@@ -15,6 +15,10 @@ func _ready() -> void:
 	else: C.argent = 4820.0; C.xp = 64.0; C.points = 2; C.faits = {"laverie": 1}; C.etoiles = {"laverie": 2}; C.stock = {"montre": 1, "champagne": 6, "produit": 5, "terminal": 1}; C.casses = 1
 	var ici := ""; var j: Jeu
 	for v in L.split(","):
+		if v == "prologue":   # la banque, avec un conseil à l'écran
+			var jp: Jeu = await main._monter("banque", "banque", {"opt": {"diff": "facile", "court": true, "prologue": true}}, true); jp.S.t = 9.0; ici = ""; jp.hud.carton.t = 0.0
+			for i in 6: await RenderingServer.frame_post_draw
+			jp.hud.conseil = {"txt": jp.GUIDE[0][0], "l": 6.0}; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(dos + "/prologue.png"); print("CAPTURE prologue"); continue
 		var t0 := Time.get_ticks_msec(); var lieu: String = _lieu(v); var n := 14
 		if lieu == "planque":
 			if ici != "planque" or v == "titre" or j.etat == "titre": j = await main._monter("planque", "titre" if v == "titre" else "planque", {}, true); ici = lieu
@@ -29,6 +33,14 @@ func _ready() -> void:
 			for z in OS.get_cmdline_user_args(): if z.begins_with("--arme="): C.poche = z.get_slice("=", 1); C.prises = []
 			if lieu != "epicerie": o.sor = "chauffeur" if riche else "voiture"
 			j = await main._monter(lieu, "casse", o, true); ici = lieu; await _casse(j, v); n = 10
+		if v.ends_with("_mains"):   # chaque arme en main, à la hanche puis en visée : --armes=p38,deagle…
+			j.s.masquer(false); j.S.pl.arme = true; j.S.ot.clear(); var pz: Dictionary = Carte.d.zones[0]; _va(j, pz.x1 - 0.9, pz.z1 - 0.9, -PI * 0.75, -0.05); for z in OS.get_cmdline_user_args(): if z.begins_with("--armes="):
+				for w in z.substr(8).split(","):
+					for vs in [false, true]:
+						j.j.sorties = [w]; if j.j.arme != w: j.j.prendre(w)
+						j.S.pl.arme = true; var bt := InputEventMouseButton.new(); bt.button_index = MOUSE_BUTTON_RIGHT; bt.pressed = vs; Input.parse_input_event(bt)
+						for i in 14: await RenderingServer.frame_post_draw
+						get_viewport().get_texture().get_image().save_png("%s/%s_%d.png" % [dos, w, int(vs)])
 		if v.ends_with("_equipe"):   # une image par style : --looks=costume/zoo,rouges/clowns…
 			j.hud.affiche = false; j.S.pl.arme = false; j.S.ot.clear(); for z in OS.get_cmdline_user_args(): if z.begins_with("--looks="):
 				for w in z.substr(8).split(","):

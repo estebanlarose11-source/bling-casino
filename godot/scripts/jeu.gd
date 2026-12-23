@@ -122,11 +122,12 @@ func partie(garde := {}) -> void:
 ## le premier coup d'une carrière : la banque, avec quelques conseils au bon moment
 const GUIDE := [["Z Q S D pour marcher, Maj pour courir, la souris pour regarder. Les losanges dorés montrent où aller.", "t8"], ["E : agir. Reste appuyé devant une porte ou un objet jusqu’à ce que la barre soit pleine.", "t20"], ["Le poste de sécurité est à vous. Fais encore un tour, puis garde H appuyé : toute l’équipe met le masque.", "poste"],
 	["F : crier. Tout le monde se couche. Un regard et une voix ferme évitent bien des coups de feu.", "masque"], ["Tab : le plan. Donne un travail à chacun : percer, garder les otages, tenir les fenêtres.", "acte3"], ["Les perceuses travaillent seules, mais elles chauffent. Va voir celles qui clignotent.", "perce"], ["Prends les sacs avec E, lance-les avec G et pose-les au quai. Chaque sac compte.", "porte"], ["C’est l’heure. Suis le losange doré jusqu’à la sortie et ne te retourne pas.", "acte5"]]
+var guideT := 0.0
 func _guide() -> void:
 	if not S.opt.get("prologue", false): return
 	for q in GUIDE:
 		if aide_vue.has(q[1]): continue
-		if {"t8": S.t > 8, "t20": S.t > 20, "poste": S.act == 1 and bool(S.poste) and S.t > 26, "masque": S.masque and S.act >= 2, "acte3": S.act >= 3, "perce": S.act >= 3 and S.drills.size() > 1, "porte": S.porte >= 1, "acte5": S.act >= 5}[q[1]]: astuce(q[1], q[0]); return
+		if {"t8": S.t > 8, "t20": S.t > 20, "poste": S.act == 1 and bool(S.poste) and S.t > 26, "masque": S.masque and S.act >= 2, "acte3": S.act >= 3, "perce": S.act >= 3 and S.drills.size() > 1, "porte": S.porte >= 1, "acte5": S.act >= 5}[q[1]]: guideT = 1.0 if robot else 9.0; aide_vue[q[1]] = 1; hud.conseil = {"txt": q[0], "l": 9.0}; return   # un conseil à la fois
 ## la fin du prologue : la Troupe se disperse, tu arrives à la planque presque les mains vides
 func apres_prologue(bon: bool) -> void: Campagne.fin_prologue(bon); voyage.emit("planque", "planque", {"arrivee": bon})
 func _apres(x: float, f: Callable) -> void: var q := s; get_tree().create_timer(x, false).timeout.connect(func(): if s == q: f.call())
@@ -355,7 +356,7 @@ func _process(dt: float) -> void:
 	else: hud.act = null
 	var moi := {}
 	if j.tiers: moi = {"x": S.pl.x, "y": S.pl.y, "z": S.pl.z, "yaw": S.pl.yaw, "mv": S.pl.mv, "an": "lie" if S.pl.down > 0 else ("work" if j.bloc > 0.3 else ("crouch" if S.pl.crouch and S.pl.mv < 0.3 else ("aim" if j.vise or tirT > 0 else "idle"))), "arme": j.arme if S.pl.arme and S.pl.sac <= 0 else "", "k": j.arme, "masque": S.masque, "port": 1 if S.pl.sac > 0 else 0, "pit": j.pitch}
-	monde.pas(dt, j.cam, moi); gardT -= dt; if not petit() and Engine.get_process_frames() % 30 == 0: _guide()
+	monde.pas(dt, j.cam, moi); gardT -= dt; guideT -= dt; if not petit() and guideT <= 0: guideT = 0.5; _guide()
 	if gardT <= 0: gardT = 25; garder()
 	if S.fin != null:
 		finT += dt; hud.queue_redraw()

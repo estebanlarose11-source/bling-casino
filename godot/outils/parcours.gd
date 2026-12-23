@@ -96,4 +96,13 @@ func _ready() -> void:
 	await tape(KEY_TAB); await att(0.4); verif("plan de la banque", jeu().etat == "plan", jeu().etat); await tape(KEY_TAB)
 	var c0: float = C.argent; var B: Braquage = jeu().s; B.masquer(true); await att(1.0); var res := B.resultat() if B.S.fin else {"lieu": "banque", "ok": true, "arrete": false, "why": "Essai.", "cash": 2000000.0, "objets": {}, "part": 40, "etoiles": 1, "defis": [], "pris": [], "t": 10.0}
 	jeu().rentrer(res); verif("retour de la banque", await dans("planque", "bureau"), jeu().etat); verif("la part est payée", C.argent > c0, C.argent - c0)
+	# le prologue joué jusqu'au bout : les conseils, l'écran de fin, puis une planque presque vide
+	await tape(KEY_ESCAPE); Campagne.recommencer(); jeu().voyage.emit("banque", "banque", {"opt": {"diff": "facile", "court": true, "prologue": true}}); verif("prologue relancé", await dans("banque", "jeu"))
+	var b2: Braquage = jeu().s; b2.masquer(true); b2.S.act = 5; b2.S.porte = 1; b2.S.t = 30.0; for i in 5: jeu().guideT = 0.0; await att(0.5)
+	verif("les conseils s’affichent", jeu().aide_vue.size() >= 5, jeu().aide_vue.keys()); b2.finir("compromis", "Essai.")
+	var vu := false
+	for i in 150:
+		if await bouton("La suite"): vu = true; break
+		await att(0.1)
+	verif("la suite : la planque", vu and await dans("planque", "jeu")); verif("le prologue rapporte un point", Campagne.C.points == 1 and Campagne.C.argent == 900 and Campagne.C.prologue == 1, [Campagne.C.points, Campagne.C.argent]); verif("tout est à refaire", Campagne.C.niv.values().all(func(n): return int(n) == 0) and Campagne.engages().is_empty(), Campagne.C.niv)
 	jeu().s; Campagne.garder(); print("PARCOURS ", ok, " bons, ", mal, " mauvais"); get_tree().quit(1 if mal else 0)

@@ -55,13 +55,13 @@ func titre() -> void:
 		if g: b = _bouton(d, "Reprendre   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.partie(g), 31)
 		var n := _bouton(d, "Préparer le braquage", prepare, 31); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): commandes(titre)); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
 	var c := ConfigFile.new()
-	if c.load(Jeu.FR) == OK: var f: Array = c.get_value("r", "fins", []); if f: _vide(v, 20); _txt(v, "Fins vues : %d / 7   %s" % [f.size(), "  ·  ".join(f.map(func(k): return Donnees.FINS[k].n))], 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 640)
+	if c.load(Jeu.FR) == OK: var f: Array = c.get_value("r", "fins", []).filter(func(k): return Donnees.FINS.has(k)); if f: _vide(v, 20); _txt(v, "Fins vues : %d / 7   %s" % [f.size(), "  ·  ".join(f.map(func(k): return Donnees.FINS[k].n))], 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 640)
 
 func nouvelle() -> void:
 	fermer(); ou = "nouvelle"; _fond(0.95, true); var v := _colonne(110, 800, 200, 60); var vieux := Campagne.commencee(); _txt(v, "Tout recommencer ?" if vieux else "Le premier coup", 70, Hud.T1)
 	if vieux: _txt(v, "Ta carrière actuelle sera effacée : %s, %d casses réussis et toutes les améliorations de la planque." % [Campagne.eur(Campagne.C.argent), Campagne.C.casses], 26, Hud.T3, Hud.ROUGE.lightened(0.25), 760); _vide(v, 10)
 	_txt(v, "Tout commence par la Banque Centrale de Valmère, à neuf, avec la meilleure équipe de la ville. Tu y apprends le métier, 25 minutes environ. Ensuite tu arrives à la planque avec trois fois rien, et il faut tout reconstruire.", 26, Hud.T3, Color(Hud.IVOIRE, 0.88), 760); _vide(v, 16)
-	var a := _bouton(v, "Commencer par la banque", func(): Campagne.recommencer(); jeu.oublier(); jeu.voyage.emit("banque", "banque", {"opt": {"diff": Reglages.v.diff, "court": true, "prologue": true}}), 32); _premier(a)
+	var a := _bouton(v, "Commencer par la banque", func(): Campagne.recommencer(); jeu.oublier(); jeu.voyage.emit("banque", "banque", {"opt": {"diff": "normal" if Reglages.v.diff == "dur" else "facile", "court": true, "prologue": true}}), 32); _premier(a)
 	_bouton(v, "Passer la banque, aller à la planque", func(): Campagne.recommencer(); Campagne.fin_prologue(false); jeu.voyage.emit("planque", "planque", {}), 27); _bouton(v, "Garder ma carrière" if vieux else "Retour", titre, 27)
 
 func prepare() -> void:

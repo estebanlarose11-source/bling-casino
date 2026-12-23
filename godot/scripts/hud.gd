@@ -15,6 +15,7 @@ var S: Dictionary
 var j: Joueur
 var dit := {}
 var infos: Array = []
+var conseil := {}   # prologue : le conseil du moment, en grand
 var carton := {"t": 0.0}
 var act = null
 var tenu := 0.0
@@ -52,6 +53,7 @@ func _process(dt: float) -> void:
 	t += dt; coup = maxf(0, coup - dt * 1.4); touche_ = maxf(0, touche_ - dt * 4); carton.t = maxf(0, carton.t - dt)
 	if dit: dit.l -= dt; if dit.l <= 0: dit = {}
 	for i in infos: i.l -= dt
+	if conseil: conseil.l -= dt; if conseil.l <= 0: conseil = {}
 	infos = infos.filter(func(i): return i.l > 0)
 	for k in flash: flash[k] = maxf(0, flash[k] - dt)
 	queue_redraw()
@@ -102,6 +104,9 @@ func _draw() -> void:
 	for i in infos: var o: float = minf(1, i.l); _tx(T2, M, y, i.txt, 21, Color({"ok": Color("bfe3c0"), "bad": ROUGE, "aide": OR}.get(i.cl, IVOIRE), o)); y += 30
 	if dit and S.dlg == null:
 		var o: float = minf(1, dit.l * 2); var lg := 1000.0; var ts := T3.get_multiline_string_size(dit.txt, HORIZONTAL_ALIGNMENT_CENTER, lg, 27); y = H - M - ts.y - 30; _bloc(W / 2 - minf(lg, ts.x) / 2 - 26, y - 38, minf(lg, ts.x) + 52, ts.y + 58, o * 0.8); _tx(T4, W / 2, y, dit.who, 25, Color(OR, o), 1); draw_multiline_string(T3, Vector2(W / 2 - lg / 2, y + 32), dit.txt, HORIZONTAL_ALIGNMENT_CENTER, lg, 27, -1, Color(IVOIRE, o))
+	if conseil and S.dlg == null:
+		var ow: float = clampf(minf(conseil.l, (9.0 - conseil.l) * 2.0), 0, 1); var tw := T2.get_multiline_string_size(conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28); var cy := H * 0.60; draw_rect(Rect2(W / 2 - 420, cy, 840, tw.y + 66), Color(0.03, 0.04, 0.08, 0.78 * ow)); draw_rect(Rect2(W / 2 - 420, cy, 840, 3), Color(OR, ow))
+		_tx(T4, W / 2, cy + 36, "Conseil", 25, Color(OR, ow), 1); draw_multiline_string(T2, Vector2(W / 2 - 390, cy + 72), conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28, -1, Color(IVOIRE, ow))
 	if S.dlg != null: _dialogue(W, H)
 	if carton.t > 0:
 		var o: float = clampf(carton.t, 0, 1) * clampf((5 - carton.t) * 2, 0, 1); draw_rect(Rect2(0, H * 0.30, W, 250), Color(0.01, 0.015, 0.03, 0.55 * o)); _tx(T4, W / 2, H * 0.30 + 66, carton.h, 38, Color(OR, o), 1); _tx(T1, W / 2, H * 0.30 + 156, carton.n, 96, Color(IVOIRE, o), 1, W - 200); _tx(T3, W / 2, H * 0.30 + 208, carton.s, 28, Color(IVOIRE, o * 0.85), 1)

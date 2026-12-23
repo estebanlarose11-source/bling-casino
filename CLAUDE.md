@@ -27,7 +27,15 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
   sans rien, et il faut **s'améliorer pour devenir un braqueur compétent**. La banque, refaite pour de bon, est le grand but.
 - **Tout s'améliore, à fond** : équipes plus fortes, perceuses plus rapides, coffres, sacs, voiture, planque, le joueur lui-même.
 
+**Fait** : douze petits lieux + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, rangs et talents, prologue
+(`jeu.gd` : `GUIDE`, `apres_prologue`), penderie et page Réputation dans la planque.
+
 ## Où est quoi (`godot/`)
+
+- `scripts/tenues.gd` : tenues et masques. Nouveau masque : `tools/art/masques.py` ; nouveau personnage : `tools/art/persos.py` ; combinaison
+  repeinte : `tools/art/variantes.py`. Une arme venue du jeu de zombies passe d'abord par `KHR_mesh_quantization` → nombres normaux
+  (`tools/dequantifier.mjs`), sinon Godot la refuse. Après un `--import`, `python3 tools/imports.py` puis `--import` (textures compressées).
+- Petits commerces : `tools/art/lieu_commerce.py` (une fonction par lieu, `REG` des dimensions en tête).
 
 - `scripts/campagne.gd` (autoload `Campagne`) : argent, stock, améliorations (`AM`), équipe (`GENS`), lieux (`LIEUX`), plan (`PLAN`), sauvegarde.
 - `scripts/braquage.gd` : la banque en cinq actes ; `casse.gd` : règles des petits lieux ; `repaire.gd` : la planque. Aucun affichage dedans.
@@ -39,8 +47,8 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 ## Vérifier (après toute modification)
 
 - `sh godot/outils/verif.sh` : syntaxe ; `python3 tools/sinon.py` : `else` mal rattachés.
-- `godot --headless --path godot -- --braqueur=epicerie --n=9` (aussi `bijouterie --niv=1 --equipe=1`, `carriere`) : un robot joue les casses.
-- `godot --headless --path godot -- --robot=bon --n=2 [--camp=quai,force,fourgons,4,2]` : la banque ; `--essai` : menus ; `--chemins` : déplacements.
-- `sh godot/outils/godot.sh 960x540 -- --scenes=planque,plan,epi_client --sortie=/tmp/cap` : captures (2 à la fois au plus, 4 Go chacune).
+- `godot --headless --path godot -- --braqueur=epicerie --n=9` (tous les lieux ; `--niv=1 --equipe=1` ; `carriere --graine=0`) : un robot joue les casses.
+- `godot --headless --path godot -- --robot=bon --n=2 [--camp=quai,force,fourgons,4,2]` : la banque ; `--parcours` : toute la boucle au clavier ; `--essai` : menus ; `--chemins` : déplacements.
+- `sh godot/outils/godot.sh 960x540 -- --scenes=planque,plan,tabac_rue,laverie_equipe --sortie=/tmp/cap` : captures (2 à la fois au plus, 4 Go chacune).
 - Nouvelles répliques : `python3 tools/art/voix.py` puis `--import`. Voix autorisées : siwis, upmc, gilles (pas `tom` : licence AGPL).
 - Nouvel objet 3D : licence vérifiée, puis `python3 tools/credits.py`.

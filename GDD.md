@@ -1,27 +1,50 @@
 # Dernier Acte : document de conception
 
-**Pitch.** Tu es le Metteur en scène. Tu commences seul, dans un entrepôt humide, avec une épicerie à braquer. Tu finis à la tête d'une Troupe masquée de porcelaine fêlée, devant les 104 millions de la Banque Centrale de Valmère.
+**Pitch.** Tout commence par un gros coup : la Banque Centrale de Valmère, à neuf, avec la meilleure équipe de la ville. Les billets étaient marqués, la Troupe se disperse. Tu arrives dans un entrepôt humide avec un vieux P38 et quelques billets. De la laverie du coin à la bijouterie, il faut tout reconstruire, puis revenir à la banque pour de bon.
 
 **Boucle.** Préparer à la planque → braquer (première ou troisième personne) → rapporter le butin → revendre → améliorer → braquer plus gros. Aucun clic répété : c'est la progression qui monte, pas le nombre de clics.
+
+## Une carrière
+
+1. **Le prologue** : la banque en version courte (25 minutes), avec toute la Troupe et des conseils au bon moment. On peut la passer. Ensuite, la planque presque vide.
+2. **Douze petits lieux** qui s'ouvrent un par un avec la réputation, plus la bijouterie.
+3. **Le grand but** : la banque, avec sa propre équipe, au dernier rang.
+
+**Réputation** : dix rangs, d'« Inconnu » à « Légende ». Chaque rang ouvre des lieux, des équipiers, des armes et des objets. Un point de **talent** à chaque rang et à chaque nouveau lieu réussi (doigts agiles, autorité, discrétion, sang-froid, condition physique, bagout ; quatre niveaux chacun).
 
 ## La planque
 
 - **Tableau du plan** : comment on arrive, comment on procède, comment on repart. Trois choix à chaque fois, et chacun change vraiment les règles du casse.
-- **Tableau de l'équipe** : neuf spécialistes (perceurs, conducteurs, tireurs), de 200 € à 20 000 € d'avance, de 5 à 18 % du butin. Un équipier arrêté reste trois casses en prison, ou paie-lui sa caution.
-- **Pixel** travaille à distance, depuis la planque : ordinateurs (caméras en boucle plus longtemps), antenne (l'appel à la police retenu), décodeur (caisses, serrures, coffres électroniques, puis coffres annexes : on refait les anciens lieux pour eux).
+- **Tableau de l'équipe** : dix-neuf spécialistes en quatre métiers (perceur, conducteur, tireur, guetteur). Ils gagnent de l'expérience, ou on les entraîne (cinq niveaux). Une salle d'entraînement améliore tout le monde. Un équipier arrêté reste trois casses en prison, ou paie-lui sa caution.
+- **Pixel** travaille à distance : ordinateurs (caméras en boucle plus longtemps), antenne (l'appel à la police retenu), décodeur (caisses, serrures, coffres électroniques, puis coffres annexes : on refait les anciens lieux pour eux).
+- **Établi** : perceuse (7 niveaux), nombre de perceuses, crochetage, coupe-verre, sac, protection, trousse de secours. À emporter : fumigènes (X), brouilleur portable (B), charges explosives.
+- **Arsenal** : dix armes réelles, du Walther P38 à la carabine à lunette, chacune avec trois accessoires (chargeur, compensateur, mécanisme). Une arme de poche et deux longues.
+- **Penderie** : quatorze tenues et neuf familles de masques (38 masques). Avec « Surprise », l'équipe change à chaque casse, jamais deux fois de suite la même chose.
 - **Coffre-fort** (capacité en euros) et **coffre à bijoux** (capacité en pièces) : ce qui dépasse est perdu.
-- **Téléphone** : Monsieur Anselme rachète bijoux, montres, diamants et lingots, Odette le reste. Les cours bougent après chaque casse, et on peut négocier une fois.
-- **Établi, sac, protection, armes, voiture, carnet d'adresses** : le reste des améliorations.
+- **Téléphone** : Monsieur Anselme rachète bijoux, montres, diamants, or et devises, Odette le reste. Les cours bougent après chaque casse, et on peut négocier une fois.
 
 ## Les lieux
 
-| Lieu | Étoiles | Équipe | Butin |
+| Lieu | Étoiles | Rang | Butin |
 |---|---|---|---|
-| Épicerie des Halles | 1 | seul | 2 000 à 15 000 € |
-| Aurèle & Fils, joailliers | 3 | 1 équipier au moins | 80 000 € à 1,4 M€ |
-| Banque Centrale de Valmère | 5 | les 3 spécialistes | jusqu'à 104 M€ |
+| Laverie Lavomatique | 1 | Inconnu | 700 à 2 500 € |
+| Boulangerie Au Bon Levain | 1 | Inconnu | 1 000 à 3 000 € |
+| Épicerie des Halles | 1 | Inconnu | 2 000 à 15 000 € |
+| Tabac du Port | 1 | Petite frappe | 2 000 à 7 000 € |
+| Friperie Deuxième Main | 2 | Petite frappe | 2 500 à 9 000 € |
+| Station Essence de l’Est | 2 | Voleur de quartier | 4 000 à 12 000 € |
+| Pharmacie Royale | 2 | Voleur de quartier | 4 000 à 14 000 € |
+| Bar Le Zinc | 2 | Casseur | 6 000 à 18 000 € |
+| Caviste La Cave du Palais | 3 | Casseur | 9 000 à 30 000 € |
+| Boutique Phonéo | 3 | Braqueur | 15 000 à 55 000 € |
+| Prêteur Crédit du Pont | 3 | Braqueur respecté | 120 000 à 330 000 € |
+| Bureau Change Royal | 4 | Professionnel | 200 000 à 580 000 € |
+| Aurèle & Fils, joailliers | 4 | Tête de bande | 80 000 € à 1,4 million |
+| Banque Centrale de Valmère | 5 | Légende | jusqu’à 104 millions |
 
-Chaque lieu a trois défis (trois étoiles). Prochains : tabac, station-service, galerie, horlogerie, casino, musée, puis toute la ville.
+Chaque lieu a trois défis (trois étoiles). Prochains : la galerie Montclar et le casino du Lac, puis toute la ville.
+
+**Équilibrage mesuré** (robot, une carrière entière) : chaque nouveau lieu s'ouvre après un ou deux casses, la bijouterie vers le quinzième casse, dernier rang vers le quarantième, au bout de deux heures et demie de casses. Un robot va deux fois plus vite qu'un joueur.
 
 # La banque, en cinq actes
 

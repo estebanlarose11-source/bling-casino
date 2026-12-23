@@ -54,7 +54,7 @@ static func _rang(n: int) -> String: return "Rang nécessaire : %s" % Campagne.R
 func _barre(p: Node, x: float, c := Hud.OR) -> void:
 	var f := ColorRect.new(); f.color = Color(Hud.IVOIRE, 0.14); f.custom_minimum_size = Vector2(0, 12); f.size_flags_horizontal = Control.SIZE_EXPAND_FILL; p.add_child(f); var b := ColorRect.new(); b.color = c; f.add_child(b); b.anchor_right = clampf(x, 0, 1); b.anchor_bottom = 1
 func _carte(p: Node, titre: String, txt: String, actif: bool, f: Callable, grise := "", haut := 118.0) -> void:   # une des trois cartes d'un choix
-	var b := Button.new(); b.toggle_mode = true; b.set_pressed_no_signal(actif); b.disabled = grise != ""; b.custom_minimum_size = Vector2((L - 20 - 20) / 3, haut); b.clip_contents = true; p.add_child(b); var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", 1); b.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 16; v.offset_right = -10; v.offset_top = 9; var c := Color("10131f") if actif else (Color(Hud.IVOIRE, 0.45) if grise else Hud.IVOIRE); m._txt(v, titre, 25, Hud.T2, c); m._txt(v, grise if grise else txt, 18, Hud.T3, Color(c, c.a * 0.85), (L - 40) / 3 - 28); b.pressed.connect(func(): m.jeu.sons.jouer("clic"); f.call())
+	var b := Button.new(); b.toggle_mode = true; b.set_pressed_no_signal(actif); b.disabled = grise != ""; b.custom_minimum_size = Vector2((L - 20 - 20) / 3, haut); b.clip_contents = true; p.add_child(b); var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", 1); b.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 16; v.offset_right = -10; v.offset_top = 9; var c := Color("10131f") if actif else (Color(Hud.IVOIRE, 0.62) if grise else Hud.IVOIRE); m._txt(v, titre, 25, Hud.T2, c); m._txt(v, grise if grise else txt, 18, Hud.T3, Color(c, c.a * 0.85), (L - 40) / 3 - 28); b.pressed.connect(func(): m.jeu.sons.jouer("clic"); f.call())
 static func etoiles(n: int, t := 5) -> String: return "★".repeat(n) + "☆".repeat(t - n)
 
 # ───── le plan
@@ -89,9 +89,9 @@ func _equipe() -> void:
 		for i in Campagne.GENS:
 			var g: Dictionary = Campagne.GENS[i]; if g.m != k: continue
 			var nv := "★".repeat(clampi(int((g.q - 0.6) / 0.35) + 1, 1, 5)); var gr := Campagne.grade(i)
-			if C.prison.has(i): _carte(li, g.n, "Arrêté. Caution : %s, ou libre dans %d casse%s." % [Campagne.eur(Campagne.caution(i)), C.prison[i], "s" if C.prison[i] > 1 else ""], false, func(): if Campagne.liberer(i): m.jeu.sons.jouer("ok"); refaire(), "", 158)
-			elif not Campagne.dispo(i): _carte(li, "%s   %s" % [g.n, nv], "", false, func(): pass, "Ne travaille pas avec n’importe qui.\n" + _rang(g.rang), 158)
-			else: _carte(li, "%s   %s" % [g.n, nv], "%s\nPart %d %%  ·  avance %s%s" % [g.d, g.part, Campagne.eur(g.avance), "\nExpérience %d sur 5" % gr if gr else ""], C.equipe[k] == i, func(): Campagne.engager(i); refaire(), "", 158)
+			if C.prison.has(i): _carte(li, g.n, "Arrêté. Caution : %s, ou libre dans %d casse%s." % [Campagne.eur(Campagne.caution(i)), C.prison[i], "s" if C.prison[i] > 1 else ""], false, func(): if Campagne.liberer(i): m.jeu.sons.jouer("ok"); refaire(), "", 176)
+			elif not Campagne.dispo(i): _carte(li, "%s   %s" % [g.n, nv], "", false, func(): pass, "Ne travaille pas avec n’importe qui.\n" + _rang(g.rang), 176)
+			else: _carte(li, "%s   %s" % [g.n, nv], "%s\nPart %d %%  ·  avance %s%s" % [g.d, g.part, Campagne.eur(g.avance), "\nExpérience %d sur 5" % gr if gr else ""], C.equipe[k] == i, func(): Campagne.engager(i); refaire(), "", 176)
 		var e: String = C.equipe[k]
 		if e:
 			var h := _ligne(_boite(v)); _etire(m._txt(h, "%s : expérience %d sur 5%s" % [Campagne.GENS[e].n, Campagne.grade(e), "" if Campagne.grade(e) >= 5 else ", 7 % de mieux à chaque niveau"], 22, Hud.T3)); var pf := Campagne.prix_formation(e)

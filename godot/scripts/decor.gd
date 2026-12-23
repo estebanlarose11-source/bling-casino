@@ -47,6 +47,7 @@ func _banque() -> void:
 			var n: String = mi.mesh.surface_get_material(k).resource_name.get_slice(".", 0)
 			if n in LUMINEUX or n.begins_with("ens_") or n == "neon_t":
 				var l := StandardMaterial3D.new(); l.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; l.albedo_color = LUMINEUX.get(n, Color(1.15, 1.15, 1.15)); mi.set_surface_override_material(k, l)
+				if n == "globe": var sh := ShaderMaterial.new(); sh.shader = preload("res://shaders/devanture.gdshader"); sh.set_shader_parameter("clair", Vector3(1.0, 0.652, 0.326)); mi.set_surface_override_material(k, sh)
 				if n == "neon_t": var q: Array = Carte.d.teintes.neon_t; l.albedo_color = Color(q[0] * 2.6 + 0.3, q[1] * 2.6 + 0.3, q[2] * 2.6 + 0.3)
 				if n == "ecrans" or n.begins_with("ens_"): l.albedo_texture = _tex(n)
 				continue

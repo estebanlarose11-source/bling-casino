@@ -198,9 +198,10 @@ def diable():
     tete('diable',(.52,.035,.025),lambda p:(p.bruit(9,.16),p.met(p.ell(.032,.022,.017,.0095,sym=True,rot=.4),YN),p.met(np.maximum(p.trait([(-.054,.056),(-.012,.036)],.0045),p.trait([(.054,.056),(.012,.036)],.0045)),(.03,.01,.01)),p.met(p.ell(0,-.060,.036,.010),(.06,.01,.01)),p.met(p.trait([(-.030,-.058),(.030,-.058)],.0022),(.80,.74,.58)),p.met(p.ell(0,-.104,.014,.020,.4),(.03,.02,.02))),lambda X,Y,Zz,a:visage(X,Y,Zz,a,1.5,1.2)+.012*G(np.abs(X)-.045,.016)*G(Zz+.004,.014)+.016*G(X,.013)*G(Zz+.108,.016),.35)
     [corne('corne',[(s*.036,-.030,.135),(s*.056,-.040,.170),(s*.066,-.026,.205),(s*.058,-.004,.232)],[.016,.012,.007,.001]) for s in (-1,1)]; yeux(.032,.022,-.074,.0085,'iris_j'); done('diable')
 @fait
-def fantome():
-    def forme(a,t): r=np.sin(np.clip(t*2.6,0,math.pi/2))**.8*(1+.06*np.clip(t-.5,0,1)*np.sin(a*7)*4); return np.sin(a)*r*(.094+.022*t),.018-np.cos(a)*r*(.100+.018*t),.185-t*.42
-    tete('fantome',(.86,.86,.84),lambda p:(p.bruit(7,.05),p.c.__imul__((1-.14*G(np.sin(p.a*7),.35)*np.clip(p.t*2-.8,0,1))[...,None]),p.met(p.ell(.032,.022,.0165,.027,sym=True),YN),p.met(p.ell(0,-.056,.015,.026),YN)),lambda X,Y,Zz,a:0*X,.92,forme=forme,V=34); done('fantome')
+def fantome():       # un fantôme de dessin animé : tout rond, vert d'eau, bouche ronde et joues roses (jamais de pointe : on dirait une cagoule)
+    def forme(a,t):
+        k=np.clip(t/.42,0,1)*math.pi/2; r=np.sin(k)*(1+.05*np.clip(t-.55,0,1)*np.sin(a*7)*4); return np.sin(a)*r*.106,.018-np.cos(a)*r*.112,np.where(t<.42,.046+.106*np.cos(k),.046-(t-.42)*.33)
+    tete('fantome',(.62,.86,.80),lambda p:(p.bruit(7,.05),p.c.__imul__((1-.14*G(np.sin(p.a*7),.35)*np.clip(p.t*2-.8,0,1))[...,None]),p.met(p.ell(.034,.030,.020,.028,sym=True),YN),p.met(p.ell(.040,.040,.006,.008,sym=True),(1,1,1)),p.met(p.ell(.060,-.016,.016,.010,.6,sym=True),(.95,.50,.55),.8),p.met(p.ell(0,-.050,.020,.024),YN),p.met(p.ell(0,-.062,.012,.010),(.85,.25,.30))),lambda X,Y,Zz,a:0*X,.92,forme=forme,V=40); done('fantome')
 # ───── métal et plastique
 @fait
 def hockey():

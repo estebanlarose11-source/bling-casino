@@ -48,4 +48,4 @@ static var _tex := {}
 static func teindre(p: Node, mod: String, coul: String) -> void:
 	if coul == "": return
 	var f := "res://assets/persos/var/%s_%s.webp" % [mod, coul]; if not _tex.has(f): _tex[f] = load(f)
-	for m: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false): for k in m.mesh.get_surface_count(): var a: Material = m.get_active_material(k); if a is BaseMaterial3D: a = a.duplicate(); a.albedo_texture = _tex[f]; m.set_surface_override_material(k, a)
+	for m: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false): if m.skin != null: for k in m.mesh.get_surface_count(): var a: Material = m.get_active_material(k); if a is BaseMaterial3D: a = a.duplicate(); a.albedo_texture = _tex[f]; m.set_surface_override_material(k, a)

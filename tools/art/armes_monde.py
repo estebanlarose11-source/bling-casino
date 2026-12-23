@@ -15,6 +15,7 @@ def pose(new):
 # id : (échelle, longueur voulue en m)
 for id,lon in {'p38':.216,'deagle':.27,'kdw':.42,'saiga':.66,'sniper':1.12}.items():
     f='/tmp/armes/%s.glb'%id if os.path.exists('/tmp/armes/%s.glb'%id) else 'godot/assets/armes/%s.glb'%id
+    if id=='sniper': f='godot/assets/armes/sniper.glb'       # filtre repeint en noir
     if id=='p38': f=Z+'/assets/models/gun_p38.glb'
     for a in list(bpy.data.actions): bpy.data.actions.remove(a)
     av=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f); new=[o for o in bpy.data.objects if o not in av]; pose(new); dg=bpy.context.evaluated_depsgraph_get(); P=[]
